@@ -1,4 +1,83 @@
 
 public class User {
-
+	protected int id;
+	protected String name;
+	protected int contact;
+	protected int role;
+	protected String email;
+	protected String password;
+	
+	public static final int Manager = 0;
+	public static final int CounterStaff = 1;
+	public static final int Technician = 2;
+	public static final int Customer = 3;
+	
+	public User(int id, String name, int contact, int role, String email) {
+		this.id = id;
+		this.name = name;
+		this.contact = contact;
+		this.role = role;
+		this.email = email;
+	}
+	
+	public User(int id, String name, int contact, int role, String email, String password) {
+		this.id = id;
+		this.name = name;
+		this.contact = contact;
+		this.role = role;
+		this.email = email;
+		this.password = password;
+	}
+	
+	// Get Attribute Method
+	
+	public int GetId() {
+		return id;
+	}
+	
+	public String GetName() {
+		return name;
+	}
+	
+	public int GetContact() {
+		return contact;
+	}
+	
+	public int GetRole() {
+		return role;
+	}
+	
+	public String GetEmail() {
+		return email;
+	}
+	
+	public String GetPassword() {
+		return password;
+	}
+	
+	// Set Attribute Method
+	
+	public void SetId(int id) {
+		this.id = id;
+	}
+	
+	public void SetName(String name) {
+		this.name = name;
+	}
+	
+	public void SetContact(int contact) {
+		this.contact = contact;
+	}
+	
+	public void SetRole(int role) {
+		this.role = role;
+	}
+	
+	public void SetEmail(String email) {
+		this.email = email;
+	}
+	
+	public void SetPassword(String password) {
+		this.password = password;
+	}
 }
