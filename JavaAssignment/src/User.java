@@ -1,5 +1,6 @@
+import java.io.Serializable;
 
-public class User {
+public class User implements Serializable {
 	protected int id;
 	protected String name;
 	protected int contact;
@@ -43,8 +44,23 @@ public class User {
 		return contact;
 	}
 	
-	public int GetRole() {
+	public int GetRoleIndex() {
 		return role;
+	}
+	
+	public String GetRole() {
+		switch(role) {
+			case 0:
+				return "Manager";
+			case 1:
+				return "CounterStaff";
+			case 2:
+				return "Technician";
+			case 3:
+				return "Customer";
+			default:
+				return null;
+		}
 	}
 	
 	public String GetEmail() {
@@ -79,5 +95,10 @@ public class User {
 	
 	public void SetPassword(String password) {
 		this.password = password;
+	}
+	
+	public String ToString() {
+		return "User" + ", id: " + id + ", name: " + name + ", contact: " + contact +
+				", role: " + GetRole() + ", email: " + email;
 	}
 }
