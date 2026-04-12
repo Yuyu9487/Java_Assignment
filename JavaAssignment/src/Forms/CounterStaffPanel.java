@@ -2,6 +2,7 @@ package Forms;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class CounterStaffPanel extends JPanel {
 	final int WIDTH = 1000;
@@ -43,13 +44,13 @@ public class CounterStaffPanel extends JPanel {
 		counterStaffPanel.setVisible(true);
 	}
 	
-	public void initializeComponets() {
+	private void initializeComponets() {
 		profileTitle = new JLabel("You are idiot, hahahaha!");
 		profileTitle.setLocation(20, 20);
 		profileTitle.setSize(150, 150);
 		this.add(profileTitle);
 		
-		// Menu Panel
+		// Panels
 		
 		menuPanel = new JPanel();
 		menuPanel.setLocation(20, 190);
@@ -58,9 +59,22 @@ public class CounterStaffPanel extends JPanel {
 		menuPanel.setLayout(null);
 		this.add(menuPanel);
 		
+		profilePanel = new JPanel();
+		profilePanel.setLocation(190, 20);
+		profilePanel.setSize(780, 670);
+		profilePanel.setBackground(Color.lightGray);
+		profilePanel.setLayout(null);
+		profilePanel.setVisible(false);
+		this.add(profilePanel);
+
+		// Menu Panel Components
+		
 		profileButton = new JButton("Profile");
 		profileButton.setLocation(20, 20);
 		profileButton.setSize(110, 50);
+		profileButton.addActionListener(e -> {
+			profilePanel.setVisible(!profilePanel.isVisible());
+		});
 		menuPanel.add(profileButton);
 		
 		customerButton = new JButton("Manage Customer");
@@ -82,15 +96,8 @@ public class CounterStaffPanel extends JPanel {
 		logoutButton.setLocation(20, 420);
 		logoutButton.setSize(110, 50);
 		menuPanel.add(logoutButton);
-		
-		// Profile
-		
-		profilePanel = new JPanel();
-		profilePanel.setLocation(190, 20);
-		profilePanel.setSize(780, 670);
-		profilePanel.setBackground(Color.lightGray);
-		profilePanel.setLayout(null);
-		this.add(profilePanel);
+
+		// Profile Panel Components
 		
 		profileNameLabel = new JLabel("Profile");
 		profileNameLabel.setLocation(20, 20);

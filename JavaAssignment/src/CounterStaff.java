@@ -5,6 +5,8 @@ public class CounterStaff extends User{
 		super(id, name, contact, role, email);
 	}
 	
+	
+	
 	@Override
 	public String ToString() {
 		return "Counter Staff" + ", id: " + id + ", name: " + name + ", contact: " + contact +
