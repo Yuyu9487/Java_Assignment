@@ -8,7 +8,7 @@ public abstract class FileManager {
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	
 	private static void writeUsersInFile(List<User> users) {
-		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(usersPath))){
 			oos.writeObject(users);
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
@@ -62,8 +62,28 @@ public abstract class FileManager {
 		writeUsersInFile(users);
 	}
 	
+	public static int getUserNextID() {
+		List<User> users = null;
+		users = readUsers();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < users.size(); i++) {
+				if(users.get(i).GetId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		
+		return id;
+	}
+	
 	private static void writeAppointmentsInFile(List<Appointment> appointments) {
-		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(appointmentsPath))){
 			oos.writeObject(appointments);
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
@@ -118,7 +138,7 @@ public abstract class FileManager {
 	}
 	
 	private static void writePaymentsInFile(List<Payment> payments) {
-		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(paymentsPath))){
 			oos.writeObject(payments);
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
