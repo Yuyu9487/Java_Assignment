@@ -1,4 +1,229 @@
+import java.io.*;
+import java.util.*;
 
-public class FileManager {
+public abstract class FileManager {
+	private static final String usersPath = "datas/users.dat";
+	private static final String appointmentsPath = "datas/appointments.dat";
+	private static final String paymentsPath = "datas/payments.dat";
+	private static final String feedbacksPath = "datas/feedbacks.dat";
 	
+	private static void writeUsersInFile(List<User> users) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+			oos.writeObject(users);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public static void initUsersData(){
+		writeUsersInFile(new ArrayList<User>());
+	}
+	
+	public static List<User> readUsers(){
+		List<User> users = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(usersPath))){
+			Object object = ois.readObject();
+	        users = (List<User>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return users;
+	}
+	
+	public static void writeUser(User user) {
+		List<User> users = null;
+		users = readUsers();
+		if(users == null) return;
+		users.add(user);
+		
+		writeUsersInFile(users);
+	}
+	
+	public static void removeUser(int id) {
+		List<User> users = null;
+		users = readUsers();
+		if(users == null) return;
+		
+		for(int i = 0; i < users.size(); i++) {
+			if(users.get(i).GetId() == id) {
+				users.remove(i);
+				break;
+			}
+		}
+		
+		writeUsersInFile(users);
+	}
+	
+	private static void writeAppointmentsInFile(List<Appointment> appointments) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+			oos.writeObject(appointments);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public static void initAppointmentsData(){
+		writeAppointmentsInFile(new ArrayList<Appointment>());
+	}
+	
+	public static List<Appointment> readAppointments(){
+		List<Appointment> appointments = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(appointmentsPath))){
+			Object object = ois.readObject();
+			appointments = (List<Appointment>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return appointments;
+	}
+	
+	public static void writeAppointment(Appointment appointment) {
+		List<Appointment> appointments = null;
+		appointments = readAppointments();
+		if(appointments == null) return;
+		appointments.add(appointment);
+
+		writeAppointmentsInFile(appointments);
+	}
+	
+	public static void removeAppointment(int id) {
+		List<Appointment> appointments = null;
+		appointments = readAppointments();
+		if(appointments == null) return;
+		
+//		for(int i = 0; i < appointments.size(); i++) {
+//			if(appointments.get(i).GetId() == id) {
+//				appointments.remove(i);
+//				break;
+//			}
+//		}
+
+		writeAppointmentsInFile(appointments);
+	}
+	
+	private static void writePaymentsInFile(List<Payment> payments) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+			oos.writeObject(payments);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public static void initPaymentsData(){
+		writePaymentsInFile(new ArrayList<Payment>());
+	}
+	
+	public static List<Payment> readPayments(){
+		List<Payment> payments = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(paymentsPath))){
+			Object object = ois.readObject();
+			payments = (List<Payment>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return payments;
+	}
+	
+	public static void writePayment(Payment payment) {
+		List<Payment> payments = null;
+		payments = readPayments();
+		if(payments == null) return;
+		payments.add(payment);
+		
+		writePaymentsInFile(payments);
+	}
+	
+	public static void removePayment(int id) {
+		List<Payment> payments = null;
+		payments = readPayments();
+		if(payments == null) return;
+		
+//		for(int i = 0; i < payments.size(); i++) {
+//			if(payments.get(i).GetId() == id) {
+//				payments.remove(i);
+//				break;
+//			}
+//		}
+
+		writePaymentsInFile(payments);
+	}
+	
+	private static void writeFeedbacksInFile(List<Feedback> feedbacks) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
+			oos.writeObject(feedbacks);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public static void initFeedBacksData(){
+		writeFeedbacksInFile(new ArrayList<Feedback>());
+	}
+	
+	public static List<Feedback> readFeedBacks(){
+		List<Feedback> feedbacks = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(feedbacksPath))){
+			Object object = ois.readObject();
+			feedbacks = (List<Feedback>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return feedbacks;
+	}
+	
+	public static void writeFeedBack(Feedback feedback) {
+		List<Feedback> feedbacks = null;
+		feedbacks = readFeedBacks();
+		if(feedbacks == null) return;
+		feedbacks.add(feedback);
+		
+		writeFeedbacksInFile(feedbacks);
+	}
+	
+	public static void removeFeedBack(int id) {
+		List<Feedback> feedbacks = null;
+		feedbacks = readFeedBacks();
+		if(feedbacks == null) return;
+		
+//		for(int i = 0; i < feedbacks.size(); i++) {
+//			if(feedbacks.get(i).GetId() == id) {
+//				feedbacks.remove(i);
+//				break;
+//			}
+//		}
+		
+		writeFeedbacksInFile(feedbacks);
+	}
 }
