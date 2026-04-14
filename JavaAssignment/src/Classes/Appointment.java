@@ -11,6 +11,7 @@ public class Appointment {
 	protected User counterStaff;
 	protected User technician;
 	
+	//can get customer info from User
 	public Appointment(String appointment_id, User customer, User counterStaff, User technician, String number_plate, String appointment_type, String paid, String status) {
 		
 		this.appointment_id = appointment_id;
@@ -25,7 +26,8 @@ public class Appointment {
 	
 	@Override
 	public String toString() {
-		return "number plate: " + number_plate + "appointment type: " + appointment_type
+		return "appointment id: " + appointment_id + "customer: " + customer + "counter staff: " + counterStaff + "technician" + technician + 
+				"number plate: " + number_plate + "appointment type: " + appointment_type
 				  + "paid: " + paid + "status: " + status;
 	}
 }
