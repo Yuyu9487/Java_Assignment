@@ -1,3 +1,4 @@
+package Classes;
 
 public class CounterStaff extends User{
 

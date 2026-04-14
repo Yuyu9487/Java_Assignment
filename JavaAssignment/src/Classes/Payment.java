@@ -1,3 +1,4 @@
+package Classes;
 
 public class Payment extends DateTime{
 	protected int id;
