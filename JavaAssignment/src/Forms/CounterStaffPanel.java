@@ -100,7 +100,7 @@ public class CounterStaffPanel extends JPanel {
 		// Profile Panel Components
 		
 		profileNameLabel = new JLabel("Profile");
-		profileNameLabel.setLocation(20, 20);
+		profileNameLabel.setLocation(20,20);
 		profileNameLabel.setSize(740, 100);
 		profilePanel.add(profileNameLabel);
 		
