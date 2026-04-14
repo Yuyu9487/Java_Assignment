@@ -1,7 +1,7 @@
 package Classes;
 
 public class Manager extends User{
-	public Manager(int id, String name, int contact, int role, String email) {
+	public Manager(int id, String name, String contact, int role, String email) {
 		super(id, name, contact, role, email);
 	}
 	

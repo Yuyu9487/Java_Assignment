@@ -2,6 +2,7 @@ package Classes;
 import java.time.ZoneId; //for time zone
 import java.time.ZonedDateTime; //general
 import java.time.format.DateTimeFormatter; //formating
+import java.util.*;
 
 public class DateTime {
 	private ZonedDateTime Time;
@@ -69,5 +70,14 @@ public class DateTime {
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	
 //		System.out.println(time1.getFullTime());
+		Manager m1 = new Manager(FileManager.getUserNextID(), "m1", "110", User.Manager, "email1");
+		
+		FileManager.writeUser(m1);
+		
+		List<User> users = FileManager.readUsers();
+		
+		for(User u : users) {
+			System.out.println(u.ToString());
+		}
 	}
 }

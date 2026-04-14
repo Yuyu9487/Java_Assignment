@@ -3,6 +3,8 @@ package Forms;
 import java.awt.*;
 import javax.swing.*;
 
+import Classes.FileManager;
+
 public class HomePanel extends JPanel{
 	final int WIDTH = 1250;
 	final int HEIGHT = 800;
@@ -212,6 +214,7 @@ public class HomePanel extends JPanel{
 				JOptionPane.showMessageDialog(null, "Please enter a valid contact number!", "Register Failed!", 2);
 			}
 			else {//read user
+				
 				JOptionPane.showMessageDialog(null, "You have Registered successfully!", "Register Success!", 1);
 			}
 			
@@ -268,6 +271,7 @@ public class HomePanel extends JPanel{
 		window.setLayout(null);
 		window.add(homePanel);
 		homePanel.setVisible(true);
+		
 	}
 	
 	public void initializeComponets() {}

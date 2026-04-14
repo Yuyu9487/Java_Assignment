@@ -2,6 +2,8 @@ package Classes;
 import java.io.*;
 import java.util.*;
 
+import javax.swing.JOptionPane;
+
 public abstract class FileManager {
 	private static final String usersPath = "datas/users.dat";
 	private static final String appointmentsPath = "datas/appointments.dat";
@@ -61,6 +63,20 @@ public abstract class FileManager {
 		}
 		
 		writeUsersInFile(users);
+	}
+	
+	public static Boolean checkRepeatingEmail(String email) {
+		List<User> users = FileManager.readUsers();
+		Boolean found = false;
+		for(User u : users) {
+			if (u.GetEmail().equals(email)) {
+				return true;
+			}
+		}
+		if (!found){
+			return false;
+		}
+		else {return null;}
 	}
 	
 	public static int getUserNextID() {
