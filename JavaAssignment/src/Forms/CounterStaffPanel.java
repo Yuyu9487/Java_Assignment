@@ -7,24 +7,28 @@ import java.awt.event.ActionListener;
 public class CounterStaffPanel extends JPanel {
 	final int WIDTH = 1000;
 	final int HEIGHT = 750;
-	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 24);
+	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
 	
 	private JLabel profileTitle;
 	// Menu
 	private JPanel menuPanel;
-	private JButton profileButton;
-	private JButton customerButton;
-	private JButton appointmentButton;
-	private JButton paymentButton;
+	private JButton profilePanelButton;
+	private JButton customerPanelButton;
+	private JButton appointmentPanelButton;
+	private JButton paymentPanelButton;
 	private JButton logoutButton;
 	// Profile
 	private JPanel profilePanel;
-	private JPanel profileTitleLabel;
-	private JLabel profileNameLabel;
-	private JLabel profileEmailLabel;
-	private JLabel profileContactLabel;
+	private JLabel lblProfileTitle;
+	private JLabel lblProfileName;
+	private JLabel lblProfileEmail;
+	private JLabel lblProfileContact;
 	// Manage Customer
-	private JPanel CustomerPanel;
+	private JPanel customerPanel;
+	private JLabel lblCustomerNameFilter;
+	private JTextField txtCustomerNameFilter;
+	private JButton btnFilterCustomerName;
+	private JTable tblCustomer;
 	
 	public CounterStaffPanel() {
 		this.setSize(WIDTH, HEIGHT);
@@ -66,57 +70,99 @@ public class CounterStaffPanel extends JPanel {
 		profilePanel.setLayout(null);
 		profilePanel.setVisible(false);
 		this.add(profilePanel);
+		
+		customerPanel = new JPanel();
+		customerPanel.setLocation(190, 20);
+		customerPanel.setSize(780, 670);
+		customerPanel.setBackground(Color.lightGray);
+		customerPanel.setLayout(null);
+		customerPanel.setVisible(false);
+		this.add(customerPanel);
 
 		// Menu Panel Components
 		
-		profileButton = new JButton("Profile");
-		profileButton.setLocation(20, 20);
-		profileButton.setSize(110, 50);
-		profileButton.addActionListener(e -> {
+		profilePanelButton = new JButton("Profile");
+		profilePanelButton.setFont(DEFAULT_FONT);
+		profilePanelButton.setLocation(20, 20);
+		profilePanelButton.setSize(110, 50);
+		profilePanelButton.addActionListener(e -> {
 			profilePanel.setVisible(!profilePanel.isVisible());
 		});
-		menuPanel.add(profileButton);
+		menuPanel.add(profilePanelButton);
 		
-		customerButton = new JButton("Manage Customer");
-		customerButton.setLocation(20, 90);
-		customerButton.setSize(110, 50);
-		menuPanel.add(customerButton);
+		customerPanelButton = new JButton("Customer");
+		customerPanelButton.setFont(DEFAULT_FONT);
+		customerPanelButton.setLocation(20, 90);
+		customerPanelButton.setSize(110, 50);
+		customerPanelButton.addActionListener(e -> {
+			customerPanel.setVisible(!customerPanel.isVisible());
+		});
+		menuPanel.add(customerPanelButton);
 		
-		appointmentButton = new JButton("Appointments");
-		appointmentButton.setLocation(20, 160);
-		appointmentButton.setSize(110, 50);
-		menuPanel.add(appointmentButton);
+		appointmentPanelButton = new JButton("Appointments");
+		appointmentPanelButton.setFont(DEFAULT_FONT);
+		appointmentPanelButton.setLocation(20, 160);
+		appointmentPanelButton.setSize(110, 50);
+		menuPanel.add(appointmentPanelButton);
 		
-		paymentButton = new JButton("Payment");
-		paymentButton.setLocation(20, 230);
-		paymentButton.setSize(110, 50);
-		menuPanel.add(paymentButton);
+		paymentPanelButton = new JButton("Payment");
+		paymentPanelButton.setFont(DEFAULT_FONT);
+		paymentPanelButton.setLocation(20, 230);
+		paymentPanelButton.setSize(110, 50);
+		menuPanel.add(paymentPanelButton);
 		
 		logoutButton = new JButton("Logout");
+		logoutButton.setFont(DEFAULT_FONT);
 		logoutButton.setLocation(20, 420);
 		logoutButton.setSize(110, 50);
 		menuPanel.add(logoutButton);
 
 		// Profile Panel Components
 		
-		profileNameLabel = new JLabel("Profile");
-		profileNameLabel.setLocation(20,20);
-		profileNameLabel.setSize(740, 100);
-		profilePanel.add(profileNameLabel);
+		lblProfileTitle = new JLabel("Profile");
+		lblProfileTitle.setLocation(20,20);
+		lblProfileTitle.setSize(740, 100);
+		profilePanel.add(lblProfileTitle);
 		
-		profileNameLabel = new JLabel("Name : ???");
-		profileNameLabel.setLocation(20, 140);
-		profileNameLabel.setSize(200, 50);
-		profilePanel.add(profileNameLabel);
+		lblProfileName = new JLabel("Name : ???");
+		lblProfileName.setLocation(20, 140);
+		lblProfileName.setSize(200, 50);
+		profilePanel.add(lblProfileName);
 		
-		profileEmailLabel = new JLabel("Email : ???");
-		profileEmailLabel.setLocation(20, 210);
-		profileEmailLabel.setSize(200, 50);
-		profilePanel.add(profileEmailLabel);
+		lblProfileEmail = new JLabel("Email : ???");
+		lblProfileEmail.setLocation(20, 210);
+		lblProfileEmail.setSize(200, 50);
+		profilePanel.add(lblProfileEmail);
 		
-		profileContactLabel = new JLabel("Contact : ???");
-		profileContactLabel.setLocation(20, 280);
-		profileContactLabel.setSize(200, 50);
-		profilePanel.add(profileContactLabel);
+		lblProfileContact = new JLabel("Contact : ???");
+		lblProfileContact.setLocation(20, 280);
+		lblProfileContact.setSize(200, 50);
+		profilePanel.add(lblProfileContact);
+		
+		// Customer Panel Components
+		
+		lblCustomerNameFilter = new JLabel("Customer : ");
+		lblCustomerNameFilter.setFont(DEFAULT_FONT);
+		lblCustomerNameFilter.setLocation(20,20);
+		lblCustomerNameFilter.setSize(80, 40);
+		customerPanel.add(lblCustomerNameFilter);
+		
+		txtCustomerNameFilter = new JTextField();
+		txtCustomerNameFilter.setFont(DEFAULT_FONT);
+		txtCustomerNameFilter.setLocation(100,20);
+		txtCustomerNameFilter.setSize(400, 40);
+		txtCustomerNameFilter.addActionListener(e -> {
+			
+		});
+		customerPanel.add(txtCustomerNameFilter);
+		
+		btnFilterCustomerName = new JButton("Search");
+		btnFilterCustomerName.setFont(DEFAULT_FONT);
+		btnFilterCustomerName.setLocation(600,20);
+		btnFilterCustomerName.setSize(100, 40);
+		btnFilterCustomerName.addActionListener(e -> {
+			
+		});
+		customerPanel.add(btnFilterCustomerName);
 	}
 }

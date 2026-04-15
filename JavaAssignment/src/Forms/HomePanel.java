@@ -1,14 +1,17 @@
 package Forms;
-
 import java.awt.*;
+import java.util.List;
+
 import javax.swing.*;
 
-import Classes.FileManager;
+import Classes.*;
 
 public class HomePanel extends JPanel{
 	final int WIDTH = 1250;
 	final int HEIGHT = 800;
 	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
+	
+	private JPanel userPanel;
 	
 	private JPanel LoginPanel;
 	private JPanel RegisterPanel;
@@ -88,8 +91,33 @@ public class HomePanel extends JPanel{
 				JOptionPane.showMessageDialog(null, "Please enter password!", "Login Failed!", 2);
 			}
 			else {//read user
-				JOptionPane.showMessageDialog(null, "Welcome!", "Login Success!", 1);
-
+				User userLogin = FileManager.login(LoginTbEmail.getText(), LoginTbPassword.getText());
+				if (userLogin != null) {
+					JOptionPane.showMessageDialog(null, "Welcome!", "Login Success!", 1);
+					switch (userLogin.GetRoleIndex()){
+					case 0:
+						userPanel = new ManagerPanel();
+						userPanel.setVisible(true);
+						this.add(userPanel);
+						break;
+					case 1:
+						userPanel = new CounterStaffPanel();
+						userPanel.setVisible(true);
+						this.add(userPanel);
+						break;
+					case 2:
+						userPanel = new TechnicianPanel();
+						userPanel.setVisible(true);
+						this.add(userPanel);
+						break;
+					case 3:
+						userPanel = new CustomerPanel();
+						userPanel.setVisible(true);
+						this.add(userPanel);
+						break;
+					}
+					this.setVisible(false);
+				}
 			}
 			
 		});
@@ -204,6 +232,9 @@ public class HomePanel extends JPanel{
 			else if (RegisterTbEmail.getText().isBlank()|| !RegisterTbEmail.getText().contains("@") || !RegisterTbEmail.getText().contains(".")){
 				JOptionPane.showMessageDialog(null, "Please enter a valid email format containing @ and .", "Register Failed!", 2);
 			}
+			else if (FileManager.checkRepeatingEmail(RegisterTbEmail.getText())) {
+				JOptionPane.showMessageDialog(null, "Email already exist, please login or enter another email!", "Register Failed!", 2);
+			}
 			else if (RegisterTbPassword1.getText().isBlank()|| RegisterTbPassword2.getText().isBlank()){
 				JOptionPane.showMessageDialog(null, "Please enter password!", "Register Failed!", 2);
 			}
@@ -213,11 +244,12 @@ public class HomePanel extends JPanel{
 			else if (RegisterTbContact.getText().isBlank() || !RegisterTbContact.getText().matches("\\d+")) {
 				JOptionPane.showMessageDialog(null, "Please enter a valid contact number!", "Register Failed!", 2);
 			}
-			else {//read user
-				
+		
+			else {
+				Customer newcustomer = new Customer(FileManager.getUserNextID(),RegisterTbName.getText(),RegisterTbContact.getText(), User.Customer, RegisterTbEmail.getText(),RegisterTbPassword1.getText());
+				FileManager.writeUser(newcustomer);
 				JOptionPane.showMessageDialog(null, "You have Registered successfully!", "Register Success!", 1);
 			}
-			
 		});
 		
 		RegisterLabel8 = new JLabel("Already have an account?");
@@ -271,7 +303,6 @@ public class HomePanel extends JPanel{
 		window.setLayout(null);
 		window.add(homePanel);
 		homePanel.setVisible(true);
-		
 	}
 	
 	public void initializeComponets() {}

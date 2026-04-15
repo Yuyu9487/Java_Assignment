@@ -67,16 +67,31 @@ public abstract class FileManager {
 	
 	public static Boolean checkRepeatingEmail(String email) {
 		List<User> users = FileManager.readUsers();
-		Boolean found = false;
 		for(User u : users) {
 			if (u.GetEmail().equals(email)) {
 				return true;
 			}
 		}
-		if (!found){
-			return false;
+		return false;
+	}
+	
+	public static User login(String email, String password) {
+		List<User> users = FileManager.readUsers();
+		for(User u : users) {
+			if (u.GetEmail().equals(email)) {
+				if (u.GetPassword().equals(password)) {
+					
+					return u;
+				}
+				else {
+					JOptionPane.showMessageDialog(null, "Password is incorrect!", "Login Failed!", 2);
+					return null;
+				}
+			}
 		}
-		else {return null;}
+		JOptionPane.showMessageDialog(null, "User doesn't exist!", "Login Failed!", 2);
+		return null;
+		
 	}
 	
 	public static int getUserNextID() {

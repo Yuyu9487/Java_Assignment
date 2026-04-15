@@ -70,9 +70,9 @@ public class DateTime {
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	
 //		System.out.println(time1.getFullTime());
-		Manager m1 = new Manager(FileManager.getUserNextID(), "m1", "110", User.Manager, "email1");
-		
-		FileManager.writeUser(m1);
+		Manager m1 = new Manager(FileManager.getUserNextID(), "kwx@test.com", "110", User.Manager, "email1");
+		FileManager.initUsersData();
+//		FileManager.writeUser(m1);
 		
 		List<User> users = FileManager.readUsers();
 		
