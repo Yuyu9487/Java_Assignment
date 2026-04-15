@@ -70,9 +70,18 @@ public class DateTime {
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	
 //		System.out.println(time1.getFullTime());
-		Manager m1 = new Manager(FileManager.getUserNextID(), "m1", "110", User.Manager, "email1");
-		
+		FileManager.initUsersData();
+		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", User.Manager, "s@.","123");
+		CounterStaff cs1 = new CounterStaff(FileManager.getUserNextID(), "yuyu", "110", User.CounterStaff, "y@.","123");
+		Technician t1 = new Technician(FileManager.getUserNextID(), "guan", "110", User.Technician, "g@.","123");
+		Customer c1 = new Customer(FileManager.getUserNextID(), "kwx", "110", User.Customer, "k@.","123");
+
 		FileManager.writeUser(m1);
+		FileManager.writeUser(cs1);
+		FileManager.writeUser(t1);
+		FileManager.writeUser(c1);
+		
+		
 		
 		List<User> users = FileManager.readUsers();
 		

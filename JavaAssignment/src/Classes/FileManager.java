@@ -67,16 +67,82 @@ public abstract class FileManager {
 	
 	public static Boolean checkRepeatingEmail(String email) {
 		List<User> users = FileManager.readUsers();
-		Boolean found = false;
 		for(User u : users) {
 			if (u.GetEmail().equals(email)) {
-				return true;
+				JOptionPane.showMessageDialog(null, "Email is already in use!", "Failed!", 2);
+				return false;
 			}
 		}
-		if (!found){
+		return true;
+	}
+	
+	public static Boolean checkRepeatingEmailOtherThanUser(User editingUser, String newEmail) {
+		List<User> users = FileManager.readUsers();
+		for(User u : users) {
+			if (u.GetEmail().equals(newEmail) && u.GetId() != (editingUser.GetId())) {
+				JOptionPane.showMessageDialog(null, "Email is already in use!", "Failed!", 2);
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	public static Boolean checkValidName(String name) {
+		if (name.isBlank()){
+			JOptionPane.showMessageDialog(null, "Please enter name!", "Failed!", 2);
 			return false;
 		}
-		else {return null;}
+		else {return true;}
+	}
+	public static Boolean checkValidEmail(String email) {
+		if (email.isBlank() || !email.contains("@") || !email.contains(".")){
+			JOptionPane.showMessageDialog(null, "Please enter a valid email format containing @ and .", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkValidPassword(String password) {
+		if (password.isBlank()){
+			JOptionPane.showMessageDialog(null, "Passwords can't be empty!", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkSamePassword(String Password1, String Password2) {
+		if (Password1.isBlank() || Password2.isBlank() || !Password1.equals(Password2)){
+			JOptionPane.showMessageDialog(null, "Passwords must be the same and can't be empty!", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkValidContact(String contact) {
+		if (contact.isBlank() || !contact.matches("\\d+")){
+			JOptionPane.showMessageDialog(null, "Contact number must only contains digits.", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static User login(String email, String password) {
+		List<User> users = FileManager.readUsers();
+		for(User u : users) {
+			if (u.GetEmail().equals(email)) {
+				if (u.GetPassword().equals(password)) {
+					
+					return u;
+				}
+				else {
+					JOptionPane.showMessageDialog(null, "Password is incorrect!", "Login Failed!", 2);
+					return null;
+				}
+			}
+		}
+		JOptionPane.showMessageDialog(null, "User doesn't exist!", "Login Failed!", 2);
+		return null;
+		
 	}
 	
 	public static int getUserNextID() {

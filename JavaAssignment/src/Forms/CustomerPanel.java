@@ -1,5 +1,5 @@
 package Forms;
-
+import Classes.*;
 import java.awt.*;
 import javax.swing.*;
 
@@ -35,33 +35,35 @@ public class CustomerPanel  extends JPanel {
 	
 	private JButton profileEditButton;
 	private JButton profileSaveButton;
+	private JButton profileCancelButton;
 	private JButton profileChangePasswordButton;
 	private JButton profileChangePasswordSaveButton;
 	private JButton profileChangePasswordCancelButton;
 	
 	// Manage Customer
-	private JPanel CustomerPanel;
 	
-	public CustomerPanel() {
-		this.setSize(WIDTH, HEIGHT);
-		this.setLayout(null);
-		initializeComponets();
-	}
-	
-	public static void main(String[] args) {
+	public CustomerPanel(User customer) {
 		JFrame window = new JFrame();
-		CustomerPanel customerPanel = new CustomerPanel();
 		window.setTitle("Customer");
 		window.setSize(1000, 750);
 		window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		window.setVisible(true);
+		
 		window.setLayout(null);
-		window.add(customerPanel);
-		customerPanel.setVisible(true);
+		
+		this.setSize(WIDTH, HEIGHT);
+		this.setLayout(null);
+		initializeComponents(customer);
+		window.add(this);
+		window.setVisible(true);
+		
 	}
 	
-	private void initializeComponets() {
-		profileTitle = new JLabel("You are idiot, hahahaha!");
+	public static void main(String[] args) {
+		
+	}
+	
+	private void initializeComponents(User customer) {
+		profileTitle = new JLabel("Profile Picture here");
 		profileTitle.setLocation(20, 20);
 		profileTitle.setSize(150, 150);
 		this.add(profileTitle);
@@ -112,26 +114,37 @@ public class CustomerPanel  extends JPanel {
 		logoutButton = new JButton("Logout");
 		logoutButton.setLocation(20, 420);
 		logoutButton.setSize(110, 50);
+		logoutButton.addActionListener(e -> {
+			if (JOptionPane.showConfirmDialog(null, "Do you want to Logout?","Logout?",2) == 0){
+				JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+				frame.dispose();
+				new HomePanel();
+			}
+		});
 		menuPanel.add(logoutButton);
-
+		initializeComponentsProfile(customer);
+	}
 		// Profile Panel Components
-		
+	private void initializeComponentsProfile(User customer) {
 		profileTitleLabel = new JLabel("Profile");
 		profileTitleLabel.setLocation(20,0);
 		profileTitleLabel.setSize(200,50);
 		profileTitleLabel.setFont(TITLE_FONT);
+		profileTitleLabel.setVisible(true);
 		profilePanel.add(profileTitleLabel);
 		
 		profileDescriptionLabel = new JLabel("Edit Profile");
 		profileDescriptionLabel.setLocation(20, 30);
 		profileDescriptionLabel.setSize(200, 50);
 		profileDescriptionLabel.setFont(DEFAULT_FONT);
+		profileDescriptionLabel.setVisible(true);
 		profilePanel.add(profileDescriptionLabel);
 		
 		profileNameLabel = new JLabel("Name :");
 		profileNameLabel.setLocation(20, 70);
 		profileNameLabel.setSize(200, 50);
 		profileNameLabel.setFont(DEFAULT_FONT);
+		profileNameLabel.setVisible(true);
 		profilePanel.add(profileNameLabel);
 		
 		profileTbName = new JTextField();
@@ -139,12 +152,14 @@ public class CustomerPanel  extends JPanel {
 		profileTbName.setLocation(20, 110);
 		profileTbName.setFont(DEFAULT_FONT);
 		profileTbName.enable(false);
+		profileTbName.setVisible(true);
 		profilePanel.add(profileTbName);
 		
 		profileEmailLabel = new JLabel("Email :");
 		profileEmailLabel.setLocation(20, 150);
 		profileEmailLabel.setSize(200, 50);
 		profileEmailLabel.setFont(DEFAULT_FONT);
+		profileEmailLabel.setVisible(true);
 		profilePanel.add(profileEmailLabel);
 		
 		profileTbEmail = new JTextField();
@@ -152,12 +167,14 @@ public class CustomerPanel  extends JPanel {
 		profileTbEmail.setLocation(20, 190);
 		profileTbEmail.setFont(DEFAULT_FONT);
 		profileTbEmail.enable(false);
+		profileTbEmail.setVisible(true);
 		profilePanel.add(profileTbEmail);
 		
 		profileContactLabel = new JLabel("Contact :");
 		profileContactLabel.setLocation(20, 230);
 		profileContactLabel.setSize(200, 50);
 		profileContactLabel.setFont(DEFAULT_FONT);
+		profileContactLabel.setVisible(true);
 		profilePanel.add(profileContactLabel);
 		
 		profileTbContact = new JTextField();
@@ -165,6 +182,7 @@ public class CustomerPanel  extends JPanel {
 		profileTbContact.setLocation(20, 270);
 		profileTbContact.setFont(DEFAULT_FONT);
 		profileTbContact.enable(false);
+		profileTbContact.setVisible(true);
 		profilePanel.add(profileTbContact);
 		
 		profileEditButton = new JButton("Edit");
@@ -177,6 +195,7 @@ public class CustomerPanel  extends JPanel {
 			profileTbEmail.enable(true);
 			profileTbContact.enable(true);
 			profileSaveButton.setVisible(true);
+			profileCancelButton.setVisible(true);
 			profileEditButton.setVisible(false);
 			profileChangePasswordButton.setVisible(false);
 		});
@@ -184,18 +203,48 @@ public class CustomerPanel  extends JPanel {
 		
 		profileSaveButton = new JButton("Save");
 		profileSaveButton.setSize(120, 50);
-		profileSaveButton.setLocation(640, 350);
+		profileSaveButton.setLocation(500, 350);
 		profileSaveButton.setFont(DEFAULT_FONT);
 		profileSaveButton.setVisible(false);
 		profileSaveButton.addActionListener(e ->{
+			if (!FileManager.checkValidName(profileTbName.getText())) {return;}
+			else if (!FileManager.checkValidEmail(profileTbEmail.getText())) {return;}
+			else if (!FileManager.checkValidContact(profileTbContact.getText())) {return;}
+			else if (!FileManager.checkRepeatingEmailOtherThanUser(customer,profileTbEmail.getText())) {return;}
+			else {
+				FileManager.removeUser(customer.GetId());
+				customer.SetName(profileTbName.getText());
+				customer.SetContact(profileTbContact.getText());
+				customer.SetEmail(profileTbEmail.getText());
+				FileManager.writeUser(customer);
+				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", 1);
+				profileTbName.enable(false);
+				profileTbEmail.enable(false);
+				profileTbContact.enable(false);
+				profileSaveButton.setVisible(false);
+				profileCancelButton.setVisible(false);
+				profileEditButton.setVisible(true);
+				profileChangePasswordButton.setVisible(true);
+			}
+		});
+		profilePanel.add(profileSaveButton);
+		
+		profileCancelButton = new JButton("Cancel");
+		profileCancelButton.setSize(120, 50);
+		profileCancelButton.setLocation(640, 350);
+		profileCancelButton.setFont(DEFAULT_FONT);
+		profileCancelButton.setVisible(false);
+		profileCancelButton.addActionListener(e ->{
 			profileTbName.enable(false);
 			profileTbEmail.enable(false);
 			profileTbContact.enable(false);
 			profileSaveButton.setVisible(false);
+			profileCancelButton.setVisible(false);
 			profileEditButton.setVisible(true);
 			profileChangePasswordButton.setVisible(true);
+			loadProfileInfo(customer);
 		});
-		profilePanel.add(profileSaveButton);
+		profilePanel.add(profileCancelButton);
 		
 		profileChangePasswordButton = new JButton("Change Password");
 		profileChangePasswordButton.setSize(120, 50);
@@ -210,6 +259,7 @@ public class CustomerPanel  extends JPanel {
 			profileTbEmail.setVisible(false);
 			profileTbContact.setVisible(false);
 			profileSaveButton.setVisible(false);
+			profileCancelButton.setVisible(false);
 			profileEditButton.setVisible(false);
 			profileChangePasswordButton.setVisible(false);
 			profilePasswordLabel1.setVisible(true);
@@ -218,7 +268,6 @@ public class CustomerPanel  extends JPanel {
 			profileTbPassword2.setVisible(true);
 			profileChangePasswordSaveButton.setVisible(true);
 			profileChangePasswordCancelButton.setVisible(true);
-			
 		});
 		profilePanel.add(profileChangePasswordButton);
 		
@@ -256,14 +305,12 @@ public class CustomerPanel  extends JPanel {
 		profileChangePasswordSaveButton.setFont(new Font("Serif", Font.PLAIN, 12));
 		profileChangePasswordSaveButton.setVisible(false);
 		profileChangePasswordSaveButton.addActionListener(e ->{
-			if (profileTbPassword1.getText().isBlank()|| profileTbPassword2.getText().isBlank()){
-				JOptionPane.showMessageDialog(null, "Please enter password!", "Change Password Failed!", 2);
-			}
-			else if (!profileTbPassword1.getText().equals(profileTbPassword2.getText())){
-				JOptionPane.showMessageDialog(null, "Passwords must be the same!", "Change Password Failed!", 2);
-			}
+			if (!FileManager.checkSamePassword(profileTbPassword1.getText(), profileTbPassword2.getText())){return;}
 			else {
 				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", 2) ==0) {
+					FileManager.removeUser(customer.GetId());
+					customer.SetPassword(profileTbPassword1.getText());
+					FileManager.writeUser(customer);
 					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", 1);
 				}
 				profileNameLabel.setVisible(true);
@@ -273,6 +320,7 @@ public class CustomerPanel  extends JPanel {
 				profileTbEmail.setVisible(true);
 				profileTbContact.setVisible(true);
 				profileSaveButton.setVisible(false);
+				profileCancelButton.setVisible(false);
 				profileEditButton.setVisible(true);
 				profileChangePasswordButton.setVisible(true);
 				profilePasswordLabel1.setVisible(false);
@@ -301,6 +349,7 @@ public class CustomerPanel  extends JPanel {
 			profileTbEmail.setVisible(true);
 			profileTbContact.setVisible(true);
 			profileSaveButton.setVisible(false);
+			profileCancelButton.setVisible(false);
 			profileEditButton.setVisible(true);
 			profileChangePasswordButton.setVisible(true);
 			profilePasswordLabel1.setVisible(false);
@@ -313,5 +362,11 @@ public class CustomerPanel  extends JPanel {
 			profileTbPassword2.setText(null);
 		});
 		profilePanel.add(profileChangePasswordCancelButton);
+		loadProfileInfo(customer);
+	}
+	private void loadProfileInfo(User customer) {
+		profileTbName.setText(customer.GetName());
+		profileTbEmail.setText(customer.GetEmail());
+		profileTbContact.setText(customer.GetContact());
 	}
 }
