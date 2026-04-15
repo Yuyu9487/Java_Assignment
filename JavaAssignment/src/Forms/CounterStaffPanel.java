@@ -1,5 +1,5 @@
 package Forms;
-
+import Classes.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -30,22 +30,21 @@ public class CounterStaffPanel extends JPanel {
 	private JButton btnFilterCustomerName;
 	private JTable tblCustomer;
 	
-	public CounterStaffPanel() {
+	public CounterStaffPanel(User counterStaff) {
 		this.setSize(WIDTH, HEIGHT);
 		this.setLayout(null);
 		initializeComponets();
-	}
-	
-	public static void main(String[] args) {
 		JFrame window = new JFrame();
-		CounterStaffPanel counterStaffPanel = new CounterStaffPanel();
 		window.setTitle("Counter Staff");
 		window.setSize(1000, 750);
 		window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		window.setVisible(true);
 		window.setLayout(null);
-		window.add(counterStaffPanel);
-		counterStaffPanel.setVisible(true);
+		window.add(this);
+		this.setVisible(true);
+	}
+	
+	public static void main(String[] args) {
 	}
 	
 	private void initializeComponets() {

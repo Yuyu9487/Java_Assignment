@@ -1,5 +1,5 @@
 package Forms;
-
+import Classes.*;
 import java.awt.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -47,11 +47,17 @@ public class TechnicianPanel extends JPanel {
     private JButton FeedbackButton;
     private JButton LogoutButton;
 
-    //main panel
-    public TechnicianPanel() {
+    public TechnicianPanel(User technician) {
         setLayout(null);
         setBounds(0, 0, 1000, 750);
         initializeComponents();
+        JFrame window = new JFrame();
+        window.setTitle("Technician");
+        window.setSize(1000, 750);
+        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        window.setLayout(null);
+        window.add(this);
+        window.setVisible(true);
     }
 
     public void initializeComponents() {
@@ -131,15 +137,6 @@ public class TechnicianPanel extends JPanel {
     }
 
     public static void main(String[] args) {
-        JFrame window = new JFrame();
-        window.setTitle("Technician");
-        window.setSize(1000, 750);
-        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        window.setLayout(null);
-
-        TechnicianPanel panel = new TechnicianPanel();
-        window.add(panel);
-
-        window.setVisible(true);
+        
     }
 }
