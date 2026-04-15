@@ -9,11 +9,12 @@ import javax.swing.*;
 
 public class TechnicianPanel extends JPanel {
 
+	
     public static List<String> readAppointments() {
         List<String> list = new ArrayList<>();
 
         try {
-            BufferedReader br = new BufferedReader(new FileReader("appointment.dat"));
+            BufferedReader br = new BufferedReader(new FileReader("Appointment.dat"));
             String line;
 
             while ((line = br.readLine()) != null) {
@@ -46,6 +47,7 @@ public class TechnicianPanel extends JPanel {
     private JButton FeedbackButton;
     private JButton LogoutButton;
 
+    //main panel
     public TechnicianPanel() {
         setLayout(null);
         setBounds(0, 0, 1000, 750);
@@ -86,6 +88,7 @@ public class TechnicianPanel extends JPanel {
         emptyPanel = new JPanel();
         container.add(emptyPanel, "Empty");
 
+        //profile panel
         profilePanel = new JPanel();
         profilePanel.setLayout(null);
         profilePanel.setBackground(Color.white);
@@ -117,9 +120,13 @@ public class TechnicianPanel extends JPanel {
         container.add(profilePanel, "Profile");
         container.setBounds(200, 30, 600, 650);
         this.add(container);
+        
+        //
 
+        //show empty panel first
         cl.show(container, "Empty");
 
+        //when profile button clicked
         profileButton.addActionListener(e -> cl.show(container, "Profile"));
     }
 
