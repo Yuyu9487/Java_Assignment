@@ -10,8 +10,8 @@ import javax.swing.*;
 public class TechnicianPanel extends JPanel {
 
 
-    CardLayout cl = new CardLayout();
-    JPanel container = new JPanel(cl);
+//    CardLayout cl = new CardLayout();
+//    JPanel container = new JPanel(cl);
 
     JPanel profilePanel, AppointmentPanel, StatusPanel, FeedbackPanel;
 
@@ -55,11 +55,15 @@ public class TechnicianPanel extends JPanel {
  	private JButton profileChangePasswordSaveButton;
  	private JButton profileChangePasswordCancelButton;
 
-
+ 	private User technician;
+ 	
     //main panel
     public TechnicianPanel(User technician) {
         setLayout(null);
         setBounds(0, 0, 1000, 750);
+        
+        //store the technician info from User
+        this.technician = technician;
         
         initializeComponents();
         JFrame window = new JFrame();
@@ -251,6 +255,7 @@ public class TechnicianPanel extends JPanel {
      	});
      	profilePanel.add(profileSaveButton);
      		
+     	//change password
      	profileChangePasswordButton = new JButton("Change Password");
      	profileChangePasswordButton.setSize(120, 50);
      	profileChangePasswordButton.setLocation(500, 600);
@@ -260,9 +265,14 @@ public class TechnicianPanel extends JPanel {
      		profileNameLabel.setVisible(false);
      		profileEmailLabel.setVisible(false);
      		profileContactLabel.setVisible(false);
+     		profileIdLabel.setVisible(false);
+     		profileStatusLabel.setVisible(false);
+     		
      		profileTbName.setVisible(false);
      		profileTbEmail.setVisible(false);
      		profileTbContact.setVisible(false);
+     		profileTbId.setVisible(false);
+     		profileTbStatus.setVisible(false);
      		profileSaveButton.setVisible(false);
      		profileEditButton.setVisible(false);
      		profileChangePasswordButton.setVisible(false);
@@ -304,6 +314,7 @@ public class TechnicianPanel extends JPanel {
  		profileTbPassword2.setVisible(false);
  		profilePanel.add(profileTbPassword2);
  		
+ 		//save password button
  		profileChangePasswordSaveButton = new JButton("Save Password");
  		profileChangePasswordSaveButton.setSize(120, 50);
  		profileChangePasswordSaveButton.setLocation(500, 350);
@@ -351,9 +362,15 @@ public class TechnicianPanel extends JPanel {
  			profileNameLabel.setVisible(true);
  			profileEmailLabel.setVisible(true);
  			profileContactLabel.setVisible(true);
+ 			profileStatusLabel.setVisible(true);
+ 			profileIdLabel.setVisible(true);
+ 			
  			profileTbName.setVisible(true);
  			profileTbEmail.setVisible(true);
  			profileTbContact.setVisible(true);
+ 			profileTbId.setVisible(true);
+ 			profileTbStatus.setVisible(true);
+ 			
  			profileSaveButton.setVisible(false);
  			profileEditButton.setVisible(true);
  			profileChangePasswordButton.setVisible(true);
@@ -367,10 +384,19 @@ public class TechnicianPanel extends JPanel {
  			profileTbPassword2.setText(null);
  		});
  		profilePanel.add(profileChangePasswordCancelButton);
+ 		GetProfileInfo(this.technician);
  		
  		//appointment panel
  		
  	}
+    
+    //profile - get
+    private void GetProfileInfo(User technician) {
+		profileTbName.setText(technician.GetName());
+		profileTbEmail.setText(technician.GetEmail());
+		profileTbContact.setText(technician.GetContact());
+		profileTbId.setText(String.valueOf(technician.GetId()));
+	}
 
     public static void main(String[] args) {
     }
