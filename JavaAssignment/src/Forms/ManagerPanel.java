@@ -12,9 +12,9 @@ public class ManagerPanel extends JPanel{
 	
 	private JPanel menuPanel;
 	private JButton profileButton;
-	private JButton logoutButton;
-	private JLabel profileTitile;
+	private JPanel secondPanel;
 	private JButton second;
+	private JTextField textfield;
 	
 	
 	
@@ -74,9 +74,14 @@ public class ManagerPanel extends JPanel{
 		profileButton.setBackground(Color.red);
 		menuPanel.add(profileButton);
 		
-		second = new JButton("Set Price");
-		second.setLocation(80,500);
+		second = new JButton("Go to PANEL 2");
+		second.setBounds(50,420,100,100);
+		second.setLocation(400,500);
 		this.add(second);
+		
+	
+		
+		
 	
 		
 	}
@@ -86,18 +91,51 @@ public class ManagerPanel extends JPanel{
 	}
 	
 	public static void main(String[] args) {
-		ManagerPanel panel = new ManagerPanel();
-		JPanel panel2 = new JPanel();
-		
 		JFrame frame = new JFrame("Manager");
-		frame.setSize(panel.WIDTH,panel.HEIGHT);
+		frame.setTitle("Manager");
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		frame.add(panel);
+		
+		CardLayout cardLayout = new CardLayout();
+		JPanel container = new JPanel(cardLayout);
+		
+		// Create main (Panel 1) from constructor
+		ManagerPanel panel1 = new ManagerPanel();   //ManagerPanel() is the constructor
+		frame.setSize(panel1.WIDTH,panel1.HEIGHT);
+		frame.add(panel1);
 		frame.setVisible(true);
 		
+		
 		//Panel2
-		panel.setLayout(null);
+		JPanel panel2 = new JPanel();
 		panel2.setBackground(Color.cyan);
+		panel2.setLayout(null);
+		
+		JButton back = new JButton("Back to Main Panel");
+		back.setBounds(400,300,200,50);
+		panel2.add(back);
+		
+		JLabel label2 = new JLabel("This is Panel2");
+		label2.setBounds(400,300,150,50);
+		panel2.add(label2);
+		
+	
+		
+		//
+		container.add(panel1,"panel1");
+		container.add(panel2,"panel2");
+		
+		cardLayout.show(container, "panel1");
+		
+		//Button Actions
+		panel1.second.addActionListener(e -> cardLayout.show(container, "panel2"));
+		back.addActionListener(e -> cardLayout.show(container, "panel1"));
+		
+		frame.add(container);
+	
+		
+		
+		
+		
 		
 		
 		
