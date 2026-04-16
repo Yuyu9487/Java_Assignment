@@ -1,8 +1,13 @@
+package Classes;
 
 public class Technician extends User {
 
-	public Technician(int id, String name, int contact, int role, String email) {
+	public Technician(int id, String name, String contact, int role, String email) {
 		super(id, name, contact, role, email);
+	}
+	
+	public Technician(int id, String name, String contact, int role, String email, String password) {
+		super(id, name, contact, role, email, password);
 	}
 	
 	@Override

@@ -1,5 +1,5 @@
 package Forms;
-
+import Classes.*;
 import javax.swing.*;
 import javax.swing.JFrame;
 

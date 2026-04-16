@@ -1,10 +1,13 @@
+package Classes;
 
 public class Customer extends User {
 
-	public Customer(int id, String name, int contact, int role, String email) {
+	public Customer(int id, String name, String contact, int role, String email) {
 		super(id, name, contact, role, email);
 	}
-	
+	public Customer(int id, String name, String contact, int role, String email, String password) {
+		super(id, name, contact, role, email, password);
+	}
 	@Override
 	public String ToString() {
 		return "Customer" + ", id: " + id + ", name: " + name + ", contact: " + contact +

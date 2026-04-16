@@ -1,9 +1,10 @@
+package Classes;
 import java.io.Serializable;
 
 public class User implements Serializable {
 	protected int id;
 	protected String name;
-	protected int contact;
+	protected String contact;
 	protected int role;
 	protected String email;
 	protected String password;
@@ -13,7 +14,7 @@ public class User implements Serializable {
 	public static final int Technician = 2;
 	public static final int Customer = 3;
 	
-	public User(int id, String name, int contact, int role, String email) {
+	public User(int id, String name, String contact, int role, String email) {
 		this.id = id;
 		this.name = name;
 		this.contact = contact;
@@ -21,7 +22,7 @@ public class User implements Serializable {
 		this.email = email;
 	}
 	
-	public User(int id, String name, int contact, int role, String email, String password) {
+	public User(int id, String name, String contact, int role, String email, String password) {
 		this.id = id;
 		this.name = name;
 		this.contact = contact;
@@ -40,7 +41,7 @@ public class User implements Serializable {
 		return name;
 	}
 	
-	public int GetContact() {
+	public String GetContact() {
 		return contact;
 	}
 	
@@ -81,7 +82,7 @@ public class User implements Serializable {
 		this.name = name;
 	}
 	
-	public void SetContact(int contact) {
+	public void SetContact(String contact) {
 		this.contact = contact;
 	}
 	
