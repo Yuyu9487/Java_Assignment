@@ -2,6 +2,9 @@ package Forms;
 import Classes.*;
 import java.awt.*;
 import javax.swing.*;
+import javax.swing.table.*;
+
+import java.util.*;
 
 public class CustomerPanel  extends JPanel {
 	final int WIDTH = 1000;
@@ -40,7 +43,8 @@ public class CustomerPanel  extends JPanel {
 	private JButton profileChangePasswordSaveButton;
 	private JButton profileChangePasswordCancelButton;
 	
-	// Manage Customer
+	// Payment 
+	private JPanel paymentPanel;
 	
 	public CustomerPanel(User customer) {
 		JFrame window = new JFrame();
@@ -85,7 +89,14 @@ public class CustomerPanel  extends JPanel {
 		profilePanel.setVisible(false);
 		this.add(profilePanel);
 		
-
+		paymentPanel = new JPanel();
+		paymentPanel.setLocation(190, 20);
+		paymentPanel.setSize(780, 670);
+		paymentPanel.setBackground(Color.lightGray);
+		paymentPanel.setLayout(null);
+		paymentPanel.setVisible(false);
+		this.add(paymentPanel);
+		
 		// Menu Panel Components
 		
 		profileButton = new JButton("Profile");
@@ -96,19 +107,17 @@ public class CustomerPanel  extends JPanel {
 		});
 		menuPanel.add(profileButton);
 		
-		customerButton = new JButton("Manage Customer");
-		customerButton.setLocation(20, 90);
-		customerButton.setSize(110, 50);
-		menuPanel.add(customerButton);
-		
 		appointmentButton = new JButton("Appointments");
-		appointmentButton.setLocation(20, 160);
+		appointmentButton.setLocation(20, 90);
 		appointmentButton.setSize(110, 50);
 		menuPanel.add(appointmentButton);
 		
 		paymentButton = new JButton("Payment");
-		paymentButton.setLocation(20, 230);
+		paymentButton.setLocation(20, 160);
 		paymentButton.setSize(110, 50);
+		paymentButton.addActionListener(e -> {
+			paymentPanel.setVisible(!paymentPanel.isVisible());
+		});
 		menuPanel.add(paymentButton);
 		
 		logoutButton = new JButton("Logout");
@@ -123,6 +132,7 @@ public class CustomerPanel  extends JPanel {
 		});
 		menuPanel.add(logoutButton);
 		initializeComponentsProfile(customer);
+		initializeComponentsPayment(customer);
 	}
 		// Profile Panel Components
 	private void initializeComponentsProfile(User customer) {
@@ -364,9 +374,27 @@ public class CustomerPanel  extends JPanel {
 		profilePanel.add(profileChangePasswordCancelButton);
 		loadProfileInfo(customer);
 	}
+	
 	private void loadProfileInfo(User customer) {
 		profileTbName.setText(customer.GetName());
 		profileTbEmail.setText(customer.GetEmail());
 		profileTbContact.setText(customer.GetContact());
+	}
+	
+	private void initializeComponentsPayment(User customer) {
+		String[] column = {"ID","Appointment ID","Price","Payment Method","Payment Date"};
+		java.util.List<Payment> payments = FileManager.readPayments();
+		DefaultTableModel model = new DefaultTableModel(column,0);
+		for (Payment payment : payments) {
+			model.addRow(new Object[] {
+				payment.GetId(),
+				payment.GetAppointmentId(),
+				payment.GetPrice(),
+				payment.GetPaymentMethod(),
+				payment.GetPaymentDate(),
+			});
+		}
+		JTable paymentTable = new JTable(model);
+		paymentPanel.add(paymentTable);
 	}
 }
