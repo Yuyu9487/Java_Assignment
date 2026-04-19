@@ -71,35 +71,6 @@ public class DateTime implements Serializable {
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	
 //		System.out.println(time1.getFullTime());
-		FileManager.initUsersData();
-		FileManager.initPaymentsData();
-		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", User.Manager, "s@.","123");
-		CounterStaff cs1 = new CounterStaff(FileManager.getUserNextID(), "yuyu", "110", User.CounterStaff, "y@.","123");
-		Technician t1 = new Technician(FileManager.getUserNextID(), "guan", "110", User.Technician, "g@.","123");
-		Customer c1 = new Customer(FileManager.getUserNextID(), "kwx", "110", User.Customer, "k@.","123");
-		Payment p1 = new Payment(1, 1,4, true, 100, new DateTime(), "Card");
 
-		FileManager.writeUser(m1);
-		FileManager.writeUser(cs1);
-		FileManager.writeUser(t1);
-		FileManager.writeUser(c1);
-		
-		FileManager.writePayment(p1);
-		DateTime obj = new DateTime();
-		System.out.println(obj.Time.getSecond());
-		
-		
-		
-		List<User> users = FileManager.readUsers();
-		
-		for(User u : users) {
-			System.out.println(u.ToString());
-		}
-		
-		List<Payment> payment = FileManager.readPayments();
-		
-		for(Payment u : payment) {
-			System.out.println(u.ToString());
-		}
 	}
 }

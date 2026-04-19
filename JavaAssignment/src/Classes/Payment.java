@@ -11,7 +11,7 @@ public class Payment implements Serializable {
 	protected DateTime paymentDate;
 	protected String paymentMethod;
 	
-	public Payment(int id, int appointmentId,int customerId, boolean status, double price, DateTime paymentDate, String paymentMethod) {
+	public Payment(int id, int appointmentId, int customerId, boolean status, double price, DateTime paymentDate, String paymentMethod) {
 		this.id = id;
 		this.appointmentId = appointmentId;
 		this.customerId = customerId;
@@ -33,6 +33,11 @@ public class Payment implements Serializable {
 		return status;
 	}
 	
+	public String GetStatusAsString() {
+		if (status) {return "Paid in full";}
+		else {return "Outstanding";}
+	}
+	
 	public double GetPrice() {
 		return price;
 	}
@@ -47,5 +52,9 @@ public class Payment implements Serializable {
 	
 	public String GetPaymentMethod() {
 		return paymentMethod;
+	}
+	
+	public int GetCustomerId() {
+		return customerId;
 	}
 }
