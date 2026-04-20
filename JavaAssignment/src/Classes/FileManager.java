@@ -165,6 +165,46 @@ public abstract class FileManager {
 		return id;
 	}
 	
+	public static int getPaymentNextID() {
+		List<Payment> payments = null;
+		payments = readPayments();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < payments.size(); i++) {
+				if(payments.get(i).GetId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		return id;
+	}
+	
+	public static int getAppointmentNextID() {
+		List<Appointment> appointments = null;
+		appointments = readAppointments();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < appointments.size(); i++) {
+				if(appointments.get(i).GetAppointmentId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		
+		return id;
+	}
+
+	
 	private static void writeAppointmentsInFile(List<Appointment> appointments) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(appointmentsPath))){
 			oos.writeObject(appointments);
