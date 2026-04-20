@@ -4,33 +4,47 @@ import java.io.Serializable;
 
 public class Payment implements Serializable {
 	protected int id;
-	protected int appointmentId;
-	protected int customerId;
+	protected int appointmentID;
+	protected Customer customer;
 	protected boolean status;
 	protected double price;
 	protected DateTime paymentDate;
 	protected String paymentMethod;
 	
-	public Payment(int id, int appointmentId, int customerId, boolean status, double price, DateTime paymentDate, String paymentMethod) {
+	public Payment(int id, int appointmentID, Customer customer, boolean status, double price, DateTime paymentDate, String paymentMethod) {
 		this.id = id;
-		this.appointmentId = appointmentId;
-		this.customerId = customerId;
+		this.appointmentID = appointmentID;
+		this.customer = customer;
 		this.status =status;
 		this.price = price;
 		this.paymentDate = paymentDate;
 		this.paymentMethod = paymentMethod;
 	}
 	
+	public Payment(int id, int appointmentID, Customer customer, double price) {
+		this.id = id;
+		this.appointmentID = appointmentID;
+		this.customer = customer;
+		this.status = false;
+		this.price = price;
+		this.paymentDate = null;
+		this.paymentMethod = "---";
+	}
+	
 	public String ToString() {
-		return "Payment" + ", id: " + id + ", appointmentId: " + appointmentId + ", customerId: " + customerId +
+		return "Payment" + ", id: " + id + ", appointment: " + appointmentID + ", customer: " + customer +
 				", status: " + status + ", price: " + price+ ", paymentDate: " + paymentDate+ ", paymentMethod: " + paymentMethod;
 	}
-	public int GetId() {
+	public int GetPaymentId() {
 		return id;
 	}
 	
 	public Boolean GetStatus() {
 		return status;
+	}
+	
+	public void SetStatus(Boolean status) {
+		this.status = status;
 	}
 	
 	public String GetStatusAsString() {
@@ -42,19 +56,27 @@ public class Payment implements Serializable {
 		return price;
 	}
 	
-	public int GetAppointmentId() {
-		return appointmentId;
+	public int GetAppointmentID() {
+		return appointmentID;
 	}
 	
 	public DateTime GetPaymentDate() {
 		return paymentDate;
 	}
 	
+	public void SetPaymentDate(DateTime paymentDate) {
+		this.paymentDate = paymentDate;
+	}
+	
 	public String GetPaymentMethod() {
 		return paymentMethod;
 	}
 	
-	public int GetCustomerId() {
-		return customerId;
+	public void SetPaymentMethod(String paymentMethod) {
+		this.paymentMethod = paymentMethod;
+	}
+	
+	public Customer GetCustomer() {
+		return customer;
 	}
 }
