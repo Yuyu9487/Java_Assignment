@@ -5,13 +5,14 @@ import javax.swing.*;
 import javax.swing.table.*;
 
 import java.util.*;
+import java.util.List;
 
 public class CustomerPanel  extends JPanel {
 	final int WIDTH = 1000;
 	final int HEIGHT = 750;
 	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
 	final Font TITLE_FONT = new Font("Serif", Font.PLAIN, 30);
-	final Font SMALL_FONT = new Font("Serif", Font.BOLD, 11);
+	final Font SMALL_FONT = new Font("Serif", Font.BOLD, 12);
 	
 	private JLabel profileTitle;
 	
@@ -22,26 +23,36 @@ public class CustomerPanel  extends JPanel {
 	private JButton appointmentButton;
 	private JButton paymentButton;
 	private JButton logoutButton;
-	// Profile
+	// Profile Main 
 	private JPanel profilePanel;
 	private JLabel profileTitleLabel;
 	private JLabel profileDescriptionLabel;
 	private JLabel profileNameLabel;
 	private JLabel profileEmailLabel;
 	private JLabel profileContactLabel;
-	private JLabel profilePasswordLabel1;
-	private JLabel profilePasswordLabel2;
+	
 	
 	private JTextField profileTbName;
 	private JTextField profileTbEmail;
 	private JTextField profileTbContact;
-	private JTextField profileTbPassword1;
-	private JTextField profileTbPassword2;
+	
 	
 	private JButton profileEditButton;
 	private JButton profileSaveButton;
 	private JButton profileCancelButton;
 	private JButton profileChangePasswordButton;
+	
+	
+	// Profile Change Password Panel
+	private JPanel profilePasswordPanel;
+	private JLabel profilePasswordTitleLabel;
+	private JLabel profilePasswordDescriptionLabel;
+	private JLabel profilePasswordLabel1;
+	private JLabel profilePasswordLabel2;
+	
+	private JTextField profileTbPassword1;
+	private JTextField profileTbPassword2;
+	
 	private JButton profileChangePasswordSaveButton;
 	private JButton profileChangePasswordCancelButton;
 	
@@ -55,10 +66,55 @@ public class CustomerPanel  extends JPanel {
 	private JComboBox<String> appointmentFilter2;
 	
 	private JButton appointmentMakePayment;
-	private JButton appointmentMakeComment;
+	private JButton appointmentMakeCounterStaffComment;
+	private JButton appointmentMakeTechicianComment;
 	private JButton appointmentViewFeedback;
 	
 	private JTable appointmentTable;
+	
+	// View Feedback
+	private JPanel feedbackPanel;
+	private JLabel feedbackTitleLabel;
+	private JLabel feedbackDescriptionLabel;
+	private JLabel feedbackNumberPlate;
+	private JLabel feedbackTextLabel;
+	private JTextArea feedbackText;
+	
+	private JButton feedbackClose;
+	
+	// Make Comment for CounterStaff
+	private JPanel commentPanel;
+	private JLabel commentTitleLabel;
+	private JLabel commentDescriptionLabel;
+	private JLabel commentName;
+	private JLabel commentEmail;
+	private JLabel commentContact;
+	private JLabel commentTextLabel;
+	private JTextArea commentText;
+	
+	private JButton commentSave;
+	private JButton commentClose;
+	
+	private int commentType;
+	
+	// Make Payment
+	private JPanel makePaymentPanel;
+	private JLabel makePaymentTitleLabel;
+	private JLabel makePaymentDescriptionLabel;
+	private JLabel makePaymentAppointmentId;
+	private JLabel makePaymentDate;
+	private JLabel makePaymentTime;
+	private JLabel makePaymentNumberPlate;
+	private JLabel makePaymentPrice;
+	private JLabel makePaymentMethod;
+	
+	private JComboBox<String> makePaymentMethodCb;
+	private JButton makePaymentSave;
+	private JButton makePaymentClose;
+	private JTable paymentTable;
+
+	
+	
 	// Payment 
 	private JPanel paymentPanel;
 	private JLabel paymentTitleLabel;
@@ -95,10 +151,6 @@ public class CustomerPanel  extends JPanel {
 		}
 	}
 	
-	public static void main(String[] args) {
-		
-	}
-	
 	private void initializeComponents(User customer) {
 		profileTitle = new JLabel("Profile Picture here");
 		profileTitle.setLocation(20, 20);
@@ -106,7 +158,6 @@ public class CustomerPanel  extends JPanel {
 		this.add(profileTitle);
 		
 		// Panels
-		
 		menuPanel = new JPanel();
 		menuPanel.setLocation(20, 190);
 		menuPanel.setSize(150, 500);
@@ -121,6 +172,38 @@ public class CustomerPanel  extends JPanel {
 		profilePanel.setLayout(null);
 		profilePanel.setVisible(false);
 		this.add(profilePanel);
+		
+		profilePasswordPanel = new JPanel();
+		profilePasswordPanel.setLocation(190, 20);
+		profilePasswordPanel.setSize(780, 670);
+		profilePasswordPanel.setBackground(Color.lightGray);
+		profilePasswordPanel.setLayout(null);
+		profilePasswordPanel.setVisible(false);
+		this.add(profilePasswordPanel);
+		
+		feedbackPanel = new JPanel();
+		feedbackPanel.setLocation(190, 20);
+		feedbackPanel.setSize(780, 670);
+		feedbackPanel.setBackground(Color.lightGray);
+		feedbackPanel.setLayout(null);
+		feedbackPanel.setVisible(false);
+		this.add(feedbackPanel);
+		
+		commentPanel = new JPanel();
+		commentPanel.setLocation(190, 20);
+		commentPanel.setSize(780, 670);
+		commentPanel.setBackground(Color.lightGray);
+		commentPanel.setLayout(null);
+		commentPanel.setVisible(false);
+		this.add(commentPanel);
+		
+		makePaymentPanel = new JPanel();
+		makePaymentPanel.setLocation(190, 20);
+		makePaymentPanel.setSize(780, 670);
+		makePaymentPanel.setBackground(Color.lightGray);
+		makePaymentPanel.setLayout(null);
+		makePaymentPanel.setVisible(false);
+		this.add(makePaymentPanel);
 		
 		appointmentPanel = new JPanel();
 		appointmentPanel.setLocation(190, 20);
@@ -139,7 +222,6 @@ public class CustomerPanel  extends JPanel {
 		this.add(paymentPanel);
 		
 		// Menu Panel Components
-		
 		profileButton = new JButton("Profile");
 		profileButton.setLocation(20, 20);
 		profileButton.setSize(110, 50);
@@ -177,10 +259,15 @@ public class CustomerPanel  extends JPanel {
 		});
 		menuPanel.add(logoutButton);
 		initializeComponentsProfile(customer);
+		initializeComponentsProfilePassword(customer);
+		loadProfileInfo(customer);
 		initializeComponentsPayment(customer);
 		initializeComponentsAppointment(customer);
+		initializeComponentsFeedback(customer);
+		initializeComponentsComment(customer);
+		initializeComponentsMakePayment(customer);
 	}
-		// Profile Panel Components
+	// Profile Panel Components
 	private void initializeComponentsProfile(User customer) {
 		profileTitleLabel = new JLabel("Profile");
 		profileTitleLabel.setLocation(20,0);
@@ -207,7 +294,7 @@ public class CustomerPanel  extends JPanel {
 		profileTbName.setSize(740, 30);
 		profileTbName.setLocation(20, 110);
 		profileTbName.setFont(DEFAULT_FONT);
-		profileTbName.setEnabled(false);
+		profileTbName.setEditable(false);
 		profileTbName.setVisible(true);
 		profilePanel.add(profileTbName);
 		
@@ -222,7 +309,7 @@ public class CustomerPanel  extends JPanel {
 		profileTbEmail.setSize(740, 30);
 		profileTbEmail.setLocation(20, 190);
 		profileTbEmail.setFont(DEFAULT_FONT);
-		profileTbEmail.setEnabled(false);
+		profileTbEmail.setEditable(false);
 		profileTbEmail.setVisible(true);
 		profilePanel.add(profileTbEmail);
 		
@@ -237,7 +324,7 @@ public class CustomerPanel  extends JPanel {
 		profileTbContact.setSize(740, 30);
 		profileTbContact.setLocation(20, 270);
 		profileTbContact.setFont(DEFAULT_FONT);
-		profileTbContact.setEnabled(false);
+		profileTbContact.setEditable(false);
 		profileTbContact.setVisible(true);
 		profilePanel.add(profileTbContact);
 		
@@ -247,13 +334,7 @@ public class CustomerPanel  extends JPanel {
 		profileEditButton.setFont(DEFAULT_FONT);
 		profileEditButton.setVisible(true);
 		profileEditButton.addActionListener(e ->{
-			profileTbName.setEnabled(true);
-			profileTbEmail.setEnabled(true);
-			profileTbContact.setEnabled(true);
-			profileSaveButton.setVisible(true);
-			profileCancelButton.setVisible(true);
-			profileEditButton.setVisible(false);
-			profileChangePasswordButton.setVisible(false);
+			changeVisibilityForProfile();
 		});
 		profilePanel.add(profileEditButton);
 		
@@ -274,13 +355,7 @@ public class CustomerPanel  extends JPanel {
 				customer.SetEmail(profileTbEmail.getText());
 				FileManager.writeUser(customer);
 				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", 1);
-				profileTbName.setEnabled(false);
-				profileTbEmail.setEnabled(false);
-				profileTbContact.setEnabled(false);
-				profileSaveButton.setVisible(false);
-				profileCancelButton.setVisible(false);
-				profileEditButton.setVisible(true);
-				profileChangePasswordButton.setVisible(true);
+				changeVisibilityForProfile();
 			}
 		});
 		profilePanel.add(profileSaveButton);
@@ -291,75 +366,79 @@ public class CustomerPanel  extends JPanel {
 		profileCancelButton.setFont(DEFAULT_FONT);
 		profileCancelButton.setVisible(false);
 		profileCancelButton.addActionListener(e ->{
-			profileTbName.setEnabled(false);
-			profileTbEmail.setEnabled(false);
-			profileTbContact.setEnabled(false);
-			profileSaveButton.setVisible(false);
-			profileCancelButton.setVisible(false);
-			profileEditButton.setVisible(true);
-			profileChangePasswordButton.setVisible(true);
+			changeVisibilityForProfile();
 			loadProfileInfo(customer);
 		});
 		profilePanel.add(profileCancelButton);
-		
-		profileChangePasswordButton = new JButton("Change Password");
+	
+		profileChangePasswordButton = new JButton("<html><center>Change Password</center></html>");
 		profileChangePasswordButton.setSize(120, 50);
 		profileChangePasswordButton.setLocation(500, 350);
-		profileChangePasswordButton.setFont(SMALL_FONT);
+		profileChangePasswordButton.setFont(DEFAULT_FONT);
 		profileChangePasswordButton.setVisible(true);
 		profileChangePasswordButton.addActionListener(e ->{
-			profileNameLabel.setVisible(false);
-			profileEmailLabel.setVisible(false);
-			profileContactLabel.setVisible(false);
-			profileTbName.setVisible(false);
-			profileTbEmail.setVisible(false);
-			profileTbContact.setVisible(false);
-			profileSaveButton.setVisible(false);
-			profileCancelButton.setVisible(false);
-			profileEditButton.setVisible(false);
-			profileChangePasswordButton.setVisible(false);
-			profilePasswordLabel1.setVisible(true);
-			profilePasswordLabel2.setVisible(true);
-			profileTbPassword1.setVisible(true);
-			profileTbPassword2.setVisible(true);
-			profileChangePasswordSaveButton.setVisible(true);
-			profileChangePasswordCancelButton.setVisible(true);
+			changeActivePanel(profilePasswordPanel);
 		});
 		profilePanel.add(profileChangePasswordButton);
+	}
+	private void changeVisibilityForProfile() {
+		profileTbName.setEditable(!profileTbName.isEditable());
+		profileTbEmail.setEditable(!profileTbEmail.isEditable());
+		profileTbContact.setEditable(!profileTbContact.isEditable());
+		profileSaveButton.setVisible(!profileSaveButton.isVisible());
+		profileCancelButton.setVisible(!profileCancelButton.isVisible());
+		profileEditButton.setVisible(!profileEditButton.isVisible());
+		profileChangePasswordButton.setVisible(!profileChangePasswordButton.isVisible());
+	}
+	//ChangePassword
+	private void initializeComponentsProfilePassword(User customer) {
+		profilePasswordTitleLabel = new JLabel("Profile");
+		profilePasswordTitleLabel.setLocation(20,0);
+		profilePasswordTitleLabel.setSize(200,50);
+		profilePasswordTitleLabel.setFont(TITLE_FONT);
+		profilePasswordTitleLabel.setVisible(true);
+		profilePasswordPanel.add(profilePasswordTitleLabel);
+		
+		profilePasswordDescriptionLabel = new JLabel("Change New Password");
+		profilePasswordDescriptionLabel.setLocation(20, 30);
+		profilePasswordDescriptionLabel.setSize(200, 50);
+		profilePasswordDescriptionLabel.setFont(DEFAULT_FONT);
+		profilePasswordDescriptionLabel.setVisible(true);
+		profilePasswordPanel.add(profilePasswordDescriptionLabel);
 		
 		profilePasswordLabel1 = new JLabel("New Password :");
 		profilePasswordLabel1.setLocation(20, 70);
 		profilePasswordLabel1.setSize(200, 50);
 		profilePasswordLabel1.setFont(DEFAULT_FONT);
-		profilePasswordLabel1.setVisible(false);
-		profilePanel.add(profilePasswordLabel1);
+		profilePasswordLabel1.setVisible(true);
+		profilePasswordPanel.add(profilePasswordLabel1);
 		
 		profileTbPassword1 = new JTextField();
 		profileTbPassword1.setSize(740, 30);
 		profileTbPassword1.setLocation(20, 110);
 		profileTbPassword1.setFont(DEFAULT_FONT);
-		profileTbPassword1.setVisible(false);
-		profilePanel.add(profileTbPassword1);
+		profileTbPassword1.setVisible(true);
+		profilePasswordPanel.add(profileTbPassword1);
 		
 		profilePasswordLabel2 = new JLabel("Confirm New Password:");
 		profilePasswordLabel2.setLocation(20, 150);
 		profilePasswordLabel2.setSize(200, 50);
 		profilePasswordLabel2.setFont(DEFAULT_FONT);
-		profilePasswordLabel2.setVisible(false);
-		profilePanel.add(profilePasswordLabel2);
+		profilePasswordLabel2.setVisible(true);
+		profilePasswordPanel.add(profilePasswordLabel2);
 		
 		profileTbPassword2 = new JTextField();
 		profileTbPassword2.setSize(740, 30);
 		profileTbPassword2.setLocation(20, 190);
 		profileTbPassword2.setFont(DEFAULT_FONT);
-		profileTbPassword2.setVisible(false);
-		profilePanel.add(profileTbPassword2);
+		profileTbPassword2.setVisible(true);
+		profilePasswordPanel.add(profileTbPassword2);
 		
-		profileChangePasswordSaveButton = new JButton("Save Password");
+		profileChangePasswordSaveButton = new JButton("<html><center>Save Password</center></html>");
 		profileChangePasswordSaveButton.setSize(120, 50);
 		profileChangePasswordSaveButton.setLocation(500, 350);
-		profileChangePasswordSaveButton.setFont(SMALL_FONT);
-		profileChangePasswordSaveButton.setVisible(false);
+		profileChangePasswordSaveButton.setFont(DEFAULT_FONT);
+		profileChangePasswordSaveButton.setVisible(true);
 		profileChangePasswordSaveButton.addActionListener(e ->{
 			if (!FileManager.checkSamePassword(profileTbPassword1.getText(), profileTbPassword2.getText())){return;}
 			else {
@@ -368,57 +447,28 @@ public class CustomerPanel  extends JPanel {
 					customer.SetPassword(profileTbPassword1.getText());
 					FileManager.writeUser(customer);
 					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", 1);
+					changeActivePanel(profilePanel);;
+					profileTbPassword1.setText(null);
+					profileTbPassword2.setText(null);
 				}
-				profileNameLabel.setVisible(true);
-				profileEmailLabel.setVisible(true);
-				profileContactLabel.setVisible(true);
-				profileTbName.setVisible(true);
-				profileTbEmail.setVisible(true);
-				profileTbContact.setVisible(true);
-				profileSaveButton.setVisible(false);
-				profileCancelButton.setVisible(false);
-				profileEditButton.setVisible(true);
-				profileChangePasswordButton.setVisible(true);
-				profilePasswordLabel1.setVisible(false);
-				profilePasswordLabel2.setVisible(false);
-				profileTbPassword1.setVisible(false);
-				profileTbPassword2.setVisible(false);
-				profileChangePasswordSaveButton.setVisible(false);
-				profileChangePasswordCancelButton.setVisible(false);
-				profileTbPassword1.setText(null);
-				profileTbPassword2.setText(null);
+				//nothing happens if clicked no
 			}
 			
 		});
-		profilePanel.add(profileChangePasswordSaveButton);
+		profilePasswordPanel.add(profileChangePasswordSaveButton);
 		
 		profileChangePasswordCancelButton = new JButton("Cancel");
 		profileChangePasswordCancelButton.setSize(120,50);
 		profileChangePasswordCancelButton.setLocation(640, 350);
 		profileChangePasswordCancelButton.setFont(DEFAULT_FONT);
-		profileChangePasswordCancelButton.setVisible(false);
+		profileChangePasswordCancelButton.setVisible(true);
 		profileChangePasswordCancelButton.addActionListener(e ->{
-			profileNameLabel.setVisible(true);
-			profileEmailLabel.setVisible(true);
-			profileContactLabel.setVisible(true);
-			profileTbName.setVisible(true);
-			profileTbEmail.setVisible(true);
-			profileTbContact.setVisible(true);
-			profileSaveButton.setVisible(false);
-			profileCancelButton.setVisible(false);
-			profileEditButton.setVisible(true);
-			profileChangePasswordButton.setVisible(true);
-			profilePasswordLabel1.setVisible(false);
-			profilePasswordLabel2.setVisible(false);
-			profileTbPassword1.setVisible(false);
-			profileTbPassword2.setVisible(false);
-			profileChangePasswordSaveButton.setVisible(false);
-			profileChangePasswordCancelButton.setVisible(false);
+			changeActivePanel(profilePanel);
+			loadProfileInfo(customer);
 			profileTbPassword1.setText(null);
 			profileTbPassword2.setText(null);
 		});
-		profilePanel.add(profileChangePasswordCancelButton);
-		loadProfileInfo(customer);
+		profilePasswordPanel.add(profileChangePasswordCancelButton);
 	}
 	
 	private void loadProfileInfo(User customer) {
@@ -428,7 +478,7 @@ public class CustomerPanel  extends JPanel {
 	}
 	
 	private void initializeComponentsPayment(User customer) {
-		JTable paymentTable = new JTable(loadPaymentInfo(customer));
+		paymentTable = new JTable(loadPaymentInfo(customer));
 		paymentTable.setVisible(true);
 		paymentTable.setEnabled(false);
 		paymentTable.getTableHeader().setReorderingAllowed(false);
@@ -466,10 +516,10 @@ public class CustomerPanel  extends JPanel {
 		java.util.List<Payment> payments = FileManager.readPayments();
 		DefaultTableModel model = new DefaultTableModel(column,0);
 		for (Payment payment : payments) {
-			if (payment.GetCustomerId() == customer.GetId() && payment.GetStatus()) {
+			if (payment.GetCustomer().GetId() == customer.GetId() && payment.GetStatus() == true) {
 				model.addRow(new Object[] {
-					payment.GetId(),
-					payment.GetAppointmentId(),
+					payment.GetPaymentId(),
+					payment.GetAppointmentID(),
 					payment.GetPaymentMethod(),
 					payment.GetPaymentDate().getFullTime(),
 					payment.GetPrice()
@@ -479,7 +529,7 @@ public class CustomerPanel  extends JPanel {
 		return model;
 	}
 	
-	
+	//Appointment
 	private void initializeComponentsAppointment(User customer) {
 		String[] filter1 = {"Any","Completed","Ongoing","Pending"};
 		appointmentFilter1 = new JComboBox<>(filter1);
@@ -512,6 +562,7 @@ public class CustomerPanel  extends JPanel {
 		appointmentTable.getTableHeader().setResizingAllowed(false);	
 		appointmentTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 		appointmentTable.setRowHeight(25);
+		appointmentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		setAppointmentColumnWidth();
 		
 		appointmentTable.setFont(DEFAULT_FONT);
@@ -542,34 +593,345 @@ public class CustomerPanel  extends JPanel {
 		appointmentDescriptionLabel2.setFont(DEFAULT_FONT);
 		appointmentDescriptionLabel2.setVisible(true);
 		appointmentPanel.add(appointmentDescriptionLabel2);
+	}
+	
+	//Feedback
+	private void initializeComponentsFeedback(User customer) {
+		feedbackTitleLabel = new JLabel("Feedback");
+		feedbackTitleLabel.setLocation(20,0);
+		feedbackTitleLabel.setSize(200,50);
+		feedbackTitleLabel.setFont(TITLE_FONT);
+		feedbackTitleLabel.setVisible(true);
+		feedbackPanel.add(feedbackTitleLabel);
 		
-		appointmentViewFeedback = new JButton("View Feedback");
-		appointmentViewFeedback.setSize(120,50);
+		feedbackDescriptionLabel = new JLabel("Feedback given by technician based on your vehicle.");
+		feedbackDescriptionLabel.setLocation(20, 30);
+		feedbackDescriptionLabel.setSize(400, 50);
+		feedbackDescriptionLabel.setFont(DEFAULT_FONT);
+		feedbackDescriptionLabel.setVisible(true);
+		feedbackPanel.add(feedbackDescriptionLabel);
+		
+		feedbackNumberPlate = new JLabel("Number Plate: ");
+		feedbackNumberPlate.setLocation(20, 70);
+		feedbackNumberPlate.setSize(200, 50);
+		feedbackNumberPlate.setFont(DEFAULT_FONT);
+		feedbackNumberPlate.setVisible(true);
+		feedbackPanel.add(feedbackNumberPlate);
+		
+		feedbackTextLabel = new JLabel("Feedback: ");
+		feedbackTextLabel.setLocation(20, 110);
+		feedbackTextLabel.setSize(200, 50);
+		feedbackTextLabel.setFont(DEFAULT_FONT);
+		feedbackTextLabel.setVisible(true);
+		feedbackPanel.add(feedbackTextLabel);
+		
+		feedbackText = new JTextArea();
+		feedbackText.setLocation(20, 150);
+		feedbackText.setSize(740, 400);
+		feedbackText.setFont(DEFAULT_FONT);
+		feedbackText.setEditable(false);
+		feedbackText.setVisible(true);
+		feedbackPanel.add(feedbackText);
+		
+		feedbackClose = new JButton("<html><center>Close Feedback</center></html>");
+		feedbackClose.setSize(120,50);
+		feedbackClose.setLocation(640, 600);
+		feedbackClose.setFont(DEFAULT_FONT);
+		feedbackClose.setVisible(true);
+		feedbackClose.addActionListener(e ->{
+			
+			changeActivePanel(appointmentPanel);
+		});
+		feedbackPanel.add(feedbackClose);
+
+		
+		appointmentViewFeedback = new JButton("<html><center>View Feedback</center></html>");
+		appointmentViewFeedback.setSize(120,60);
 		appointmentViewFeedback.setLocation(640, 600);
-		appointmentViewFeedback.setFont(SMALL_FONT);
+		appointmentViewFeedback.setFont(DEFAULT_FONT);
 		appointmentViewFeedback.setVisible(true);
 		appointmentViewFeedback.addActionListener(e ->{
-
+			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (selectedAppointmentIndex != -1) {
+				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				changeActivePanel(feedbackPanel);
+				feedbackNumberPlate.setText("Number Plate: " + selectedAppointmentInfo.GetNumberPlate());
+				feedbackText.setText(selectedAppointmentInfo.GetFeedback().getFeedback());
+			}
+			else {
+				JOptionPane.showMessageDialog(null, "Please select an appointment to show more details.", "Failed!", 2);
+			}
 		});
 		appointmentPanel.add(appointmentViewFeedback);
+	}
+	//Comment
+	private void initializeComponentsComment(User customer) {
+		commentTitleLabel = new JLabel("Comment");
+		commentTitleLabel.setLocation(20,0);
+		commentTitleLabel.setSize(200,50);
+		commentTitleLabel.setFont(TITLE_FONT);
+		commentTitleLabel.setVisible(true);
+		commentPanel.add(commentTitleLabel);
 		
-		appointmentMakeComment = new JButton("Make Comment");
-		appointmentMakeComment.setSize(120,50);
-		appointmentMakeComment.setLocation(500, 600);
-		appointmentMakeComment.setFont(SMALL_FONT);
-		appointmentMakeComment.setVisible(true);
-		appointmentMakeComment.addActionListener(e ->{
-
+		commentDescriptionLabel = new JLabel();
+		commentDescriptionLabel.setLocation(20, 30);
+		commentDescriptionLabel.setSize(400, 50);
+		commentDescriptionLabel.setFont(DEFAULT_FONT);
+		commentDescriptionLabel.setVisible(true);
+		commentPanel.add(commentDescriptionLabel);
+		
+		commentName = new JLabel();
+		commentName.setLocation(20, 70);
+		commentName.setSize(200, 50);
+		commentName.setFont(DEFAULT_FONT);
+		commentName.setVisible(true);
+		commentPanel.add(commentName);
+		
+		commentEmail = new JLabel();
+		commentEmail.setLocation(20, 90);
+		commentEmail.setSize(200, 50);
+		commentEmail.setFont(DEFAULT_FONT);
+		commentEmail.setVisible(true);
+		commentPanel.add(commentEmail);
+		
+		commentContact = new JLabel();
+		commentContact.setLocation(20, 110);
+		commentContact.setSize(200, 50);
+		commentContact.setFont(DEFAULT_FONT);
+		commentContact.setVisible(true);
+		commentPanel.add(commentContact);
+		
+		commentTextLabel = new JLabel("Leave a comment:");
+		commentTextLabel.setLocation(20, 130);
+		commentTextLabel.setSize(200, 50);
+		commentTextLabel.setFont(DEFAULT_FONT);
+		commentTextLabel.setVisible(true);
+		commentPanel.add(commentTextLabel);
+		
+		commentText = new JTextArea();
+		commentText.setLocation(20, 170);
+		commentText.setSize(740, 400);
+		commentText.setFont(DEFAULT_FONT);
+		commentText.setVisible(true);
+		commentPanel.add(commentText);
+		
+		commentClose = new JButton("Cancel");
+		commentClose.setSize(120,50);
+		commentClose.setLocation(640, 600);
+		commentClose.setFont(DEFAULT_FONT);
+		commentClose.setVisible(true);
+		commentClose.addActionListener(e ->{
+			changeActivePanel(appointmentPanel);
 		});
-		appointmentPanel.add(appointmentMakeComment);
+		commentPanel.add(commentClose);
+				
+		commentSave = new JButton("Save");
+		commentSave.setSize(120,50);
+		commentSave.setLocation(500, 600);
+		commentSave.setFont(DEFAULT_FONT);
+		commentSave.setVisible(true);
+		commentSave.addActionListener(e ->{
+			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (JOptionPane.showConfirmDialog(null, "Are you sure you want to submit your comment?", "Submit Comment", 2) ==0) {
+				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				Comment newComment;
+				switch (commentType) {
+	            case Comment.CounterStaff:
+	                newComment = selectedAppointmentInfo.GetCounterStaffComment();
+	                newComment.setCommentText(commentText.getText());
+	                FileManager.writeOrEditComment(newComment);
+	                FileManager.writeOrEditAppointment(selectedAppointmentInfo);
+	                break;
+	            case Comment.Technician:
+	                newComment = selectedAppointmentInfo.GetTechnicianComment();
+	                newComment.setCommentText(commentText.getText());
+	                FileManager.writeOrEditComment(newComment);
+	                FileManager.writeOrEditAppointment(selectedAppointmentInfo);
+	                break;
+	            default:
+	                JOptionPane.showMessageDialog(null, "Invalid Comment Type", "Failed!", 2);
+	                break;
+	        }
+	        appointmentTable.setModel(loadAppointmentInfo(customer));
+	        setAppointmentColumnWidth();
+	        changeActivePanel(appointmentPanel);
+	    }
+			
+		});
+		commentPanel.add(commentSave);
 		
-		appointmentMakePayment = new JButton("Make Payment");
-		appointmentMakePayment.setSize(120,50);
-		appointmentMakePayment.setLocation(360, 600);
-		appointmentMakePayment.setFont(SMALL_FONT);
+		appointmentMakeTechicianComment = new JButton("<html><center>Make Comment For Technician<center></html>");
+		appointmentMakeTechicianComment.setSize(120,60);
+		appointmentMakeTechicianComment.setLocation(500, 600);
+		appointmentMakeTechicianComment.setFont(SMALL_FONT);
+		appointmentMakeTechicianComment.setVisible(true);
+		appointmentMakeTechicianComment.addActionListener(e ->{
+			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (selectedAppointmentIndex != -1) {
+				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				changeActivePanel(commentPanel);
+				commentType = Comment.Technician;
+				commentDescriptionLabel.setText("Leaving comment to the Technician who serviced your vehicle.");
+				commentName.setText("Name: " + selectedAppointmentInfo.GetTechnician().GetName());
+				commentEmail.setText("Email: " + selectedAppointmentInfo.GetTechnician().GetEmail());
+				commentContact.setText("Contact: " + selectedAppointmentInfo.GetTechnician().GetContact());
+				commentText.setText(selectedAppointmentInfo.GetTechnicianComment().getCommentText());
+			}
+			else {
+				JOptionPane.showMessageDialog(null, "Please select an appointment to leave comments", "Failed!", 2);
+			}
+		});
+		appointmentPanel.add(appointmentMakeTechicianComment);
+		
+		appointmentMakeCounterStaffComment = new JButton("<html><center>Make Comment For Counter Staff</center></html>");
+		appointmentMakeCounterStaffComment.setSize(120,60);
+		appointmentMakeCounterStaffComment.setLocation(360, 600);
+		appointmentMakeCounterStaffComment.setFont(SMALL_FONT);
+		appointmentMakeCounterStaffComment.setVisible(true);
+		appointmentMakeCounterStaffComment.addActionListener(e ->{
+			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (selectedAppointmentIndex != -1) {
+				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				changeActivePanel(commentPanel);
+				commentDescriptionLabel.setText("Leaving comment to the Counter Staff who served you.");
+				commentName.setText("Name: " + selectedAppointmentInfo.GetCounterStaff().GetName());
+				commentEmail.setText("Email: " + selectedAppointmentInfo.GetCounterStaff().GetEmail());
+				commentContact.setText("Contact: " + selectedAppointmentInfo.GetCounterStaff().GetContact());
+				commentText.setText(selectedAppointmentInfo.GetCounterStaffComment().getCommentText());
+			}
+			else {
+				JOptionPane.showMessageDialog(null, "Please select an appointment to leave comments", "Failed!", 2);
+			}
+		});
+		appointmentPanel.add(appointmentMakeCounterStaffComment);
+	}
+	//Make Payment
+	private void initializeComponentsMakePayment(User customer) {		
+		makePaymentTitleLabel = new JLabel("Make Payment");
+		makePaymentTitleLabel.setLocation(20,0);
+		makePaymentTitleLabel.setSize(200,50);
+		makePaymentTitleLabel.setFont(TITLE_FONT);
+		makePaymentTitleLabel.setVisible(true);
+		makePaymentPanel.add(makePaymentTitleLabel);
+		
+		makePaymentDescriptionLabel = new JLabel("Pay outstanding fees for appointments.");
+		makePaymentDescriptionLabel.setLocation(20, 30);
+		makePaymentDescriptionLabel.setSize(400, 50);
+		makePaymentDescriptionLabel.setFont(DEFAULT_FONT);
+		makePaymentDescriptionLabel.setVisible(true);
+		makePaymentPanel.add(makePaymentDescriptionLabel);
+		
+		makePaymentAppointmentId = new JLabel();
+		makePaymentAppointmentId.setLocation(20, 70);
+		makePaymentAppointmentId.setSize(200, 50);
+		makePaymentAppointmentId.setFont(DEFAULT_FONT);
+		makePaymentAppointmentId.setVisible(true);
+		makePaymentPanel.add(makePaymentAppointmentId);
+		
+		makePaymentDate = new JLabel();
+		makePaymentDate.setLocation(20, 100);
+		makePaymentDate.setSize(200, 50);
+		makePaymentDate.setFont(DEFAULT_FONT);
+		makePaymentDate.setVisible(true);
+		makePaymentPanel.add(makePaymentDate);
+		
+		makePaymentTime = new JLabel();
+		makePaymentTime.setLocation(20, 130);
+		makePaymentTime.setSize(200, 50);
+		makePaymentTime.setFont(DEFAULT_FONT);
+		makePaymentTime.setVisible(true);
+		makePaymentPanel.add(makePaymentTime);
+		
+		makePaymentNumberPlate = new JLabel();
+		makePaymentNumberPlate.setLocation(20, 160);
+		makePaymentNumberPlate.setSize(200, 50);
+		makePaymentNumberPlate.setFont(DEFAULT_FONT);
+		makePaymentNumberPlate.setVisible(true);
+		makePaymentPanel.add(makePaymentNumberPlate);
+		
+		makePaymentPrice = new JLabel();
+		makePaymentPrice.setLocation(20, 190);
+		makePaymentPrice.setSize(200, 50);
+		makePaymentPrice.setFont(DEFAULT_FONT);
+		makePaymentPrice.setVisible(true);
+		makePaymentPanel.add(makePaymentPrice);
+		
+		makePaymentMethod = new JLabel("Payment Method: ");
+		makePaymentMethod.setLocation(20, 220);
+		makePaymentMethod.setSize(200, 50);
+		makePaymentMethod.setFont(DEFAULT_FONT);
+		makePaymentMethod.setVisible(true);
+		makePaymentPanel.add(makePaymentMethod);
+		
+		String[] paymentMethod = {"---","Visa","MasterCard","Online Banking","Touch'n Go"};
+		makePaymentMethodCb = new JComboBox<>(paymentMethod);
+		makePaymentMethodCb.setLocation(135, 235);
+		makePaymentMethodCb.setSize(150, 25);
+		makePaymentMethodCb.setFont(DEFAULT_FONT);
+		makePaymentMethodCb.setVisible(true);
+		makePaymentMethodCb.addActionListener(e -> {
+			
+		});
+		makePaymentPanel.add(makePaymentMethodCb);
+		
+		makePaymentClose = new JButton("Cancel");
+		makePaymentClose.setSize(120,50);
+		makePaymentClose.setLocation(640, 600);
+		makePaymentClose.setFont(DEFAULT_FONT);
+		makePaymentClose.setVisible(true);
+		makePaymentClose.addActionListener(e ->{
+			changeActivePanel(appointmentPanel);
+		});
+		makePaymentPanel.add(makePaymentClose);
+				
+		makePaymentSave = new JButton("Save");
+		makePaymentSave.setSize(120,50);
+		makePaymentSave.setLocation(500, 600);
+		makePaymentSave.setFont(DEFAULT_FONT);
+		makePaymentSave.setVisible(true);
+		makePaymentSave.addActionListener(e ->{
+			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (makePaymentMethodCb.getSelectedIndex() != 0) {
+				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to make payment for this appointment.", "Make Payment?", 2) ==0) {
+					Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+					Payment newPayment = selectedAppointmentInfo.GetPayment();
+	                newPayment.SetStatus(true);
+	                newPayment.SetPaymentDate(new DateTime());
+	                newPayment.SetPaymentMethod((String) makePaymentMethodCb.getSelectedItem());
+	                FileManager.writeOrEditPayment(newPayment);
+	                FileManager.writeOrEditAppointment(selectedAppointmentInfo);
+		        }
+				paymentTable.setModel(loadPaymentInfo(customer));
+		        changeActivePanel(appointmentPanel);
+			}
+			else JOptionPane.showMessageDialog(null, "Please choose a payment method!", "Failed!", 2);
+		});
+		makePaymentPanel.add(makePaymentSave);
+		
+		appointmentMakePayment = new JButton("<html><center>Make Payment</center></html>");
+		appointmentMakePayment.setSize(120,60);
+		appointmentMakePayment.setLocation(220, 600);
+		appointmentMakePayment.setFont(DEFAULT_FONT);
 		appointmentMakePayment.setVisible(true);
 		appointmentMakePayment.addActionListener(e ->{
-
+			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (selectedAppointmentIndex != -1) {
+				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				if (selectedAppointmentInfo.GetPayment().GetStatus()) {
+					JOptionPane.showMessageDialog(null, "Payment are already made for this appointment.", "Failed!", 2);
+				}
+				else { 
+					changeActivePanel(makePaymentPanel);
+					makePaymentAppointmentId.setText("Appointment ID: " + selectedAppointmentInfo.GetAppointmentId());
+					makePaymentDate.setText("Date: " + selectedAppointmentInfo.GetDate().getDate());
+					makePaymentTime.setText("Time: " + selectedAppointmentInfo.GetDate().getTime());
+					makePaymentNumberPlate.setText("Number Plate: "+selectedAppointmentInfo.GetNumberPlate());
+					makePaymentPrice.setText("Price: " + selectedAppointmentInfo.GetPayment().GetPrice());
+				}
+			}
+			else {
+				JOptionPane.showMessageDialog(null, "Please select an appointment to make payments", "Failed!", 2);
+			}
 		});
 		appointmentPanel.add(appointmentMakePayment);
 	}
@@ -597,11 +959,10 @@ public class CustomerPanel  extends JPanel {
 		    }
 		};
 		for (Appointment appointment : appointments) {
-			if (appointment.GetCustomer().GetId() == customer.GetId()) {
+			if (appointment.GetCustomer().GetId() == customer.GetId()) {//filter
 				if (!appointmentFilter1.getSelectedItem().equals("Any") && !appointmentFilter1.getSelectedItem().equals(appointment.GetStatus()) ) {
 					continue;
 				}
-
 				if (!appointmentFilter2.getSelectedItem().equals("Any") && !appointmentFilter2.getSelectedItem().equals(appointment.GetPayment().GetStatusAsString())) {
 					continue;
 				}
@@ -619,9 +980,6 @@ public class CustomerPanel  extends JPanel {
 					});	
 			}
 		}
-
 		return model;
 	}
-	
-	
 }
