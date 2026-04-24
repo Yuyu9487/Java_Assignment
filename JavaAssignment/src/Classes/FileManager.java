@@ -9,6 +9,7 @@ public abstract class FileManager {
 	private static final String appointmentsPath = "datas/appointments.dat";
 	private static final String paymentsPath = "datas/payments.dat";
 	private static final String feedbacksPath = "datas/feedbacks.dat";
+	private static final String commentsPath = "datas/comments.dat";
 	
 	private static void writeUsersInFile(List<User> users) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(usersPath))){
@@ -165,6 +166,46 @@ public abstract class FileManager {
 		return id;
 	}
 	
+	public static int getPaymentNextID() {
+		List<Payment> payments = null;
+		payments = readPayments();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < payments.size(); i++) {
+				if(payments.get(i).GetPaymentId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		return id;
+	}
+	
+	public static int getAppointmentNextID() {
+		List<Appointment> appointments = null;
+		appointments = readAppointments();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < appointments.size(); i++) {
+				if(appointments.get(i).GetAppointmentId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		
+		return id;
+	}
+
+	
 	private static void writeAppointmentsInFile(List<Appointment> appointments) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(appointmentsPath))){
 			oos.writeObject(appointments);
@@ -203,6 +244,34 @@ public abstract class FileManager {
 		appointments.add(appointment);
 
 		writeAppointmentsInFile(appointments);
+	}
+	
+	public static void writeOrEditAppointment(Appointment appointment) {
+	    List<Appointment> appointments = readAppointments();
+	    if (appointments == null) return;
+
+	    for (int i = 0; i < appointments.size(); i++) {
+	        if (appointments.get(i).GetAppointmentId() == appointment.GetAppointmentId()) {
+	            appointments.set(i, appointment);
+	            writeAppointmentsInFile(appointments);
+	            return;
+	        }
+	    }
+	    appointments.add(appointment);
+	    writeAppointmentsInFile(appointments);
+	}
+	
+	public static Appointment readAppointmentById(int id) {
+		List<Appointment> appointments = null;
+		appointments = readAppointments();
+		if(appointments != null) {
+			for (Appointment a : appointments) {
+				if(a.GetAppointmentId() == id) {
+					return a;
+				}
+			}
+		}
+		return null;
 	}
 	
 	public static void removeAppointment(int id) {
@@ -260,6 +329,23 @@ public abstract class FileManager {
 		writePaymentsInFile(payments);
 	}
 	
+	public static void writeOrEditPayment(Payment payment) {
+	    List<Payment> payments = readPayments();
+	    if (payments == null) return;
+	   //check payment exist, editing by replacing
+	    for (int i = 0; i < payments.size(); i++) {
+	    	Payment p = payments.get(i);
+	    	if (p.GetPaymentId() == payment.GetPaymentId()) {
+	    		payments.set(i, payment);
+	            writePaymentsInFile(payments);
+	            return;
+	        }
+	    }
+	    // write payment if not exist
+	    payments.add(payment);
+	    writePaymentsInFile(payments);
+	}
+	
 	public static void removePayment(int id) {
 		List<Payment> payments = null;
 		payments = readPayments();
@@ -275,6 +361,25 @@ public abstract class FileManager {
 		writePaymentsInFile(payments);
 	}
 	
+	public static int getFeedbackNextID() {
+		List<Feedback> feedbacks = null;
+		feedbacks = readFeedbacks();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < feedbacks.size(); i++) {
+				if(feedbacks.get(i).getFeedbackId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		return id;
+	}
+	
 	private static void writeFeedbacksInFile(List<Feedback> feedbacks) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(feedbacksPath))){
 			oos.writeObject(feedbacks);
@@ -285,11 +390,11 @@ public abstract class FileManager {
 		}
 	}
 	
-	public static void initFeedBacksData(){
+	public static void initFeedbacksData(){
 		writeFeedbacksInFile(new ArrayList<Feedback>());
 	}
 	
-	public static List<Feedback> readFeedBacks(){
+	public static List<Feedback> readFeedbacks(){
 		List<Feedback> feedbacks = null;
 		
 		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(feedbacksPath))){
@@ -306,18 +411,18 @@ public abstract class FileManager {
 		return feedbacks;
 	}
 	
-	public static void writeFeedBack(Feedback feedback) {
+	public static void writeFeedback(Feedback feedback) {
 		List<Feedback> feedbacks = null;
-		feedbacks = readFeedBacks();
+		feedbacks = readFeedbacks();
 		if(feedbacks == null) return;
 		feedbacks.add(feedback);
 		
 		writeFeedbacksInFile(feedbacks);
 	}
 	
-	public static void removeFeedBack(int id) {
+	public static void removeFeedback(int id) {
 		List<Feedback> feedbacks = null;
-		feedbacks = readFeedBacks();
+		feedbacks = readFeedbacks();
 		if(feedbacks == null) return;
 		
 //		for(int i = 0; i < feedbacks.size(); i++) {
@@ -329,4 +434,79 @@ public abstract class FileManager {
 		
 		writeFeedbacksInFile(feedbacks);
 	}
+
+	
+//comment
+	private static void writeCommentsInFile(List<Comment> comments) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(commentsPath))){
+			oos.writeObject(comments);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public static void initCommentsData(){
+		writeCommentsInFile(new ArrayList<Comment>());
+	}
+	
+	public static List<Comment> readComments(){
+		List<Comment> comments = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(commentsPath))){
+			Object object = ois.readObject();
+			comments = (List<Comment>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return comments;
+	}
+	
+	public static void writeComment(Comment comment) {
+		List<Comment> comments = null;
+		comments = readComments();
+		if(comments == null) return;
+		comments.add(comment);
+		
+		writeCommentsInFile(comments);
+	}
+	
+	public static void writeOrEditComment(Comment comment) {
+	    List<Comment> comments = readComments();
+	    if (comments == null) return;
+	   //comment exist, editing by replacing
+	    for (int i = 0; i < comments.size(); i++) {
+	    	Comment c = comments.get(i);
+	    	if (c.getAppointmentId() == comment.getAppointmentId() && c.getCommentType() == comment.getCommentType()) {
+	            comments.set(i, comment);
+	            writeCommentsInFile(comments);
+	            return;
+	        }
+	    }
+	    // write comment if not exist
+	    comments.add(comment);
+	    writeCommentsInFile(comments);
+	}
+	
+	public static void removeComment(int appointmentId, int type) {
+		List<Comment> comments = null;
+		comments = readComments();
+		if(comments == null) return;
+		
+		for(int i = 0; i < comments.size(); i++) {
+			if(comments.get(i).getAppointmentId() == appointmentId && comments.get(i).getCommentType() == type) {
+				comments.remove(i);
+				break;
+			}
+		}
+		
+		writeCommentsInFile(comments);
+	}
+
 }
