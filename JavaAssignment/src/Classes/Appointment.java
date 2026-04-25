@@ -2,89 +2,84 @@ package Classes;
 import java.io.Serializable;
 
 public class Appointment implements Serializable {
-
-	protected String number_plate;
-	protected String appointment_type;
-	protected String status; //Completed, Ongoing, Pending
 	protected int appointment_id;
-	protected User customer;
-	protected User counterStaff;
-	protected User technician;
-	protected Payment payment;
-	protected DateTime date;
-	protected Feedback feedback;
-	protected Comment counterStaffComment;
-	protected Comment technicianComment;
-
+	protected int customer_id;
+	protected int counterStaff_id;
+	protected int technician_id;
+	protected String number_plate;
+	protected String appointment_type; //Normal Major
+	protected String status; //Completed, Ongoing, Pending
+	protected DateTime date; 
 	
+	//default create a appointment which creates all dependent class(payment...), create datetime first
+	public Appointment(int customer, int counterStaff, int technician, DateTime date, String number_plate, String appointment_type, double price) {
+		this.appointment_id = FileManager.getAppointmentNextID();
+		this.customer_id = customer;
+		this.counterStaff_id = counterStaff;
+		this.technician_id = technician;
+		this.number_plate = number_plate;
+		this.appointment_type = appointment_type;
+		this.status = "Pending";
+		this.date = date;
+		FileManager.writeAppointment(this);
+		FileManager.writePayment(new Payment(FileManager.getPaymentNextID(), this.appointment_id, customer, price));
+		FileManager.writeFeedback(new Feedback(FileManager.getFeedbackNextID(),this.appointment_id,this.technician_id));
+		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), this.appointment_id, 0));
+		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), this.appointment_id, 1));
+	}
 	
-	//can get customer info from User
-	public Appointment(int appointment_id, User customer, User counterStaff, User technician, Payment payment, DateTime date, String number_plate, String appointment_type, String status, Feedback feedback, Comment counterStaffComment,Comment technicianComment) {
-		this.payment = payment;
+	//use when already created payment, comment and feedback(those depend on appointment)
+	public Appointment(int appointment_id, int customer, int counterStaff, int technician, DateTime date, String number_plate, String appointment_type, String status) {
 		this.appointment_id = appointment_id;
 		this.number_plate = number_plate;
 		this.appointment_type = appointment_type;
 		this.status = status;
-		this.customer = customer;
-		this.counterStaff = counterStaff;
-		this.technician = technician;
+		this.customer_id = customer;
+		this.counterStaff_id = counterStaff;
+		this.technician_id = technician;
 		this.date = date;
-		this.feedback = feedback;
-		this.counterStaffComment = counterStaffComment;
-		this.technicianComment = technicianComment;
 	}
 	
 	public String ToString() {
-		return "appointment id: " + appointment_id + ", customer: " + customer + ", counter staff: " + counterStaff + ", technician" + technician + 
-				", payment: " + payment + ", number plate: " + number_plate + ", appointment type: " + appointment_type +
-				", date： " + date + ", status: " + status + ", feedback: " + feedback + ", counterStaffComment: " + counterStaffComment + feedback + ", technicianComment: " + technicianComment;
+		return "appointment id: " + appointment_id + ", customer: " + customer_id + ", counter staff: " + counterStaff_id + ", technician" + technician_id + 
+				", number plate: " + number_plate + ", appointment type: " + appointment_type +
+				", date： " + date + ", status: " + status;
 	}
 	
-	public int GetAppointmentId() {
+	public int getAppointmentId() {
 		return appointment_id;
 	}
 	
-	public String GetNumberPlate() {
+	public String getNumberPlate() {
 		return number_plate;
 	}
 	
-	public String GetAppointmentType() {
+	public String getAppointmentType() {
 		return appointment_type;
 	}
 	
-	public String GetStatus() {
+	public String getStatus() {
 		return status;
 	}
 	
-	public User GetCustomer() {
-		return customer;
+	public void setStatus(String status) {
+		this.status = status;
 	}
 	
-	public User GetCounterStaff() {
-		return counterStaff;
+	public int getCustomerId() {
+		return customer_id;
 	}
 	
-	public User GetTechnician() {
-		return technician;
+	public int getCounterStaffId() {
+		return counterStaff_id;
 	}
 	
-	public Payment GetPayment() {
-		return payment;
+	public int getTechnicianId() {
+		return technician_id;
 	}
 	
-	public DateTime GetDate() {
+	public DateTime getDate() {
 		return date;
 	}
-	
-	public Feedback GetFeedback() {
-		return feedback;
-	}
-	
-	public Comment GetCounterStaffComment() {
-		return counterStaffComment;
-	}
-	
-	public Comment GetTechnicianComment() {
-		return technicianComment;
-	}
+
 }

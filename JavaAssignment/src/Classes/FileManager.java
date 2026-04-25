@@ -1,8 +1,14 @@
 package Classes;
+import java.awt.Image;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.event.*;
+//avoided awt.list to avoid list being ambingous
+
 import java.io.*;
 import java.util.*;
 
-import javax.swing.JOptionPane;
+import javax.swing.*;
 
 public abstract class FileManager {
 	private static final String usersPath = "datas/users.dat";
@@ -19,6 +25,46 @@ public abstract class FileManager {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+	}
+	
+	public static Color changeColor(Color color, double factor) { //0.## for darker, 1.## for brighter
+	    int r = (int) (color.getRed()   * factor);
+	    int g = (int) (color.getGreen() * factor);
+	    int b = (int) (color.getBlue()  * factor);
+	    return new Color(r, g, b);
+	}
+	
+	public static void addHoverEffect(JButton button, Color normal) { //default
+	    Color darker  = changeColor(normal, 0.8);
+	    addHoverEffect(button,normal,darker);
+	}
+	
+	public static void addHoverEffect(JButton button, Color normal, Color hover ) { //custom hover color
+	    button.setBackground(normal);
+	    button.setFocusPainted(false);
+	    button.setOpaque(true);
+	    button.setBorder(BorderFactory.createLineBorder(hover));
+	    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); //hand cursor when hovering
+
+	    button.addMouseListener(new MouseAdapter() {
+	        @Override
+	        public void mouseEntered(MouseEvent e) {
+	            button.setBackground(hover);
+	            button.setBorder(BorderFactory.createLineBorder(changeColor(hover,0.8))); //even darker border color
+	        }
+	        @Override
+	        public void mouseExited(MouseEvent e) {
+	            button.setBackground(normal);
+	            button.setBorder(BorderFactory.createLineBorder(hover));
+	        }
+	    });
+	}
+	
+	public static void loadIconImages(String filePath, ImageIcon imageIcon, JLabel label) {
+		imageIcon = new ImageIcon(filePath); //imageIcon can be put directly in JLabel
+		Image scaledImage = imageIcon.getImage(); //Convert to Image to auto resize
+		scaledImage = scaledImage.getScaledInstance(label.getWidth(), label.getHeight(), Image.SCALE_SMOOTH);
+		label.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
 	}
 	
 	public static void initUsersData(){
@@ -166,25 +212,17 @@ public abstract class FileManager {
 		return id;
 	}
 	
-	public static int getPaymentNextID() {
-		List<Payment> payments = null;
-		payments = readPayments();
-		int id = 0;
-		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < payments.size(); i++) {
-				if(payments.get(i).GetPaymentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
-		}
-		return id;
+	public static User readUserById(int id) {
+	    List<User> users = readUsers();
+	    if (users == null) return null;
+	    for (User u : users) {
+	        if (u.GetId() == id) {
+	            return u;
+	        }
+	    }
+	    return null;
 	}
-	
+
 	public static int getAppointmentNextID() {
 		List<Appointment> appointments = null;
 		appointments = readAppointments();
@@ -193,7 +231,7 @@ public abstract class FileManager {
 		while(id < 100000) {
 			boolean foundID = false;
 			for(int i = 0; i < appointments.size(); i++) {
-				if(appointments.get(i).GetAppointmentId() == id) {
+				if(appointments.get(i).getAppointmentId() == id) {
 					foundID = true;
 					break;
 				}
@@ -205,7 +243,6 @@ public abstract class FileManager {
 		return id;
 	}
 
-	
 	private static void writeAppointmentsInFile(List<Appointment> appointments) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(appointmentsPath))){
 			oos.writeObject(appointments);
@@ -251,7 +288,7 @@ public abstract class FileManager {
 	    if (appointments == null) return;
 
 	    for (int i = 0; i < appointments.size(); i++) {
-	        if (appointments.get(i).GetAppointmentId() == appointment.GetAppointmentId()) {
+	        if (appointments.get(i).getAppointmentId() == appointment.getAppointmentId()) {
 	            appointments.set(i, appointment);
 	            writeAppointmentsInFile(appointments);
 	            return;
@@ -266,7 +303,7 @@ public abstract class FileManager {
 		appointments = readAppointments();
 		if(appointments != null) {
 			for (Appointment a : appointments) {
-				if(a.GetAppointmentId() == id) {
+				if(a.getAppointmentId() == id) {
 					return a;
 				}
 			}
@@ -288,7 +325,37 @@ public abstract class FileManager {
 
 		writeAppointmentsInFile(appointments);
 	}
+//payment
+	public static int getPaymentNextID() {
+		List<Payment> payments = null;
+		payments = readPayments();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < payments.size(); i++) {
+				if(payments.get(i).getPaymentId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		return id;
+	}
 	
+	public static Payment getPaymentByAppointmentId(int appointmentId) {
+	    List<Payment> payments = readPayments();
+	    if (payments == null) return null;
+	    for (Payment p : payments) {
+	        if (p.getAppointmentId() == appointmentId) {
+	            return p;
+	        }
+	    }
+	    return null;
+	}
+
 	private static void writePaymentsInFile(List<Payment> payments) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(paymentsPath))){
 			oos.writeObject(payments);
@@ -335,7 +402,7 @@ public abstract class FileManager {
 	   //check payment exist, editing by replacing
 	    for (int i = 0; i < payments.size(); i++) {
 	    	Payment p = payments.get(i);
-	    	if (p.GetPaymentId() == payment.GetPaymentId()) {
+	    	if (p.getPaymentId() == payment.getPaymentId()) {
 	    		payments.set(i, payment);
 	            writePaymentsInFile(payments);
 	            return;
@@ -351,14 +418,26 @@ public abstract class FileManager {
 		payments = readPayments();
 		if(payments == null) return;
 		
-//		for(int i = 0; i < payments.size(); i++) {
-//			if(payments.get(i).GetId() == id) {
-//				payments.remove(i);
-//				break;
-//			}
-//		}
+		for(int i = 0; i < payments.size(); i++) {
+			if(payments.get(i).getPaymentId() == id) {
+				payments.remove(i);
+				break;
+			}
+		}
 
 		writePaymentsInFile(payments);
+	}
+	
+//feedback
+	public static Feedback getFeedbackByAppointmentId(int appointmentId) {
+	    List<Feedback> feedbacks = readFeedbacks();
+	    if (feedbacks == null) return null;
+	    for (Feedback f : feedbacks) {
+	        if (f.getAppointmentId() == appointmentId) {
+	            return f;
+	        }
+	    }
+	    return null;
 	}
 	
 	public static int getFeedbackNextID() {
@@ -420,23 +499,38 @@ public abstract class FileManager {
 		writeFeedbacksInFile(feedbacks);
 	}
 	
-	public static void removeFeedback(int id) {
-		List<Feedback> feedbacks = null;
-		feedbacks = readFeedbacks();
-		if(feedbacks == null) return;
-		
-//		for(int i = 0; i < feedbacks.size(); i++) {
-//			if(feedbacks.get(i).GetId() == id) {
-//				feedbacks.remove(i);
-//				break;
-//			}
-//		}
-		
-		writeFeedbacksInFile(feedbacks);
-	}
-
-	
 //comment
+	// type 0 = counterStaff, type 1 = technician
+	public static Comment getCommentByAppointmentId(int appointmentId, int type) {
+	    List<Comment> comments = readComments();
+	    if (comments == null) return null;
+	    for (Comment c : comments) {
+	        if (c.getAppointmentId() == appointmentId && c.getCommentType() == type) {
+	            return c;
+	        }
+	    }
+	    return null;
+	}
+	
+	public static int getCommentNextID() {
+		List<Comment> comments = null;
+		comments = readComments();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < comments.size(); i++) {
+				if(comments.get(i).getCommentId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		return id;
+	}
+	
 	private static void writeCommentsInFile(List<Comment> comments) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(commentsPath))){
 			oos.writeObject(comments);

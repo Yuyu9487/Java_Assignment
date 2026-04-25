@@ -4,27 +4,27 @@ import java.io.Serializable;
 
 public class Payment implements Serializable {
 	protected int id;
-	protected int appointmentID;
-	protected Customer customer;
+	protected int appointment_id;
+	protected int customer_id;
 	protected boolean status;
 	protected double price;
 	protected DateTime paymentDate;
 	protected String paymentMethod;
 	
-	public Payment(int id, int appointmentID, Customer customer, boolean status, double price, DateTime paymentDate, String paymentMethod) {
+	public Payment(int id, int appointment_id, int customer_id, boolean status, double price, DateTime paymentDate, String paymentMethod) {
 		this.id = id;
-		this.appointmentID = appointmentID;
-		this.customer = customer;
+		this.appointment_id = appointment_id;
+		this.customer_id = customer_id;
 		this.status =status;
 		this.price = price;
 		this.paymentDate = paymentDate;
 		this.paymentMethod = paymentMethod;
 	}
 	
-	public Payment(int id, int appointmentID, Customer customer, double price) {
+	public Payment(int id, int appointment_id, int customer_id, double price) {
 		this.id = id;
-		this.appointmentID = appointmentID;
-		this.customer = customer;
+		this.appointment_id = appointment_id;
+		this.customer_id = customer_id;
 		this.status = false;
 		this.price = price;
 		this.paymentDate = null;
@@ -32,51 +32,51 @@ public class Payment implements Serializable {
 	}
 	
 	public String ToString() {
-		return "Payment" + ", id: " + id + ", appointment: " + appointmentID + ", customer: " + customer +
+		return "Payment" + ", id: " + id + ", appointment: " + appointment_id + ", customer_id: " + customer_id +
 				", status: " + status + ", price: " + price+ ", paymentDate: " + paymentDate+ ", paymentMethod: " + paymentMethod;
 	}
-	public int GetPaymentId() {
+	public int getPaymentId() {
 		return id;
 	}
 	
-	public Boolean GetStatus() {
+	public Boolean getStatus() {
 		return status;
 	}
 	
-	public void SetStatus(Boolean status) {
+	public void setStatus(Boolean status) {
 		this.status = status;
 	}
 	
-	public String GetStatusAsString() {
+	public String getStatusAsString() {
 		if (status) {return "Paid in full";}
 		else {return "Outstanding";}
 	}
 	
-	public double GetPrice() {
+	public double getPrice() {
 		return price;
 	}
 	
-	public int GetAppointmentID() {
-		return appointmentID;
+	public int getAppointmentId() {
+		return appointment_id;
 	}
 	
-	public DateTime GetPaymentDate() {
+	public DateTime getPaymentDate() {
 		return paymentDate;
 	}
 	
-	public void SetPaymentDate(DateTime paymentDate) {
+	public void setPaymentDate(DateTime paymentDate) {
 		this.paymentDate = paymentDate;
 	}
 	
-	public String GetPaymentMethod() {
+	public String getPaymentMethod() {
 		return paymentMethod;
 	}
 	
-	public void SetPaymentMethod(String paymentMethod) {
+	public void setPaymentMethod(String paymentMethod) {
 		this.paymentMethod = paymentMethod;
 	}
 	
-	public Customer GetCustomer() {
-		return customer;
+	public int getCustomerId() {
+		return customer_id;
 	}
 }
