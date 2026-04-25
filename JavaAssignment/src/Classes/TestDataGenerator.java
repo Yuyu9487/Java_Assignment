@@ -26,85 +26,14 @@ public class TestDataGenerator  implements Serializable{
 		Customer c2 = new Customer(FileManager.getUserNextID(), "kwx2", "110", User.Customer, "k2@.","123");
 		FileManager.writeUser(c2);
 		
-		Payment p1 = new Payment(FileManager.getPaymentNextID(),0,c1, true, 100, new DateTime(), "Card");
-		FileManager.writePayment(p1);
-		
-		Payment p2 = new Payment(FileManager.getPaymentNextID(),1,c1, 100);
-		FileManager.writePayment(p2);
-		
-		Payment p3 = new Payment(FileManager.getPaymentNextID(),2,c2, 100);
-		FileManager.writePayment(p3);
-		
-		Feedback f1 = new Feedback(FileManager.getFeedbackNextID(), 0, t1, "Testing");
-		FileManager.writeFeedback(f1);
-		
-		Feedback f2 = new Feedback(FileManager.getFeedbackNextID(), 1, t1);
-		FileManager.writeFeedback(f2);
-		
-		Feedback f3 = new Feedback(FileManager.getFeedbackNextID(), 2, t1, "Testing");
-		FileManager.writeFeedback(f3);
-		
-		Comment cm1 = new Comment(0, Comment.CounterStaff,"Yeaaaaaaa");
-		FileManager.writeComment(cm1);
-		Comment cm2 = new Comment(0, Comment.Technician,"Testing");
-		FileManager.writeComment(cm2);
-		Comment cm3 = new Comment(1, Comment.CounterStaff);
-		FileManager.writeComment(cm3);
-		Comment cm4 = new Comment(1, Comment.Technician,"Testing");
-		FileManager.writeComment(cm4);
-		Comment cm5 = new Comment(2, Comment.CounterStaff);
-		FileManager.writeComment(cm5);
-		Comment cm6 = new Comment(2, Comment.Technician,"Testing");
-		FileManager.writeComment(cm6);
-		
-		Appointment a1 = new Appointment(
-			    FileManager.getAppointmentNextID(),
-			    c1,
-			    cs1,
-			    t1,
-			    p1,
-			    new DateTime(),
-			    "ABC1234",
-			    "Repair",
-			    "Pending",
-			    f1,
-			    cm1,
-			    cm2
-			);
-		FileManager.writeAppointment(a1);
-
-		Appointment a2 = new Appointment(
-			    FileManager.getAppointmentNextID(),
-			    c1,
-			    cs1,
-			    t1,
-			    p2,
-			    new DateTime(),
-			    "ABC69",
-			    "Repair",
-			    "Completed",
-			    f2,
-			    cm3,
-			    cm4
-			);
-		FileManager.writeAppointment(a2);
-		
-		Appointment a3 = new Appointment(
-			    FileManager.getAppointmentNextID(),
-			    c2,
-			    cs1,
-			    t1,
-			    p3,
-			    new DateTime(),
-			    "ABC67",
-			    "Repair",
-			    "Completed",
-			    f3,
-			    cm5,
-			    cm6
-			);
-		FileManager.writeAppointment(a3);
-
+		// Sample Data — 5 Appointments
+		new Appointment(3, 1, 2, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
+		new Appointment(4, 1, 2, new DateTime(2026, 4, 20, 10, 0, 2), "XYZ5678", "Major", 200.0);
+		new Appointment(3, 1, 2, new DateTime(2026, 4, 21, 11, 0, 7), "DEF9999", "Normal",  150.0);
+		new Appointment(4, 1, 2, new DateTime(2026, 4, 22, 14, 0, 9), "GHI4321", "Major", 200.0);
+		Appointment a1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0 ,10), "JKL8888", "Normal",  150.0);
+		a1.setStatus("Completed");
+		FileManager.writeOrEditAppointment(a1);
 		List<User> users = FileManager.readUsers();
 		
 		for(User u : users) {

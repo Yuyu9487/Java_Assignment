@@ -7,13 +7,25 @@ import javax.swing.*;
 import Classes.*;
 
 public class HomePanel extends JPanel{
+	final Color BACKGROUND_COLOR = new Color(240, 248, 255); //Light blue for background
+	final Color PANEL_COLOR = new Color(210, 228, 245); //darker for panel
+	final Color SKY_BLUE = new Color(135, 206, 235); //speecial button
+	final Color BUTTON_COLOR = new Color(220,255,255); //general button
+
 	final int WIDTH = 1250;
 	final int HEIGHT = 800;
 	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
-	
+	final Font DEFAULT_BOLD = new Font("Serif", Font.BOLD, 15);
+	final Font TITLE_FONT = new Font("Serif", Font.PLAIN, 24);
+	//Panel
 	private JPanel LoginPanel;
 	private JPanel RegisterPanel;
 	
+	//for logo
+	private ImageIcon logoImage;
+	private JLabel logoLabel;
+	
+	//labels
 	private JLabel LoginLabel1;
 	private JLabel LoginLabel2;
 	private JLabel LoginLabel3;
@@ -29,6 +41,7 @@ public class HomePanel extends JPanel{
 	private JLabel RegisterLabel7;
 	private JLabel RegisterLabel8;
 	
+	//Textboxes
 	private JTextField LoginTbEmail;
 	private JTextField LoginTbPassword;
 	
@@ -38,37 +51,46 @@ public class HomePanel extends JPanel{
 	private JTextField RegisterTbPassword2;
 	private JTextField RegisterTbContact;
 	
+	//buttons
 	private JButton GoToRegisterButton;
 	private JButton GoToLoginButton;
 	private JButton LoginButton;
 	private JButton RegisterButton;
 	
-	public HomePanel() {
+	public HomePanel() { //setup the components
 		JFrame window = new JFrame();
 		window.setTitle("Home");
 		window.setSize(1250, 800);
+		window.setResizable(false);
 		window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		
 		window.setLayout(null);
 
 		this.setSize(WIDTH, HEIGHT);
 		this.setLayout(null);
-		
+		this.setBackground(BACKGROUND_COLOR);
 		
 		initializeComponets();
+		window.setIconImage(new ImageIcon("src/Images/logo.png").getImage());
+
 		window.add(this);
 		window.setVisible(true);
 	}
 
-	public static void main(String[] args) {
+	public static void main(String[] args) { //run constructor
 		new HomePanel();
 	}
 	
 	public void initializeComponets() {
+		logoImage = new ImageIcon();
+		logoLabel = new JLabel();
+		logoLabel.setBounds(100, 100,500,500);
+		FileManager.loadIconImages("src/Images/logo.png", logoImage, logoLabel);
+		this.add(logoLabel);
+		
 		LoginLabel1 = new JLabel("Login to Four Eyes Auto Stop");
 		LoginLabel1.setSize(500, 30);
 		LoginLabel1.setLocation(30,30);
-		LoginLabel1.setFont(new Font("Serif", Font.PLAIN, 24));
+		LoginLabel1.setFont(TITLE_FONT);
 		
 		LoginLabel2 = new JLabel("You need to login before continuing.");
 		LoginLabel2.setSize(500, 30);
@@ -98,17 +120,19 @@ public class HomePanel extends JPanel{
 		LoginButton = new JButton("Login");
 		LoginButton.setSize(430, 50);
 		LoginButton.setLocation(35, 280);
-		LoginButton.setFont(DEFAULT_FONT);
+		LoginButton.setFont(DEFAULT_BOLD);
+		LoginButton.setForeground(Color.white);
+		FileManager.addHoverEffect(LoginButton, SKY_BLUE);
 		LoginButton.addActionListener(e ->{
 			if (!FileManager.checkValidEmail(LoginTbEmail.getText())){return;}
 			else if (!FileManager.checkValidPassword(LoginTbPassword.getText())){return;}
 			else {//read user
 				User userLogin = FileManager.login(LoginTbEmail.getText(), LoginTbPassword.getText());
-				if (userLogin != null) {
+				if (userLogin != null) {//if user exist and password is correct, login to their respective form
 					JOptionPane.showMessageDialog(null, "Welcome!", "Login Success!", 1);
-					switch (userLogin.GetRoleIndex()){
+					switch (userLogin.GetRoleIndex()){ 
 					case 0:
-						new ManagerPanel();
+						new ManagerPanel();//to be continued
 						break;
 					case 1:
 						new CounterStaffPanel(userLogin);
@@ -120,11 +144,10 @@ public class HomePanel extends JPanel{
 						new CustomerPanel(userLogin);
 						break;
 					}
-					JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+					JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this); //to close the home window
 					frame.dispose();
 				}
 			}
-			
 		});
 		
 		LoginLabel5 = new JLabel("Need a customer account?");
@@ -132,10 +155,11 @@ public class HomePanel extends JPanel{
 		LoginLabel5.setLocation(35, 400);
 		LoginLabel5.setFont(DEFAULT_FONT);
 		
-		GoToRegisterButton = new JButton("Register Here");
+		GoToRegisterButton = new JButton("Register Here"); //switch to register
 		GoToRegisterButton.setSize(200, 30);
 		GoToRegisterButton.setLocation(35, 430);
 		GoToRegisterButton.setFont(DEFAULT_FONT);
+		FileManager.addHoverEffect(GoToRegisterButton, BUTTON_COLOR);
 		GoToRegisterButton.addActionListener(e ->{
 			LoginPanel.setVisible(false);
 			RegisterPanel.setVisible(true);
@@ -144,7 +168,7 @@ public class HomePanel extends JPanel{
 		LoginPanel = new JPanel();
 		LoginPanel.setLocation(689, 103);
 		LoginPanel.setSize(500, 500);
-		LoginPanel.setBackground(Color.lightGray);
+		LoginPanel.setBackground(PANEL_COLOR);
 		LoginPanel.setLayout(null);		
 		
 		LoginPanel.add(LoginLabel1);
@@ -163,13 +187,13 @@ public class HomePanel extends JPanel{
 		RegisterPanel = new JPanel();
 		RegisterPanel.setLocation(689, 50);
 		RegisterPanel.setSize(500, 650);
-		RegisterPanel.setBackground(Color.lightGray);
+		RegisterPanel.setBackground(PANEL_COLOR);
 		RegisterPanel.setLayout(null);
 		
 		RegisterLabel1 = new JLabel("Welcome to Four Eyes Auto Stop");
 		RegisterLabel1.setSize(500, 30);
 		RegisterLabel1.setLocation(30,30);
-		RegisterLabel1.setFont(new Font("Serif", Font.PLAIN, 24));
+		RegisterLabel1.setFont(TITLE_FONT);
 		
 		RegisterLabel2 = new JLabel("Register a customer account to schedule appointments.");
 		RegisterLabel2.setSize(500, 30);
@@ -229,14 +253,16 @@ public class HomePanel extends JPanel{
 		RegisterButton = new JButton("Register");
 		RegisterButton.setSize(430, 50);
 		RegisterButton.setLocation(35, 490);
-		RegisterButton.setFont(DEFAULT_FONT);
-		RegisterButton.addActionListener(e ->{
+		RegisterButton.setFont(DEFAULT_BOLD);
+		RegisterButton.setForeground(Color.white);
+		FileManager.addHoverEffect(RegisterButton, SKY_BLUE);
+		RegisterButton.addActionListener(e ->{ //check first whether the inputs is valid
 			if (!FileManager.checkValidName(RegisterTbName.getText())) {return;}
 			else if (!FileManager.checkValidEmail(RegisterTbEmail.getText())){return;}
 			else if (!FileManager.checkRepeatingEmail(RegisterTbEmail.getText())) {return;}
 			else if (!FileManager.checkSamePassword(RegisterTbPassword1.getText(), RegisterTbPassword2.getText())){return;}
 			else if (!FileManager.checkValidContact(RegisterTbContact.getText())) {return;}
-			else {
+			else { //passes all checks, go back to login
 				Customer newcustomer = new Customer(FileManager.getUserNextID(),RegisterTbName.getText(),RegisterTbContact.getText(), User.Customer, RegisterTbEmail.getText(),RegisterTbPassword1.getText());
 				FileManager.writeUser(newcustomer);
 				JOptionPane.showMessageDialog(null, "You have Registered successfully!", "Register Success!", 1);
@@ -247,7 +273,6 @@ public class HomePanel extends JPanel{
 				RegisterTbContact.setText(null);
 				GoToLoginButton.doClick();
 			}
-		
 		});
 		
 		RegisterLabel8 = new JLabel("Already have an account?");
@@ -259,6 +284,7 @@ public class HomePanel extends JPanel{
 		GoToLoginButton.setSize(200, 30);
 		GoToLoginButton.setLocation(35, 580);
 		GoToLoginButton.setFont(DEFAULT_FONT);
+		GoToLoginButton.setBackground(BUTTON_COLOR);
 		GoToLoginButton.addActionListener(e ->{
 			LoginPanel.setVisible(true);
 			RegisterPanel.setVisible(false);

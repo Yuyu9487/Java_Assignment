@@ -3,23 +3,23 @@ import java.io.Serializable;
 
 public class Feedback implements Serializable{
 	private int id;
-	private int appointmentID;
-	private Technician technician;
+	private int appointment_id;
+	private int technician_id;
 	private String feedback;
 	
 	final String HAVENT = "Technician haven't given a feedback yet.";
 	
-	public Feedback(int id, int appointmentID, Technician technician, String feedback) { //with feedback
+	public Feedback(int id, int appointment_id, int technician, String feedback) { //with feedback
 		this.id = id;
-		this.appointmentID = appointmentID;
-		this.technician = technician;
+		this.appointment_id = appointment_id;
+		this.technician_id = technician;
 		this.feedback = feedback;
 	}
 	
-	public Feedback(int id, int appointmentID, Technician technician) { //created when first creating appointment
+	public Feedback(int id, int appointment_id, int technician) { //created when first creating appointment
 		this.id = id;
-		this.appointmentID = appointmentID;
-		this.technician = technician;
+		this.appointment_id = appointment_id;
+		this.technician_id = technician;
 		this.feedback = HAVENT;
 	}
 	
@@ -27,12 +27,12 @@ public class Feedback implements Serializable{
 		return id;
 	}
 	
-	public int getAppointmentID() {
-		return appointmentID;
+	public int getAppointmentId() {
+		return appointment_id;
 	}
 	
-	public Technician getTechnician() {
-		return technician;
+	public int getTechnician() {
+		return technician_id;
 	}
 	
 	public String getFeedback() {
@@ -44,7 +44,7 @@ public class Feedback implements Serializable{
 	}
 	
 	public String ToString() {
-		return "Id: " + id + ", AppointmentID: " + appointmentID + ", Technician: " + technician + ", Feedback: " + feedback;
+		return "Id: " + id + ", appointment_id: " + appointment_id + ", Technician: " + technician_id + ", Feedback: " + feedback;
 	}
 	
 	
