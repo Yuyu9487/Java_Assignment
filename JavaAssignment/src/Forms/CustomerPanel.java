@@ -387,7 +387,7 @@ public class CustomerPanel  extends JPanel {
 					}
 					if(feedback.hasChecked() == false && !feedback.getFeedback().equals(feedback.HAVENT)) {
 						notificationHeader.add("Feedback from technician!");
-						notificationDetail.add("Your technician who serviced vehicle " + a.getNumberPlate() + " has left a feedback.");
+						notificationDetail.add("Your technician who serviced vehicle Number Plate: " + a.getNumberPlate() + " has left a feedback.");
 						notificationImagePath.add("src/Images/message.png");
 						feedback.setChecked(true); 
 						FileManager.writeOrEditFeedback(feedback);
