@@ -168,6 +168,9 @@ public class CounterStaffPanel extends JPanel {
 			
 		});
 		customerPanel.add(btnFilterCustomerName);
+		
+		// Notification
+		getNotification();
 	}
 	
 	private void getNotification() {

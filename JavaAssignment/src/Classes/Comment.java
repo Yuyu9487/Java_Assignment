@@ -6,7 +6,7 @@ public class Comment implements Serializable{
 	private int appointmentID;
 	private int type; //counterstaff / technician
 	private String commentText;
-	private boolean readed = false;
+	private boolean checked = false;
 	
 	public static final int CounterStaff = 0;
 	public static final int Technician = 1;
@@ -43,6 +43,14 @@ public class Comment implements Serializable{
 	
 	public void setCommentText(String commentText) {
 		this.commentText = commentText;
+	}
+	
+	public boolean hasChecked() {
+		return checked;
+	}
+	
+	public void setChecked(boolean checked) {
+		this.checked = checked;
 	}
 	
 	public String ToString() {
