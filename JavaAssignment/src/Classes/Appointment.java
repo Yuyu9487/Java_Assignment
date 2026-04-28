@@ -9,7 +9,9 @@ public class Appointment implements Serializable {
 	protected String number_plate;
 	protected String appointment_type; //Normal Major
 	protected String status; //Completed, Ongoing, Pending
-	protected DateTime date; 
+	protected DateTime date;
+	protected boolean checked1 = false; //for notification, initial
+	protected boolean checked2 = false; //notification, used when user checks after appointment is done
 	
 	//default create a appointment which creates all dependent class(payment...), create datetime first
 	public Appointment(int customer, int counterStaff, int technician, DateTime date, String number_plate, String appointment_type, double price) {
@@ -81,5 +83,20 @@ public class Appointment implements Serializable {
 	public DateTime getDate() {
 		return date;
 	}
-
+	
+	public boolean hasChecked1() {
+		return checked1;
+	}
+	
+	public void setChecked1(boolean checked) {
+		this.checked1 = checked;
+	}
+	
+	public boolean hasChecked2() {
+		return checked2;
+	}
+	
+	public void setChecked2(boolean checked) {
+		this.checked2 = checked;
+	}
 }

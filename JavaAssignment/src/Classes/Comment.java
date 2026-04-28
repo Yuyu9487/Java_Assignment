@@ -10,14 +10,14 @@ public class Comment implements Serializable{
 	
 	public static final int CounterStaff = 0;
 	public static final int Technician = 1;
-	
+	//has everything
 	public Comment(int id, int appointmentID, int type, String commentText) {
 		this.id = id;
 		this.appointmentID = appointmentID;
 		this.type = type;
 		this.commentText = commentText;
 	}
-	
+	//default new create
 	public Comment(int id,int appointmentID, int type) {
 		this.id = id;
 		this.appointmentID = appointmentID;

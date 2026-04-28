@@ -84,7 +84,7 @@ public class HomePanel extends JPanel{
 		logoImage = new ImageIcon();
 		logoLabel = new JLabel();
 		logoLabel.setBounds(100, 100,500,500);
-		FileManager.loadIconImages("src/Images/logo.png", logoImage, logoLabel);
+		FileManager.loadLabelImages("src/Images/logo.png", logoImage, logoLabel);
 		this.add(logoLabel);
 		
 		LoginLabel1 = new JLabel("Login to Four Eyes Auto Stop");

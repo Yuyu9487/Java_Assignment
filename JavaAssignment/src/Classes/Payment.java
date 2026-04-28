@@ -10,8 +10,8 @@ public class Payment implements Serializable {
 	protected double price;
 	protected DateTime paymentDate;
 	protected String paymentMethod;
-	protected boolean checked;
-	
+	protected boolean checked; //for counterstaff to check
+	//has everything
 	public Payment(int id, int appointment_id, int customer_id, boolean status, double price, DateTime paymentDate, String paymentMethod) {
 		this.id = id;
 		this.appointment_id = appointment_id;
@@ -21,7 +21,7 @@ public class Payment implements Serializable {
 		this.paymentDate = paymentDate;
 		this.paymentMethod = paymentMethod;
 	}
-	
+	//default new create
 	public Payment(int id, int appointment_id, int customer_id, double price) {
 		this.id = id;
 		this.appointment_id = appointment_id;
