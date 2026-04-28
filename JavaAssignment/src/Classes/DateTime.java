@@ -52,7 +52,7 @@ public class DateTime implements Serializable {
 		return Time.getDayOfMonth();
 	}
 	
-	public int getYearDay() { //return 1 - 365, easy to compare
+	public int getYearDay() {
 		return Time.getDayOfYear();
 	}
 	
@@ -71,6 +71,7 @@ public class DateTime implements Serializable {
 	public boolean isBefore(DateTime other) { //true means the this.time is already passed other.
 		return this.Time.isBefore(other.Time);
 	}
+	
 //for debug
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	

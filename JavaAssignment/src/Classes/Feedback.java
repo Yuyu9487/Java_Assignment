@@ -6,8 +6,9 @@ public class Feedback implements Serializable{
 	private int appointment_id;
 	private int technician_id;
 	private String feedback;
+	private boolean checked = false;
 	
-	final String HAVENT = "Technician haven't given a feedback yet.";
+	public final String HAVENT = "Technician haven't given a feedback yet.";
 	
 	public Feedback(int id, int appointment_id, int technician, String feedback) { //with feedback
 		this.id = id;
@@ -41,6 +42,14 @@ public class Feedback implements Serializable{
 	
 	public void setFeedback(String feedback) {
 		this.feedback = feedback;
+	}
+	
+	public boolean hasChecked() {
+		return checked;
+	}
+	
+	public void setChecked(boolean checked) {
+		this.checked = checked;
 	}
 	
 	public String ToString() {

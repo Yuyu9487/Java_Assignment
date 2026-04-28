@@ -60,11 +60,18 @@ public abstract class FileManager {
 	    });
 	}
 	
-	public static void loadIconImages(String filePath, ImageIcon imageIcon, JLabel label) {
+	public static void loadLabelImages(String filePath, ImageIcon imageIcon, JLabel label) {
 		imageIcon = new ImageIcon(filePath); //imageIcon can be put directly in JLabel
 		Image scaledImage = imageIcon.getImage(); //Convert to Image to auto resize
 		scaledImage = scaledImage.getScaledInstance(label.getWidth(), label.getHeight(), Image.SCALE_SMOOTH);
 		label.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
+	}
+	
+	public static void loadButtonImages(String filePath, ImageIcon imageIcon, JButton button) {
+		imageIcon = new ImageIcon(filePath); //imageIcon can be put directly in JLabel
+		Image scaledImage = imageIcon.getImage(); //Convert to Image to auto resize
+		scaledImage = scaledImage.getScaledInstance(button.getWidth(), button.getHeight(), Image.SCALE_SMOOTH);
+		button.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
 	}
 	
 	public static void initUsersData(){
@@ -467,6 +474,23 @@ public abstract class FileManager {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+	}
+	
+	public static void writeOrEditFeedback(Feedback feedback) {
+	    List<Feedback> feedbacks = readFeedbacks();
+	    if (feedbacks == null) return;
+	   //check feedback exist, editing by replacing
+	    for (int i = 0; i < feedbacks.size(); i++) {
+	    	Feedback f = feedbacks.get(i);
+	    	if (f.getFeedbackId() == feedback.getFeedbackId()) {
+	    		feedbacks.set(i, feedback);
+	            writeFeedbacksInFile(feedbacks);
+	            return;
+	        }
+	    }
+	    // write feedback if not exist
+	    feedbacks.add(feedback);
+	    writeFeedbacksInFile(feedbacks);
 	}
 	
 	public static void initFeedbacksData(){

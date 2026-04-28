@@ -14,7 +14,9 @@ public class CustomerPanel  extends JPanel {
 	final Color PANEL_COLOR = new Color(210, 228, 245);
 	final Color SKY_BLUE = new Color(135, 206, 235);
 	final Color BUTTON_COLOR = new Color(220,255,255);
+	
 	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
+	final Font DEFAULT_BOLD = new Font("Serif", Font.BOLD, 16);
 	final Font TITLE_FONT = new Font("Serif", Font.BOLD, 30);
 	final Font SMALL_FONT = new Font("Serif", Font.BOLD, 12);
 		
@@ -25,10 +27,24 @@ public class CustomerPanel  extends JPanel {
 	private JLabel menuImageLabel;
 	private JPanel menuPanel;
 	private JButton profileButton;
+	private JButton notificationButton;
 	private JButton appointmentButton;
 	private JButton paymentButton;
 	private JButton logoutButton;
 	
+	//notification panel;
+	private JPanel notificationPanel;
+	private JPanel notificationContainer;
+	private JLabel notificationTitleLabel;
+	private ImageIcon notificationTypeImage;
+	private JLabel notificationTypeLabel;
+	private JLabel notificationHeaderLabel;
+	private JLabel notificationDetailsLabel;
+
+	private ImageIcon notificationRefreshImage;
+	private JButton notificationRefreshButton;
+	
+	private JScrollPane notificationScroll;
 	// Profile Main 
 	private JPanel profilePanel;
 	private JLabel profileTitleLabel;
@@ -156,16 +172,19 @@ public class CustomerPanel  extends JPanel {
 		}
 		
 		if (activePanel == paymentPanel || activePanel == makePaymentPanel) {
-			FileManager.loadIconImages("src/Images/payment.png",menuImage,menuImageLabel);
+			FileManager.loadLabelImages("src/Images/payment.png",menuImage,menuImageLabel);
+		}
+		else if (activePanel == notificationPanel || activePanel == notificationPanel) {
+			FileManager.loadLabelImages("src/Images/notification.png",menuImage,menuImageLabel);
 		}
 		else if (activePanel == appointmentPanel) {
-			FileManager.loadIconImages("src/Images/appointment.png",menuImage,menuImageLabel);
+			FileManager.loadLabelImages("src/Images/appointment.png",menuImage,menuImageLabel);
 		}
 		else if (activePanel == commentPanel || activePanel == feedbackPanel) {
-			FileManager.loadIconImages("src/Images/comment.png",menuImage,menuImageLabel);
+			FileManager.loadLabelImages("src/Images/comment.png",menuImage,menuImageLabel);
 		}
 		else {
-			FileManager.loadIconImages("src/Images/customer.png",menuImage,menuImageLabel);
+			FileManager.loadLabelImages("src/Images/customer.png",menuImage,menuImageLabel);
 		}
 	}
 	
@@ -184,6 +203,14 @@ public class CustomerPanel  extends JPanel {
 		menuPanel.setBackground(PANEL_COLOR);
 		menuPanel.setLayout(null);
 		this.add(menuPanel);
+		
+		notificationPanel = new JPanel();
+		notificationPanel.setLocation(190, 20);
+		notificationPanel.setSize(780, 670);
+		notificationPanel.setBackground(PANEL_COLOR);
+		notificationPanel.setLayout(null);
+		notificationPanel.setVisible(true);
+		this.add(notificationPanel);
 		
 		profilePanel = new JPanel();
 		profilePanel.setLocation(190, 20);
@@ -242,8 +269,17 @@ public class CustomerPanel  extends JPanel {
 		this.add(paymentPanel);
 		
 		// Menu Panel Components
+		notificationButton = new JButton("Notification");
+		notificationButton.setLocation(20, 20);
+		notificationButton.setSize(110, 50);
+		FileManager.addHoverEffect(notificationButton, BUTTON_COLOR);
+		notificationButton.addActionListener(e -> {
+			changeActivePanel(notificationPanel);
+		});
+		menuPanel.add(notificationButton);
+		
 		profileButton = new JButton("Profile");
-		profileButton.setLocation(20, 20);
+		profileButton.setLocation(20, 90);
 		profileButton.setSize(110, 50);
 		FileManager.addHoverEffect(profileButton, BUTTON_COLOR);
 		profileButton.addActionListener(e -> {
@@ -252,7 +288,7 @@ public class CustomerPanel  extends JPanel {
 		menuPanel.add(profileButton);
 		
 		appointmentButton = new JButton("Appointments");
-		appointmentButton.setLocation(20, 90);
+		appointmentButton.setLocation(20, 160);
 		appointmentButton.setSize(110, 50);
 		appointmentButton.setFont(SMALL_FONT);
 		FileManager.addHoverEffect(appointmentButton, BUTTON_COLOR);
@@ -262,7 +298,7 @@ public class CustomerPanel  extends JPanel {
 		menuPanel.add(appointmentButton);
 		
 		paymentButton = new JButton("Payment");
-		paymentButton.setLocation(20, 160);
+		paymentButton.setLocation(20, 230);
 		paymentButton.setSize(110, 50);
 		FileManager.addHoverEffect(paymentButton, BUTTON_COLOR);
 		paymentButton.addActionListener(e -> {
@@ -283,7 +319,8 @@ public class CustomerPanel  extends JPanel {
 			}
 		});
 		menuPanel.add(logoutButton);
-		
+		initializeNotification(customer);
+		changeActivePanel(notificationPanel);
 		initializeComponentsProfile(customer);
 		initializeComponentsProfilePassword(customer);
 		loadProfileInfo(customer);
@@ -292,8 +329,132 @@ public class CustomerPanel  extends JPanel {
 		initializeComponentsFeedback(customer);
 		initializeComponentsComment(customer);
 		initializeComponentsMakePayment(customer);
-		FileManager.loadIconImages("src/Images/customer.png",menuImage,menuImageLabel);
 		}
+	
+	private void initializeNotification(User customer) {
+		notificationTitleLabel = new JLabel("Notification");
+		notificationTitleLabel.setLocation(20,0);
+		notificationTitleLabel.setSize(200,50);
+		notificationTitleLabel.setFont(TITLE_FONT);
+		notificationTitleLabel.setVisible(true);
+		notificationPanel.add(notificationTitleLabel);
+		
+		notificationRefreshImage = new ImageIcon();
+		notificationRefreshButton = new JButton();
+		notificationRefreshButton.setLocation(725, 10);
+		notificationRefreshButton.setSize(30, 30);
+		FileManager.addHoverEffect(notificationRefreshButton, BACKGROUND_COLOR);
+		FileManager.loadButtonImages("src/Images/refresh.png", notificationRefreshImage, notificationRefreshButton);
+		notificationRefreshButton.addActionListener(e -> {
+	        notificationPanel.remove(notificationScroll);
+			loadNotification(customer);
+		});
+		notificationPanel.add(notificationRefreshButton);
+		
+		loadNotification(customer);
+	}
+	
+	private void loadNotification(User customer) {
+		List<Appointment> appointments = FileManager.readAppointments();
+		List<String> notificationHeader = new ArrayList<String>();
+		List<String> notificationDetail = new ArrayList<String>();
+		List<String> notificationImagePath = new ArrayList<String>();
+		
+		for (Appointment a : appointments) { //generating notification contents
+			if (a.getCustomerId() == customer.GetId()) {
+				Feedback feedback = FileManager.getFeedbackByAppointmentId(a.getAppointmentId());
+				Payment payment = FileManager.getPaymentByAppointmentId(a.getAppointmentId());
+				if (a.getStatus().equals("Pending") && a.hasChecked1() == false) {
+					notificationHeader.add("New Appointment Assigned");
+					notificationDetail.add("A new appointment has been assigned for you, check 'Appointments' for more details!");
+					notificationImagePath.add("src/Images/notificationInfo.png");
+					a.setChecked1(true); //only updates when appointment is done
+					FileManager.writeOrEditAppointment(a);
+				}
+				else if (a.getStatus().equals("Ongoing")) {//always notify if its ongoing
+					notificationHeader.add("Appointment Ongoing!");
+					notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " is being serviced.");
+					notificationImagePath.add("src/Images/ongoing.png");
+				}
+				else if (a.getStatus().equals("Completed")) {
+					if (a.hasChecked2() == false) {
+						notificationHeader.add("Appointment Completed!");
+						notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " has been serviced.");
+						notificationImagePath.add("src/Images/completed.png");
+						a.setChecked1(true); //in case user never logged in since appointment creation
+						a.setChecked2(true); //only updates when appointment is done
+						FileManager.writeOrEditAppointment(a);
+					}
+					if(feedback.hasChecked() == false && !feedback.getFeedback().equals(feedback.HAVENT)) {
+						notificationHeader.add("Feedback from technician!");
+						notificationDetail.add("Your technician who serviced vehicle " + a.getNumberPlate() + " has left a feedback.");
+						notificationImagePath.add("src/Images/message.png");
+						feedback.setChecked(true); 
+						FileManager.writeOrEditFeedback(feedback);
+					}
+					if (!payment.getStatus()) {
+						notificationHeader.add("Outstanding payment!");
+						notificationDetail.add("Payment of " + payment.getPrice() + " for appointment ID: " + a.getAppointmentId() + " has been due since " + a.getDate().getDate() + ".");
+						notificationImagePath.add("src/Images/notificationWarning.png"); 
+					}
+				}
+			}
+		}
+		
+		notificationContainer = new JPanel();
+		notificationContainer.setLayout(null);
+		notificationContainer.setBackground(BACKGROUND_COLOR);
+		
+		notificationScroll = new JScrollPane(notificationContainer);
+		notificationScroll.setBounds(20, 50, 740, 520);
+		notificationScroll.setVisible(true);
+		notificationScroll.getViewport().setBackground(BACKGROUND_COLOR);
+		
+		if (!notificationHeader.isEmpty()) {
+			int y = 20;
+			// Create a panel for each notification
+			for (int i = 0; i < notificationHeader.size(); i++) {
+				JPanel notifyPanel = new JPanel();
+				notifyPanel.setLayout(null);
+				notifyPanel.setBackground(PANEL_COLOR);
+				notifyPanel.setBorder(BorderFactory.createLineBorder(FileManager.changeColor(BACKGROUND_COLOR, 0.8)));
+				notifyPanel.setBounds(20, y, 700, 75);
+				
+				notificationHeaderLabel = new JLabel(notificationHeader.get(i));
+				notificationHeaderLabel.setBounds(60, 5, 620, 25);
+				notificationHeaderLabel.setFont(DEFAULT_BOLD);
+				notificationHeaderLabel.setVisible(true);
+				notifyPanel.add(notificationHeaderLabel);
+				
+				notificationDetailsLabel = new JLabel(notificationDetail.get(i));
+				notificationDetailsLabel.setBounds(60, 25, 620, 25);
+				notificationDetailsLabel.setFont(DEFAULT_FONT);
+				notificationDetailsLabel.setVisible(true);
+				notifyPanel.add(notificationDetailsLabel);
+				
+				notificationTypeImage = new ImageIcon();
+				notificationTypeLabel = new JLabel();
+				notificationTypeLabel.setBounds(10, 17, 40, 40);
+				notifyPanel.add(notificationTypeLabel);
+				FileManager.loadLabelImages(notificationImagePath.get(i), notificationTypeImage, notificationTypeLabel);            
+	            y +=85;
+	            notificationContainer.add(notifyPanel);
+	        }
+			notificationContainer.setPreferredSize(new Dimension(720, y + 20));
+			notificationButton.setText("Notifications (" + notificationHeader.size()+ ")");
+		}
+		else {
+			notificationDetailsLabel = new JLabel("No new notifications.");
+			notificationDetailsLabel.setLocation(200,230);
+			notificationDetailsLabel.setSize(500,50);
+			notificationDetailsLabel.setFont(DEFAULT_BOLD);
+			notificationDetailsLabel.setVisible(true);
+			notificationDetailsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+			notificationContainer.add(notificationDetailsLabel);
+			notificationButton.setText("Notification (0)");
+		}
+		notificationPanel.add(notificationScroll);
+	}
 	// Profile Panel Components
 	private void initializeComponentsProfile(User customer) {
 		profileTitleLabel = new JLabel("Profile");
