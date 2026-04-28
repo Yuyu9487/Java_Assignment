@@ -67,6 +67,10 @@ public class DateTime implements Serializable {
 	public int getSecond() {
 		return Time.getSecond();
 	}
+	
+	public boolean isBefore(DateTime other) { //true means the this.time is already passed other.
+		return this.Time.isBefore(other.Time);
+	}
 //for debug
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	
