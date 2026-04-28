@@ -16,17 +16,7 @@ public abstract class FileManager {
 	private static final String paymentsPath = "datas/payments.dat";
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
-	
-	private static void writeUsersInFile(List<User> users) {
-		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(usersPath))){
-			oos.writeObject(users);
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-	}
-	
+		
 	public static Color changeColor(Color color, double factor) { //0.## for darker, 1.## for brighter
 	    int r = (int) (color.getRed()   * factor);
 	    int g = (int) (color.getGreen() * factor);
@@ -74,6 +64,16 @@ public abstract class FileManager {
 		button.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
 	}
 	
+	private static void writeUsersInFile(List<User> users) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(usersPath))){
+			oos.writeObject(users);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
 	public static void initUsersData(){
 		writeUsersInFile(new ArrayList<User>());
 	}
@@ -102,6 +102,19 @@ public abstract class FileManager {
 		users.add(user);
 		
 		writeUsersInFile(users);
+	}
+	
+	public static void editUser(User user) {
+	    List<User> users = readUsers();
+	    if (users == null) return;
+
+	    for (int i = 0; i < users.size(); i++) {
+	        if (users.get(i).GetId() == user.GetId()) {
+	        	users.set(i, user);
+	            writeUsersInFile(users);
+	            return;
+	        }
+	    }
 	}
 	
 	public static void removeUser(int id) {
