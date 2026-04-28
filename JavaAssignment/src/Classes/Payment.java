@@ -10,6 +10,7 @@ public class Payment implements Serializable {
 	protected double price;
 	protected DateTime paymentDate;
 	protected String paymentMethod;
+	protected boolean checked;
 	
 	public Payment(int id, int appointment_id, int customer_id, boolean status, double price, DateTime paymentDate, String paymentMethod) {
 		this.id = id;
@@ -78,5 +79,13 @@ public class Payment implements Serializable {
 	
 	public int getCustomerId() {
 		return customer_id;
+	}
+	
+	public boolean hasChecked() {
+		return checked;
+	}
+	
+	public void setChecked(boolean checked) {
+		this.checked = checked;
 	}
 }

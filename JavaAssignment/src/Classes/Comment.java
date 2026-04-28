@@ -6,6 +6,7 @@ public class Comment implements Serializable{
 	private int appointmentID;
 	private int type; //counterstaff / technician
 	private String commentText;
+	private boolean readed = false;
 	
 	public static final int CounterStaff = 0;
 	public static final int Technician = 1;

@@ -1,7 +1,10 @@
 package Forms;
+import java.util.*;
 import Classes.*;
 import javax.swing.*;
-import java.awt.*;
+
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.event.ActionListener;
 
 public class CounterStaffPanel extends JPanel {
@@ -29,6 +32,8 @@ public class CounterStaffPanel extends JPanel {
 	private JTextField txtCustomerNameFilter;
 	private JButton btnFilterCustomerName;
 	private JTable tblCustomer;
+	// Notification
+	private JPanel notificationPanel;
 	
 	public CounterStaffPanel(User counterStaff) {
 		this.setSize(WIDTH, HEIGHT);
@@ -163,5 +168,25 @@ public class CounterStaffPanel extends JPanel {
 			
 		});
 		customerPanel.add(btnFilterCustomerName);
+	}
+	
+	private void getNotification() {
+		List<Payment> payments = FileManager.readPayments();
+		List<Payment> notifications = new ArrayList<Payment>();
+		
+		// if the paymet
+		for(Payment p : payments) {
+			DateTime dateTime = new DateTime();
+			if(p.getStatus() && !p.hasChecked()) {
+				notifications.add(p);
+				p.setChecked(true);
+			}
+		}
+		
+		// Create a panel for each notification
+		for(Payment p : notifications) {
+			JPanel notifPanel = new JPanel();
+			notificationPanel.add(notifPanel);
+		}
 	}
 }
