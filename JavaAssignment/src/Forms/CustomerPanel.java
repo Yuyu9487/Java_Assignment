@@ -98,7 +98,7 @@ public class CustomerPanel  extends JPanel {
 	private JButton commentSave;
 	private JButton commentClose;
 	
-	private int commentType;
+	private int commentType; //determine whether counterStaff or technician is loaded in comment panel
 	
 	// Make Payment
 	private JPanel makePaymentPanel;
@@ -820,7 +820,7 @@ public class CustomerPanel  extends JPanel {
 				if (selectedAppointmentInfo.getStatus().equals("Completed")) {
 					int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
 					changeActivePanel(commentPanel);
-					commentType = Comment.Technician;
+					commentType = Comment.Technician;//make sure the comment panel opened is for Technician
 					commentDescriptionLabel.setText("Leaving comment to the Technician who serviced your vehicle.");
 					User technician = FileManager.readUserById(selectedAppointmentInfo.getTechnicianId());
 					commentName.setText("Name: " + technician.GetName());
@@ -852,6 +852,7 @@ public class CustomerPanel  extends JPanel {
 	
 					int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
 					changeActivePanel(commentPanel);
+					commentType = Comment.CounterStaff; //make sure the comment panel opened is for CounterStaff
 					User counterStaff = FileManager.readUserById(selectedAppointmentInfo.getCounterStaffId());
 					commentDescriptionLabel.setText("Leaving comment to the Counter Staff who served you.");
 					commentName.setText("Name: " + counterStaff.GetName());
