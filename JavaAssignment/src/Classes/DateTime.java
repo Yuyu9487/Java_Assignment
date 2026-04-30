@@ -72,10 +72,14 @@ public class DateTime implements Serializable {
 		return this.Time.isBefore(other.Time);
 	}
 	
+	public ZonedDateTime getZonedDateTime() {
+		return Time;
+	}
 //for debug
 	public static void main(String[] args) {
 //		DateTime time1 = new DateTime(2024,3,5,8,9,10);	
 //		System.out.println(time1.getFullTime());
 
 	}
+	
 }

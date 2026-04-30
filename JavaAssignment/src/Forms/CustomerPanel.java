@@ -3,9 +3,12 @@ import Classes.*;
 import javax.swing.*;
 import javax.swing.table.*;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.*;
 
 public class CustomerPanel  extends JPanel {
@@ -16,10 +19,10 @@ public class CustomerPanel  extends JPanel {
 	final Color SKY_BLUE = new Color(135, 206, 235);
 	final Color BUTTON_COLOR = new Color(220,255,255);
 	
-	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
-	final Font DEFAULT_BOLD = new Font("Serif", Font.BOLD, 16);
-	final Font TITLE_FONT = new Font("Serif", Font.BOLD, 30);
-	final Font SMALL_FONT = new Font("Serif", Font.BOLD, 12);
+	final Font DEFAULT_FONT = new Font("Verdana", Font.PLAIN, 15);
+	final Font DEFAULT_BOLD = new Font("Verdana", Font.BOLD, 16);
+	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 30);
+	final Font SMALL_FONT = new Font("Verdana", Font.PLAIN, 12);
 		
 	private JPanel activePanel = null;
 	
@@ -86,8 +89,7 @@ public class CustomerPanel  extends JPanel {
 	private JComboBox<String> appointmentFilter2;
 	
 	private JButton appointmentMakePayment;
-	private JButton appointmentMakeCounterStaffComment;
-	private JButton appointmentMakeTechicianComment;
+	private JButton appointmentMakeComment;
 	private JButton appointmentViewFeedback;
 	
 	private JTable appointmentTable;
@@ -103,8 +105,13 @@ public class CustomerPanel  extends JPanel {
 	
 	private JButton feedbackClose;
 	
+	private Appointment selectedAppointmentInfo; //store selected appointment
+	private int selectedAppointmentIndex; //index
+	
 	// Make Comment for CounterStaff
 	private JPanel commentPanel;
+	private JComboBox<String> commentTypeCb;
+	
 	private JLabel commentTitleLabel;
 	private JLabel commentDescriptionLabel;
 	private JLabel commentName;
@@ -115,9 +122,7 @@ public class CustomerPanel  extends JPanel {
 	
 	private JButton commentSave;
 	private JButton commentClose;
-	
-	private int commentType; //determine whether counterStaff or technician is loaded in comment panel
-	
+		
 	// Make Payment
 	private JPanel makePaymentPanel;
 	private JLabel makePaymentTitleLabel;
@@ -134,6 +139,7 @@ public class CustomerPanel  extends JPanel {
 	private JButton makePaymentClose;
 	private JTable paymentTable;	
 	private JScrollPane paymentScroll;
+	
 	// Payment 
 	private JPanel paymentPanel;
 	private JLabel paymentTitleLabel;
@@ -182,6 +188,9 @@ public class CustomerPanel  extends JPanel {
 		}
 		else if (activePanel == commentPanel || activePanel == feedbackPanel) {
 			FileManager.loadLabelImages("src/Images/comment.png",menuImage,menuImageLabel);
+		}
+		else if (activePanel == profilePanel || activePanel == profilePanel) {
+			FileManager.loadLabelImages("src/Images/customer.png",menuImage,menuImageLabel);
 		}
 		else {
 			FileManager.loadLabelImages("src/Images/logo.png",menuImage,menuImageLabel);
@@ -271,6 +280,7 @@ public class CustomerPanel  extends JPanel {
 		notificationButton = new JButton("Notification");
 		notificationButton.setLocation(20, 20);
 		notificationButton.setSize(110, 50);
+		notificationButton.setFont(SMALL_FONT);
 		FileManager.addHoverEffect(notificationButton, BUTTON_COLOR);
 		notificationButton.addActionListener(e -> {
 			changeActivePanel(notificationPanel);
@@ -280,6 +290,7 @@ public class CustomerPanel  extends JPanel {
 		profileButton = new JButton("Profile");
 		profileButton.setLocation(20, 90);
 		profileButton.setSize(110, 50);
+		profileButton.setFont(SMALL_FONT);
 		FileManager.addHoverEffect(profileButton, BUTTON_COLOR);
 		profileButton.addActionListener(e -> {
 			changeActivePanel(profilePanel);
@@ -299,6 +310,7 @@ public class CustomerPanel  extends JPanel {
 		paymentButton = new JButton("Payment");
 		paymentButton.setLocation(20, 230);
 		paymentButton.setSize(110, 50);
+		paymentButton.setFont(SMALL_FONT);
 		FileManager.addHoverEffect(paymentButton, BUTTON_COLOR);
 		paymentButton.addActionListener(e -> {
 			changeActivePanel(paymentPanel);
@@ -308,6 +320,7 @@ public class CustomerPanel  extends JPanel {
 		logoutButton = new JButton("Logout");
 		logoutButton.setLocation(20, 420);
 		logoutButton.setSize(110, 50);
+		logoutButton.setFont(SMALL_FONT);
 		logoutButton.setForeground(Color.white);
 		FileManager.addHoverEffect(logoutButton, SKY_BLUE);
 		logoutButton.addActionListener(e -> {
@@ -359,6 +372,7 @@ public class CustomerPanel  extends JPanel {
 		List<String> notificationHeader = new ArrayList<String>(); //header
 		List<String> notificationDetail = new ArrayList<String>(); //details
 		List<String> notificationImagePath = new ArrayList<String>(); //icon for notification type
+		List<Appointment> notificationAppointment = new ArrayList<>();
 		
 		for (Appointment a : appointments) { //generating notification contents
 			if (a.getCustomerId() == customer.GetId()) {
@@ -368,6 +382,7 @@ public class CustomerPanel  extends JPanel {
 					notificationHeader.add("New Appointment Assigned");
 					notificationDetail.add("A new appointment has been assigned for you, check 'Appointments' for more details!");
 					notificationImagePath.add("src/Images/notificationInfo.png");
+					notificationAppointment.add(a);
 					a.setChecked1(true); //only updates when appointment is done
 					FileManager.writeOrEditAppointment(a);
 				}
@@ -375,12 +390,14 @@ public class CustomerPanel  extends JPanel {
 					notificationHeader.add("Appointment Ongoing!");
 					notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " is being serviced.");
 					notificationImagePath.add("src/Images/ongoing.png");
+					notificationAppointment.add(a);
 				}
 				else if (a.getStatus().equals("Completed")) {//appointment is completed
 					if (a.hasChecked2() == false) {
 						notificationHeader.add("Appointment Completed!");
 						notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " has been serviced.");
 						notificationImagePath.add("src/Images/completed.png");
+						notificationAppointment.add(a);
 						a.setChecked1(true); //in case user never logged in since appointment creation
 						a.setChecked2(true); //only updates when appointment is done
 						FileManager.writeOrEditAppointment(a);
@@ -390,14 +407,16 @@ public class CustomerPanel  extends JPanel {
 						notificationHeader.add("Feedback from technician!");
 						notificationDetail.add("Your technician who serviced vehicle Number Plate: " + a.getNumberPlate() + " has left a feedback.");
 						notificationImagePath.add("src/Images/message.png");
+						notificationAppointment.add(a);
 						feedback.setChecked(true); 
 						FileManager.writeOrEditFeedback(feedback);
 					}
 					//always notify asking to pay
 					if (!payment.getStatus()) {
 						notificationHeader.add("Outstanding payment!");
-						notificationDetail.add("Payment of " + payment.getPrice() + " for appointment ID: " + a.getAppointmentId() + " has been due since " + a.getDate().getDate() + ".");
-						notificationImagePath.add("src/Images/notificationWarning.png"); 
+						notificationDetail.add("Payment of " + FileManager.formatPrice(payment.getPrice()) + " for appointment ID: " + a.getAppointmentId() + " has been due since " + a.getDate().getDate() + ".");
+						notificationImagePath.add("src/Images/notificationWarning.png");
+						notificationAppointment.add(a);
 					}
 				}
 			}
@@ -416,11 +435,11 @@ public class CustomerPanel  extends JPanel {
 			int y = 20;
 			// Create a panel for each notification
 			for (int i = 0; i < notificationHeader.size(); i++) {
+				final int currentIndex = i;  //because i is constantly changing, this can store it
 				JPanel notifyPanel = new JPanel();
 				notifyPanel.setLayout(null);
-				notifyPanel.setBackground(PANEL_COLOR);
-				notifyPanel.setBorder(BorderFactory.createLineBorder(FileManager.changeColor(BACKGROUND_COLOR, 0.8)));
 				notifyPanel.setBounds(20, y, 700, 75);
+				FileManager.addPanelEffect(notifyPanel, PANEL_COLOR);
 				
 				notificationHeaderLabel = new JLabel(notificationHeader.get(i));
 				notificationHeaderLabel.setBounds(60, 5, 620, 25);
@@ -437,10 +456,32 @@ public class CustomerPanel  extends JPanel {
 				notificationTypeImage = new ImageIcon();
 				notificationTypeLabel = new JLabel();
 				notificationTypeLabel.setBounds(10, 17, 40, 40);
+				notifyPanel.addMouseListener(new MouseAdapter() {
+			        @Override
+			        public void mouseClicked(MouseEvent e) {
+			        	changeActivePanel(appointmentPanel);
+			        	for (int row = 0; row < appointmentTable.getRowCount(); row++) {
+			                int id = (int) appointmentTable.getValueAt(row, 0); //get row one by one 0 cuz is appointment id
+			                if (id == notificationAppointment.get(currentIndex).getAppointmentId()) {
+			                	appointmentTable.setRowSelectionInterval(row, row);
+			                	switch(notificationHeader.get(currentIndex)) {
+			                	case "Feedback from technician!":
+			                		appointmentViewFeedback.doClick();
+			                		break;
+			                	case "Outstanding payment!":
+			                		appointmentMakePayment.doClick();
+			                		break;
+			                	default:
+			                		break;
+					        	}
+			                }
+			        	}
+			        }
+				});
 				notifyPanel.add(notificationTypeLabel);
 				FileManager.loadLabelImages(notificationImagePath.get(i), notificationTypeImage, notificationTypeLabel);            
 	            y +=85;
-	            notificationContainer.add(notifyPanel);
+	            notificationContainer.add(notifyPanel);	
 	        }
 			//added so container is able to scroll
 			notificationContainer.setPreferredSize(new Dimension(720, y + 20));
@@ -647,7 +688,6 @@ public class CustomerPanel  extends JPanel {
 				}
 				//nothing happens if clicked no in message box
 			}
-			
 		});
 		profilePasswordPanel.add(profileChangePasswordSaveButton);
 		//cancel any changes
@@ -714,7 +754,7 @@ public class CustomerPanel  extends JPanel {
 					payment.getAppointmentId(),
 					payment.getPaymentMethod(),
 					payment.getPaymentDate().getFullTime(),
-					payment.getPrice()
+					FileManager.formatPrice(payment.getPrice())
 				});
 			}
 		}
@@ -733,7 +773,7 @@ public class CustomerPanel  extends JPanel {
 		//Filter appointment status
 		String[] filter1 = {"Any","Completed","Ongoing","Pending"};
 		appointmentFilter1 = new JComboBox<>(filter1);
-		appointmentFilter1.setLocation(160, 45);
+		appointmentFilter1.setLocation(200, 45);
 		appointmentFilter1.setSize(150, 25);
 		appointmentFilter1.setFont(DEFAULT_FONT);
 		appointmentFilter1.setVisible(true);
@@ -746,7 +786,7 @@ public class CustomerPanel  extends JPanel {
 		//Filter payment status
 		String[] filter2 = {"Any","Paid in full","Outstanding"};
 		appointmentFilter2 = new JComboBox<>(filter2);
-		appointmentFilter2.setLocation(160, 75);
+		appointmentFilter2.setLocation(200, 75);
 		appointmentFilter2.setSize(150, 25);
 		appointmentFilter2.setFont(DEFAULT_FONT);
 		appointmentFilter2.setVisible(true);
@@ -781,14 +821,14 @@ public class CustomerPanel  extends JPanel {
 		appointmentTitleLabel.setVisible(true);
 		appointmentPanel.add(appointmentTitleLabel);
 		
-		appointmentDescriptionLabel1 = new JLabel("Appointment Status ：");
+		appointmentDescriptionLabel1 = new JLabel("Appointment Status :");
 		appointmentDescriptionLabel1.setLocation(20, 30);
 		appointmentDescriptionLabel1.setSize(400, 50);
 		appointmentDescriptionLabel1.setFont(DEFAULT_FONT);
 		appointmentDescriptionLabel1.setVisible(true);
 		appointmentPanel.add(appointmentDescriptionLabel1);
 		
-		appointmentDescriptionLabel2 = new JLabel("Payment Status ：");
+		appointmentDescriptionLabel2 = new JLabel("Payment Status :");
 		appointmentDescriptionLabel2.setLocation(20, 60);
 		appointmentDescriptionLabel2.setSize(400, 50);
 		appointmentDescriptionLabel2.setFont(DEFAULT_FONT);
@@ -798,20 +838,20 @@ public class CustomerPanel  extends JPanel {
 	//same as payment, updating cause column to reset, call this to set width
 	private void setAppointmentColumnWidth() {
 		appointmentTable.getColumnModel().getColumn(0).setPreferredWidth(40);
-		appointmentTable.getColumnModel().getColumn(1).setPreferredWidth(90);
-		appointmentTable.getColumnModel().getColumn(2).setPreferredWidth(60);
+		appointmentTable.getColumnModel().getColumn(1).setPreferredWidth(100);
+		appointmentTable.getColumnModel().getColumn(2).setPreferredWidth(80);
 		appointmentTable.getColumnModel().getColumn(3).setPreferredWidth(100);
-		appointmentTable.getColumnModel().getColumn(4).setPreferredWidth(120);
+		appointmentTable.getColumnModel().getColumn(4).setPreferredWidth(110);
 		appointmentTable.getColumnModel().getColumn(5).setPreferredWidth(120);
-		appointmentTable.getColumnModel().getColumn(6).setPreferredWidth(120);
-		appointmentTable.getColumnModel().getColumn(7).setPreferredWidth(120);
-		appointmentTable.getColumnModel().getColumn(8).setPreferredWidth(80);
-		appointmentTable.getColumnModel().getColumn(9).setPreferredWidth(100);
+		appointmentTable.getColumnModel().getColumn(6).setPreferredWidth(80);
+		appointmentTable.getColumnModel().getColumn(7).setPreferredWidth(100);
+		appointmentTable.getColumnModel().getColumn(8).setPreferredWidth(120);
+		appointmentTable.getColumnModel().getColumn(9).setPreferredWidth(120);
 	}
 	//load appointment
 	private DefaultTableModel loadAppointmentInfo (User customer) {
-		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Technician Name","Counter Staff Name","Appointment Status","Price","Payment Status"};
-		List<Appointment> appointments = FileManager.readAppointments();
+		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Price","Payment Status","Technician Name","Counter Staff Name"};
+		List<Appointment> appointments = FileManager.readAppointmentsSortedByDate();
 		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
 			@Override
 		    public boolean isCellEditable(int row, int column) {
@@ -833,11 +873,11 @@ public class CustomerPanel  extends JPanel {
 						appointment.getDate().getTime(),
 						appointment.getNumberPlate(),
 						appointment.getAppointmentType(),
+						appointment.getStatus(),
+						FileManager.formatPrice(payment.getPrice()),
+						payment.getStatusAsString(),
 						FileManager.readUserById(appointment.getTechnicianId()).GetName(),
 						FileManager.readUserById(appointment.getCounterStaffId()).GetName(),
-						appointment.getStatus(),
-						payment.getPrice(),
-						payment.getStatusAsString(),
 					});	
 			}
 		}
@@ -854,7 +894,7 @@ public class CustomerPanel  extends JPanel {
 		
 		feedbackDescriptionLabel = new JLabel("Feedback given by technician based on your vehicle.");
 		feedbackDescriptionLabel.setLocation(20, 30);
-		feedbackDescriptionLabel.setSize(400, 50);
+		feedbackDescriptionLabel.setSize(600, 50);
 		feedbackDescriptionLabel.setFont(DEFAULT_FONT);
 		feedbackDescriptionLabel.setVisible(true);
 		feedbackPanel.add(feedbackDescriptionLabel);
@@ -881,7 +921,7 @@ public class CustomerPanel  extends JPanel {
 		feedbackText.setVisible(true);
 		feedbackPanel.add(feedbackText);
 		//html for wrapping text
-		feedbackClose = new JButton("<html><center>Close Feedback</center></html>");
+		feedbackClose = new JButton("<html><center>Close</center></html>");
 		feedbackClose.setSize(120,50);
 		feedbackClose.setLocation(640, 600);
 		feedbackClose.setFont(DEFAULT_FONT);
@@ -895,14 +935,14 @@ public class CustomerPanel  extends JPanel {
 		//shows feedback given by technician
 		appointmentViewFeedback = new JButton("<html><center>View Feedback</center></html>");
 		appointmentViewFeedback.setSize(120,60);
-		appointmentViewFeedback.setLocation(640, 600);
+		appointmentViewFeedback.setLocation(360, 600);
 		appointmentViewFeedback.setFont(DEFAULT_FONT);
 		appointmentViewFeedback.setVisible(true);
 		FileManager.addHoverEffect(appointmentViewFeedback, BUTTON_COLOR);
 		appointmentViewFeedback.addActionListener(e ->{
-			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			selectedAppointmentIndex = appointmentTable.getSelectedRow();
 			if (selectedAppointmentIndex != -1) {//user has selected a row
-				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
 				if (selectedAppointmentInfo.getStatus().equals("Completed")) {//only able to view when appointment is completed
 					int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
 					changeActivePanel(feedbackPanel);
@@ -928,7 +968,7 @@ public class CustomerPanel  extends JPanel {
 		commentTitleLabel.setVisible(true);
 		commentPanel.add(commentTitleLabel);
 		
-		commentDescriptionLabel = new JLabel();
+		commentDescriptionLabel = new JLabel("Leave a comment for your :");
 		commentDescriptionLabel.setLocation(20, 30);
 		commentDescriptionLabel.setSize(400, 50);
 		commentDescriptionLabel.setFont(DEFAULT_FONT);
@@ -969,58 +1009,34 @@ public class CustomerPanel  extends JPanel {
 		commentText.setFont(DEFAULT_FONT);
 		commentText.setVisible(true);
 		commentPanel.add(commentText);
-		//load technician information for commenting
-		appointmentMakeTechicianComment = new JButton("<html><center>Make Comment For Technician<center></html>");
-		appointmentMakeTechicianComment.setSize(120,60);
-		appointmentMakeTechicianComment.setLocation(500, 600);
-		appointmentMakeTechicianComment.setFont(SMALL_FONT);
-		appointmentMakeTechicianComment.setVisible(true);
-		FileManager.addHoverEffect(appointmentMakeTechicianComment, BUTTON_COLOR);
-		appointmentMakeTechicianComment.addActionListener(e ->{
-			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
-			if (selectedAppointmentIndex != -1) { //read appointment
-				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
-				if (selectedAppointmentInfo.getStatus().equals("Completed")) {
-					int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
-					changeActivePanel(commentPanel);
-					commentType = Comment.Technician;//make sure the comment panel opened is for Technician
-					commentDescriptionLabel.setText("Leaving comment to the Technician who serviced your vehicle.");
-					User technician = FileManager.readUserById(selectedAppointmentInfo.getTechnicianId());
-					commentName.setText("Name: " + technician.GetName());
-					commentEmail.setText("Email: " + technician.GetEmail());
-					commentContact.setText("Contact: " + technician.GetContact());
-					commentText.setText(FileManager.getCommentByAppointmentId(selectedAppointmentId, 1).getCommentText());
-				}
-				else {
-					JOptionPane.showMessageDialog(null, "Please wait until appointment is completed to leave comments!", "Failed!", 2);
-				}
-			}
-			else {
-				JOptionPane.showMessageDialog(null, "Please select an appointment to leave comments!", "Failed!", 2);
-			}
+		
+		String[] choice = {"Counter Staff","Technician"};
+		commentTypeCb = new JComboBox<>(choice);
+		commentTypeCb.setLocation(240, 45);
+		commentTypeCb.setSize(150, 25);
+		commentTypeCb.setFont(DEFAULT_FONT);
+		commentTypeCb.setVisible(true);
+		commentTypeCb.setBackground(BACKGROUND_COLOR);
+		commentTypeCb.setSelectedIndex(0);
+		commentTypeCb.addActionListener(e -> {
+			loadCommentInfo(selectedAppointmentInfo);
 		});
-		appointmentPanel.add(appointmentMakeTechicianComment);
+		commentPanel.add(commentTypeCb);
+		
 		//load counter staff information for commenting
-		appointmentMakeCounterStaffComment = new JButton("<html><center>Make Comment For Counter Staff</center></html>");
-		appointmentMakeCounterStaffComment.setSize(120,60);
-		appointmentMakeCounterStaffComment.setLocation(360, 600);
-		appointmentMakeCounterStaffComment.setFont(SMALL_FONT);
-		appointmentMakeCounterStaffComment.setVisible(true);
-		FileManager.addHoverEffect(appointmentMakeCounterStaffComment, BUTTON_COLOR);
-		appointmentMakeCounterStaffComment.addActionListener(e ->{
-			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+		appointmentMakeComment = new JButton("<html><center>Make Comments</center></html>");
+		appointmentMakeComment.setSize(120,60);
+		appointmentMakeComment.setLocation(500, 600);
+		appointmentMakeComment.setFont(DEFAULT_FONT);
+		appointmentMakeComment.setVisible(true);
+		FileManager.addHoverEffect(appointmentMakeComment, BUTTON_COLOR);
+		appointmentMakeComment.addActionListener(e ->{
+			selectedAppointmentIndex = appointmentTable.getSelectedRow();
 			if (selectedAppointmentIndex != -1) {
-				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
-				if (selectedAppointmentInfo.getStatus().equals("Completed")) {//same as technician, just load different information
-					int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
+				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				if (selectedAppointmentInfo.getStatus().equals("Completed")) {//if its completed then user can open
 					changeActivePanel(commentPanel);
-					commentType = Comment.CounterStaff; //make sure the comment panel opened is for CounterStaff
-					User counterStaff = FileManager.readUserById(selectedAppointmentInfo.getCounterStaffId());
-					commentDescriptionLabel.setText("Leaving comment to the Counter Staff who served you.");
-					commentName.setText("Name: " + counterStaff.GetName());
-					commentEmail.setText("Email: " + counterStaff.GetEmail());
-					commentContact.setText("Contact: " + counterStaff.GetContact());
-					commentText.setText(FileManager.getCommentByAppointmentId(selectedAppointmentId, 0).getCommentText());
+					loadCommentInfo(selectedAppointmentInfo);
 				}
 				else {
 					JOptionPane.showMessageDialog(null, "Please wait until appointment is completed to leave comments!", "Failed!", 2);
@@ -1030,7 +1046,7 @@ public class CustomerPanel  extends JPanel {
 				JOptionPane.showMessageDialog(null, "Please select an appointment to leave comments", "Failed!", 2);
 			}
 		});
-		appointmentPanel.add(appointmentMakeCounterStaffComment);
+		appointmentPanel.add(appointmentMakeComment);
 		
 		//cancel any changes
 		commentClose = new JButton("Cancel");
@@ -1051,35 +1067,38 @@ public class CustomerPanel  extends JPanel {
 		commentSave.setVisible(true);
 		FileManager.addHoverEffect(commentSave, BUTTON_COLOR);
 		commentSave.addActionListener(e ->{
-			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			selectedAppointmentIndex = appointmentTable.getSelectedRow();
 			if (JOptionPane.showConfirmDialog(null, "Are you sure you want to submit your comment?", "Submit Comment", 2) ==0) {
-				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
-				int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
-				Comment newComment;
-				switch (commentType) {
-	            case Comment.CounterStaff://updates comment for counter staff
-	                newComment = FileManager.getCommentByAppointmentId(selectedAppointmentId, 0);
-	                newComment.setCommentText(commentText.getText());
-	                FileManager.writeOrEditComment(newComment);
-	                break;
-	            case Comment.Technician: //update for technician
-	                newComment = FileManager.getCommentByAppointmentId(selectedAppointmentId, 1);
-	                newComment.setCommentText(commentText.getText());
-	                FileManager.writeOrEditComment(newComment);
-	                break;
-				}
-	        appointmentTable.setModel(loadAppointmentInfo(customer));//update the table
-	        setAppointmentColumnWidth();
-	        changeActivePanel(appointmentPanel);
+				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));			
+				Comment newComment = FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex());
+                newComment.setCommentText(commentText.getText());
+                FileManager.writeOrEditComment(newComment);
+                appointmentTable.setModel(loadAppointmentInfo(customer));//update the table
+                setAppointmentColumnWidth();
+                changeActivePanel(appointmentPanel);
 			}
 		});
 		commentPanel.add(commentSave);
+	}
+	//load comment info
+	private void loadCommentInfo(Appointment selectedAppointmentInfo) {
+		User individual = null;
+		if (commentTypeCb.getSelectedIndex() == 0) {
+			individual = FileManager.readUserById(selectedAppointmentInfo.getCounterStaffId());
+		}
+		else if (commentTypeCb.getSelectedIndex() == 1) {
+			individual = FileManager.readUserById(selectedAppointmentInfo.getTechnicianId());
+		}
+		commentName.setText("Name: " + individual.GetName());
+		commentEmail.setText("Email: " + individual.GetEmail());
+		commentContact.setText("Contact: " + individual.GetContact());
+		commentText.setText(FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex()).getCommentText());
 	}
 	//Make Payment
 	private void initializeComponentsMakePayment(User customer) {		
 		makePaymentTitleLabel = new JLabel("Make Payment");
 		makePaymentTitleLabel.setLocation(20,0);
-		makePaymentTitleLabel.setSize(200,50);
+		makePaymentTitleLabel.setSize(600,50);
 		makePaymentTitleLabel.setFont(TITLE_FONT);
 		makePaymentTitleLabel.setVisible(true);
 		makePaymentPanel.add(makePaymentTitleLabel);
@@ -1135,7 +1154,7 @@ public class CustomerPanel  extends JPanel {
 		//let user select what method to use
 		String[] paymentMethod = {"---","Visa","MasterCard","Online Banking","Touch'n Go"};
 		makePaymentMethodCb = new JComboBox<>(paymentMethod);
-		makePaymentMethodCb.setLocation(135, 235);
+		makePaymentMethodCb.setLocation(160, 235);
 		makePaymentMethodCb.setSize(150, 25);
 		makePaymentMethodCb.setFont(DEFAULT_FONT);
 		makePaymentMethodCb.setVisible(true);
@@ -1159,12 +1178,11 @@ public class CustomerPanel  extends JPanel {
 		makePaymentSave.setVisible(true);
 		FileManager.addHoverEffect(makePaymentSave, BUTTON_COLOR);
 		makePaymentSave.addActionListener(e ->{
-			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			selectedAppointmentIndex = appointmentTable.getSelectedRow();
 			if (makePaymentMethodCb.getSelectedIndex() != 0) {
 				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to make payment for this appointment.", "Make Payment?", 2) ==0) {
-					Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
-					int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
-					Payment newPayment = FileManager.getPaymentByAppointmentId(selectedAppointmentId);
+					selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+					Payment newPayment = FileManager.getPaymentByAppointmentId(selectedAppointmentInfo.getAppointmentId());
 	                newPayment.setStatus(true);//set to true
 	                newPayment.setPaymentDate(new DateTime());//records the payment date
 	                newPayment.setPaymentMethod((String) makePaymentMethodCb.getSelectedItem());
@@ -1181,16 +1199,16 @@ public class CustomerPanel  extends JPanel {
 		
 		appointmentMakePayment = new JButton("<html><center>Make Payment</center></html>");
 		appointmentMakePayment.setSize(120,60);
-		appointmentMakePayment.setLocation(220, 600);
+		appointmentMakePayment.setLocation(640, 600);
 		appointmentMakePayment.setFont(DEFAULT_FONT);
+		appointmentMakePayment.setForeground(Color.white);
 		appointmentMakePayment.setVisible(true);
-		FileManager.addHoverEffect(appointmentMakePayment, BUTTON_COLOR);
+		FileManager.addHoverEffect(appointmentMakePayment, SKY_BLUE);
 		appointmentMakePayment.addActionListener(e ->{
-			int selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			selectedAppointmentIndex = appointmentTable.getSelectedRow();
 			if (selectedAppointmentIndex != -1) {
-				Appointment selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
-				int selectedAppointmentId = selectedAppointmentInfo.getAppointmentId();
-				Payment payment = FileManager.getPaymentByAppointmentId(selectedAppointmentId);
+				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				Payment payment = FileManager.getPaymentByAppointmentId(selectedAppointmentInfo.getAppointmentId());
 				if (payment.getStatus()) { //check Payment has been made or not
 					JOptionPane.showMessageDialog(null, "Payment are already made for this appointment.", "Failed!", 2);
 				}
@@ -1200,7 +1218,7 @@ public class CustomerPanel  extends JPanel {
 					makePaymentDate.setText("Date: " + selectedAppointmentInfo.getDate().getDate());
 					makePaymentTime.setText("Time: " + selectedAppointmentInfo.getDate().getTime());
 					makePaymentNumberPlate.setText("Number Plate: "+selectedAppointmentInfo.getNumberPlate());
-					makePaymentPrice.setText("Price: " + payment.getPrice());
+					makePaymentPrice.setText("Price: " + FileManager.formatPrice(payment.getPrice()));
 				}
 			}
 			else {

@@ -23,7 +23,9 @@ public abstract class FileManager {
 	    int b = (int) (color.getBlue()  * factor);
 	    return new Color(r, g, b);
 	}
-	
+	public static String formatPrice(double price) {
+		return "RM" + String.format("%.2f", price);
+	}
 	public static void addHoverEffect(JButton button, Color normal) { //default
 	    Color darker  = changeColor(normal, 0.8);
 	    addHoverEffect(button,normal,darker);
@@ -46,6 +48,31 @@ public abstract class FileManager {
 	        public void mouseExited(MouseEvent e) {
 	            button.setBackground(normal);
 	            button.setBorder(BorderFactory.createLineBorder(hover));
+	        }
+	    });
+	}
+	
+	public static void addPanelEffect(JPanel panel, Color normal) { //default for panel
+	    Color darker  = changeColor(normal, 0.8);
+	    addPanelEffect(panel,normal,darker);
+	}
+	
+	public static void addPanelEffect(JPanel panel, Color normal, Color hover ) { //custom hover color
+		panel.setBackground(normal);
+		panel.setOpaque(true);
+		panel.setBorder(BorderFactory.createLineBorder(hover));
+		panel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); //hand cursor when hovering
+
+		panel.addMouseListener(new MouseAdapter() {
+	        @Override
+	        public void mouseEntered(MouseEvent e) {
+	        	panel.setBackground(hover);
+	        	panel.setBorder(BorderFactory.createLineBorder(changeColor(hover,0.8))); //even darker border color
+	        }
+	        @Override
+	        public void mouseExited(MouseEvent e) {
+	        	panel.setBackground(normal);
+	        	panel.setBorder(BorderFactory.createLineBorder(hover));
 	        }
 	    });
 	}
@@ -316,6 +343,15 @@ public abstract class FileManager {
 	    }
 	    appointments.add(appointment);
 	    writeAppointmentsInFile(appointments);
+	}
+	
+	public static List<Appointment> readAppointmentsSortedByDate() {
+	    List<Appointment> appointments = readAppointments();
+	    if (appointments == null) return null;
+	    Collections.sort(appointments, (a, b) -> 
+	        b.getDate().getZonedDateTime().compareTo(a.getDate().getZonedDateTime())
+	    );
+	    return appointments;
 	}
 	
 	public static Appointment readAppointmentById(int id) {
