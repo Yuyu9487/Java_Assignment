@@ -6,6 +6,8 @@ import javax.swing.table.*;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.*;
 
 public class CustomerPanel  extends JPanel {
@@ -359,6 +361,7 @@ public class CustomerPanel  extends JPanel {
 		List<String> notificationHeader = new ArrayList<String>(); //header
 		List<String> notificationDetail = new ArrayList<String>(); //details
 		List<String> notificationImagePath = new ArrayList<String>(); //icon for notification type
+		List<Appointment> notificationAppointment = new ArrayList<>();
 		
 		for (Appointment a : appointments) { //generating notification contents
 			if (a.getCustomerId() == customer.GetId()) {
@@ -368,6 +371,7 @@ public class CustomerPanel  extends JPanel {
 					notificationHeader.add("New Appointment Assigned");
 					notificationDetail.add("A new appointment has been assigned for you, check 'Appointments' for more details!");
 					notificationImagePath.add("src/Images/notificationInfo.png");
+					notificationAppointment.add(a);
 					a.setChecked1(true); //only updates when appointment is done
 					FileManager.writeOrEditAppointment(a);
 				}
@@ -375,12 +379,14 @@ public class CustomerPanel  extends JPanel {
 					notificationHeader.add("Appointment Ongoing!");
 					notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " is being serviced.");
 					notificationImagePath.add("src/Images/ongoing.png");
+					notificationAppointment.add(a);
 				}
 				else if (a.getStatus().equals("Completed")) {//appointment is completed
 					if (a.hasChecked2() == false) {
 						notificationHeader.add("Appointment Completed!");
 						notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " has been serviced.");
 						notificationImagePath.add("src/Images/completed.png");
+						notificationAppointment.add(a);
 						a.setChecked1(true); //in case user never logged in since appointment creation
 						a.setChecked2(true); //only updates when appointment is done
 						FileManager.writeOrEditAppointment(a);
@@ -390,6 +396,7 @@ public class CustomerPanel  extends JPanel {
 						notificationHeader.add("Feedback from technician!");
 						notificationDetail.add("Your technician who serviced vehicle Number Plate: " + a.getNumberPlate() + " has left a feedback.");
 						notificationImagePath.add("src/Images/message.png");
+						notificationAppointment.add(a);
 						feedback.setChecked(true); 
 						FileManager.writeOrEditFeedback(feedback);
 					}
@@ -397,7 +404,8 @@ public class CustomerPanel  extends JPanel {
 					if (!payment.getStatus()) {
 						notificationHeader.add("Outstanding payment!");
 						notificationDetail.add("Payment of " + payment.getPrice() + " for appointment ID: " + a.getAppointmentId() + " has been due since " + a.getDate().getDate() + ".");
-						notificationImagePath.add("src/Images/notificationWarning.png"); 
+						notificationImagePath.add("src/Images/notificationWarning.png");
+						notificationAppointment.add(a);
 					}
 				}
 			}
@@ -416,11 +424,11 @@ public class CustomerPanel  extends JPanel {
 			int y = 20;
 			// Create a panel for each notification
 			for (int i = 0; i < notificationHeader.size(); i++) {
+				final int currentIndex = i;  //because i is constantly changing, this can store it
 				JPanel notifyPanel = new JPanel();
 				notifyPanel.setLayout(null);
-				notifyPanel.setBackground(PANEL_COLOR);
-				notifyPanel.setBorder(BorderFactory.createLineBorder(FileManager.changeColor(BACKGROUND_COLOR, 0.8)));
 				notifyPanel.setBounds(20, y, 700, 75);
+				FileManager.addPanelEffect(notifyPanel, PANEL_COLOR);
 				
 				notificationHeaderLabel = new JLabel(notificationHeader.get(i));
 				notificationHeaderLabel.setBounds(60, 5, 620, 25);
@@ -437,6 +445,29 @@ public class CustomerPanel  extends JPanel {
 				notificationTypeImage = new ImageIcon();
 				notificationTypeLabel = new JLabel();
 				notificationTypeLabel.setBounds(10, 17, 40, 40);
+				notifyPanel.addMouseListener(new MouseAdapter() {
+			        @Override
+			        public void mouseClicked(MouseEvent e) {
+			        	changeActivePanel(appointmentPanel);
+			        	for (int row = 0; row < appointmentTable.getRowCount(); row++) {
+			                int id = (int) appointmentTable.getValueAt(row, 0); //get row one by one 0 cuz is appointment id
+			                if (id == notificationAppointment.get(currentIndex).getAppointmentId()) {
+			                	appointmentTable.setRowSelectionInterval(row, row);
+			                	switch(notificationHeader.get(currentIndex)) {
+			                	case "Feedback from technician!":
+			                		appointmentViewFeedback.doClick();
+			                		break;
+			                	case "Outstanding payment!":
+			                		appointmentMakePayment.doClick();
+			                		break;
+			                	default:
+			                		break;
+					        	}
+			                }
+			        	}
+			        }
+				});
+				
 				notifyPanel.add(notificationTypeLabel);
 				FileManager.loadLabelImages(notificationImagePath.get(i), notificationTypeImage, notificationTypeLabel);            
 	            y +=85;

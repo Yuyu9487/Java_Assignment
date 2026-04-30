@@ -50,6 +50,31 @@ public abstract class FileManager {
 	    });
 	}
 	
+	public static void addPanelEffect(JPanel panel, Color normal) { //default for panel
+	    Color darker  = changeColor(normal, 0.8);
+	    addPanelEffect(panel,normal,darker);
+	}
+	
+	public static void addPanelEffect(JPanel panel, Color normal, Color hover ) { //custom hover color
+		panel.setBackground(normal);
+		panel.setOpaque(true);
+		panel.setBorder(BorderFactory.createLineBorder(hover));
+		panel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); //hand cursor when hovering
+
+		panel.addMouseListener(new MouseAdapter() {
+	        @Override
+	        public void mouseEntered(MouseEvent e) {
+	        	panel.setBackground(hover);
+	        	panel.setBorder(BorderFactory.createLineBorder(changeColor(hover,0.8))); //even darker border color
+	        }
+	        @Override
+	        public void mouseExited(MouseEvent e) {
+	        	panel.setBackground(normal);
+	        	panel.setBorder(BorderFactory.createLineBorder(hover));
+	        }
+	    });
+	}
+	
 	public static void loadLabelImages(String filePath, ImageIcon imageIcon, JLabel label) {
 		imageIcon = new ImageIcon(filePath); //imageIcon can be put directly in JLabel
 		Image scaledImage = imageIcon.getImage(); //Convert to Image to auto resize
