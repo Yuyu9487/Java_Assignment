@@ -23,7 +23,9 @@ public abstract class FileManager {
 	    int b = (int) (color.getBlue()  * factor);
 	    return new Color(r, g, b);
 	}
-	
+	public static String formatPrice(double price) {
+		return "RM" + String.format("%.2f", price);
+	}
 	public static void addHoverEffect(JButton button, Color normal) { //default
 	    Color darker  = changeColor(normal, 0.8);
 	    addHoverEffect(button,normal,darker);
@@ -341,6 +343,15 @@ public abstract class FileManager {
 	    }
 	    appointments.add(appointment);
 	    writeAppointmentsInFile(appointments);
+	}
+	
+	public static List<Appointment> readAppointmentsSortedByDate() {
+	    List<Appointment> appointments = readAppointments();
+	    if (appointments == null) return null;
+	    Collections.sort(appointments, (a, b) -> 
+	        b.getDate().getZonedDateTime().compareTo(a.getDate().getZonedDateTime())
+	    );
+	    return appointments;
 	}
 	
 	public static Appointment readAppointmentById(int id) {

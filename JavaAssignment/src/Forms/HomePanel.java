@@ -9,14 +9,14 @@ import Classes.*;
 public class HomePanel extends JPanel{
 	final Color BACKGROUND_COLOR = new Color(240, 248, 255); //Light blue for background
 	final Color PANEL_COLOR = new Color(210, 228, 245); //darker for panel
-	final Color SKY_BLUE = new Color(135, 206, 235); //speecial button
+	final Color SKY_BLUE = new Color(135, 206, 235); //special button
 	final Color BUTTON_COLOR = new Color(220,255,255); //general button
 
 	final int WIDTH = 1250;
 	final int HEIGHT = 800;
-	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 15);
-	final Font DEFAULT_BOLD = new Font("Serif", Font.BOLD, 15);
-	final Font TITLE_FONT = new Font("Serif", Font.PLAIN, 24);
+	final Font DEFAULT_FONT = new Font("Verdana", Font.PLAIN, 15);
+	final Font DEFAULT_BOLD = new Font("Verdana", Font.BOLD, 15);
+	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 24);
 	//Panel
 	private JPanel LoginPanel;
 	private JPanel RegisterPanel;
@@ -52,6 +52,7 @@ public class HomePanel extends JPanel{
 	private JTextField RegisterTbContact;
 	
 	//buttons
+	private JButton ForgetButton;
 	private JButton GoToRegisterButton;
 	private JButton GoToLoginButton;
 	private JButton LoginButton;
@@ -87,7 +88,7 @@ public class HomePanel extends JPanel{
 		FileManager.loadLabelImages("src/Images/logo.png", logoImage, logoLabel);
 		this.add(logoLabel);
 		
-		LoginLabel1 = new JLabel("Login to Four Eyes Auto Stop");
+		LoginLabel1 = new JLabel("Four Eyes Auto Shop");
 		LoginLabel1.setSize(500, 30);
 		LoginLabel1.setLocation(30,30);
 		LoginLabel1.setFont(TITLE_FONT);
@@ -155,6 +156,15 @@ public class HomePanel extends JPanel{
 		LoginLabel5.setLocation(35, 400);
 		LoginLabel5.setFont(DEFAULT_FONT);
 		
+		ForgetButton = new JButton("Forget Password?"); //switch to register
+		ForgetButton.setSize(200, 30);
+		ForgetButton.setLocation(35, 340);
+		ForgetButton.setFont(DEFAULT_FONT);
+		FileManager.addHoverEffect(ForgetButton, BUTTON_COLOR);
+		ForgetButton.addActionListener(e ->{
+			JOptionPane.showMessageDialog(null, "Please contact any customer staff to reset password.","Forget Password?", 1);
+		});
+		
 		GoToRegisterButton = new JButton("Register Here"); //switch to register
 		GoToRegisterButton.setSize(200, 30);
 		GoToRegisterButton.setLocation(35, 430);
@@ -180,6 +190,7 @@ public class HomePanel extends JPanel{
 		LoginPanel.add(LoginTbEmail);
 		LoginPanel.add(LoginTbPassword);
 		
+		LoginPanel.add(ForgetButton);
 		LoginPanel.add(LoginButton);
 		LoginPanel.add(GoToRegisterButton);
 		
@@ -190,7 +201,7 @@ public class HomePanel extends JPanel{
 		RegisterPanel.setBackground(PANEL_COLOR);
 		RegisterPanel.setLayout(null);
 		
-		RegisterLabel1 = new JLabel("Welcome to Four Eyes Auto Stop");
+		RegisterLabel1 = new JLabel("Welcome to Four Eyes Auto Shop");
 		RegisterLabel1.setSize(500, 30);
 		RegisterLabel1.setLocation(30,30);
 		RegisterLabel1.setFont(TITLE_FONT);
@@ -200,7 +211,7 @@ public class HomePanel extends JPanel{
 		RegisterLabel2.setLocation(35, 60);
 		RegisterLabel2.setFont(DEFAULT_FONT);
 		
-		RegisterLabel3 = new JLabel("Name* :");
+		RegisterLabel3 = new JLabel("Your name* :");
 		RegisterLabel3.setSize(500, 30);
 		RegisterLabel3.setLocation(35, 100);
 		RegisterLabel3.setFont(DEFAULT_FONT);
@@ -210,7 +221,7 @@ public class HomePanel extends JPanel{
 		RegisterTbName.setLocation(35, 130);
 		RegisterTbName.setFont(DEFAULT_FONT);
 		
-		RegisterLabel4 = new JLabel("Email* :");
+		RegisterLabel4 = new JLabel("Your email* :");
 		RegisterLabel4.setSize(500, 30);
 		RegisterLabel4.setLocation(35, 170);
 		RegisterLabel4.setFont(DEFAULT_FONT);
@@ -220,7 +231,7 @@ public class HomePanel extends JPanel{
 		RegisterTbEmail.setLocation(35, 200);
 		RegisterTbEmail.setFont(DEFAULT_FONT);
 		
-		RegisterLabel5 = new JLabel("Password* :");
+		RegisterLabel5 = new JLabel("New password* :");
 		RegisterLabel5.setSize(500, 30);
 		RegisterLabel5.setLocation(35, 240);
 		RegisterLabel5.setFont(DEFAULT_FONT);
@@ -230,7 +241,7 @@ public class HomePanel extends JPanel{
 		RegisterTbPassword1.setLocation(35, 270);
 		RegisterTbPassword1.setFont(DEFAULT_FONT);
 		
-		RegisterLabel6 = new JLabel("Confirm Password* :");
+		RegisterLabel6 = new JLabel("Confirm password* :");
 		RegisterLabel6.setSize(500, 30);
 		RegisterLabel6.setLocation(35, 310);
 		RegisterLabel6.setFont(DEFAULT_FONT);
@@ -240,7 +251,7 @@ public class HomePanel extends JPanel{
 		RegisterTbPassword2.setLocation(35, 340);
 		RegisterTbPassword2.setFont(DEFAULT_FONT);
 		
-		RegisterLabel7 = new JLabel("Contact Number* :");
+		RegisterLabel7 = new JLabel("Mobile number* :");
 		RegisterLabel7.setSize(500, 30);
 		RegisterLabel7.setLocation(35, 380);
 		RegisterLabel7.setFont(DEFAULT_FONT);
