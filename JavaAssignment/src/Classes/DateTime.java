@@ -26,17 +26,17 @@ public class DateTime implements Serializable {
 	}
 	
 	public String getFullTime() { //full
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
         return Time.format(format);
     }
 	
 	public String getDate() { //Date
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         return Time.format(format);
     }
 	
-	public String getTime() { //only hours, minute, second
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("HH:mm:ss");
+	public String getTime() { //only hours, minute
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("HH:mm");
         return Time.format(format);
     }
 	
