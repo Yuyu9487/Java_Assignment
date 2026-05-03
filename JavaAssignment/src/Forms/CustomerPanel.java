@@ -744,14 +744,14 @@ public class CustomerPanel  extends JPanel {
 	}
 	//loading all payment info
 	private DefaultTableModel loadPaymentInfo(User customer) {
-		String[] column = {"Payment ID","Appointment ID","Payment Method","Payment Date","Price"};
+		String[] column = {"Appointment ID","Number Plate","Payment Method","Payment Time","Price"};
 		List<Payment> payments = FileManager.readPayments();
 		DefaultTableModel model = new DefaultTableModel(column,0);
 		for (Payment payment : payments) {
 			if (payment.getCustomerId() == customer.GetId() && payment.getStatus() == true) {
 				model.addRow(new Object[] {
-					payment.getPaymentId(),
 					payment.getAppointmentId(),
+					FileManager.readAppointmentById(payment.getAppointmentId()).getNumberPlate(),
 					payment.getPaymentMethod(),
 					payment.getPaymentDate().getFullTime(),
 					FileManager.formatPrice(payment.getPrice())
@@ -762,11 +762,11 @@ public class CustomerPanel  extends JPanel {
 	}
 	//as updating payment will reset the column width, calling this will set the column width
 	private void setPaymentColumnWidth() {
-		paymentTable.getColumnModel().getColumn(0).setPreferredWidth(50);
-		paymentTable.getColumnModel().getColumn(1).setPreferredWidth(50);
-		paymentTable.getColumnModel().getColumn(2).setPreferredWidth(150);
-		paymentTable.getColumnModel().getColumn(3).setPreferredWidth(150);
-		paymentTable.getColumnModel().getColumn(4).setPreferredWidth(50);
+		paymentTable.getColumnModel().getColumn(0).setPreferredWidth(45);
+		paymentTable.getColumnModel().getColumn(1).setPreferredWidth(40);
+		paymentTable.getColumnModel().getColumn(2).setPreferredWidth(100);
+		paymentTable.getColumnModel().getColumn(3).setPreferredWidth(140);
+		paymentTable.getColumnModel().getColumn(4).setPreferredWidth(40);
 	}
 	//Appointment
 	private void initializeComponentsAppointment(User customer) {
@@ -1191,6 +1191,7 @@ public class CustomerPanel  extends JPanel {
 				appointmentTable.setModel(loadAppointmentInfo(customer));//updates appointment table
 				paymentTable.setModel(loadPaymentInfo(customer));//updates payment table
 				setAppointmentColumnWidth();//set the width
+				setPaymentColumnWidth();
 		        changeActivePanel(appointmentPanel);
 			}
 			else JOptionPane.showMessageDialog(null, "Please choose a payment method!", "Failed!", 2);
