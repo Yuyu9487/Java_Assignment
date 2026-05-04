@@ -843,7 +843,7 @@ public class CustomerPanel  extends JPanel {
 		appointmentTable.getColumnModel().getColumn(3).setPreferredWidth(100);
 		appointmentTable.getColumnModel().getColumn(4).setPreferredWidth(110);
 		appointmentTable.getColumnModel().getColumn(5).setPreferredWidth(120);
-		appointmentTable.getColumnModel().getColumn(6).setPreferredWidth(80);
+		appointmentTable.getColumnModel().getColumn(6).setPreferredWidth(100);
 		appointmentTable.getColumnModel().getColumn(7).setPreferredWidth(100);
 		appointmentTable.getColumnModel().getColumn(8).setPreferredWidth(120);
 		appointmentTable.getColumnModel().getColumn(9).setPreferredWidth(120);
