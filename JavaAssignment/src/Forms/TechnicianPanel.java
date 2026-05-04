@@ -1,11 +1,13 @@
 package Forms;
 import Classes.*;
+import java.util.Date;
 import java.awt.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class TechnicianPanel extends JPanel {
 
@@ -13,7 +15,7 @@ public class TechnicianPanel extends JPanel {
 //    CardLayout cl = new CardLayout();
 //    JPanel container = new JPanel(cl);
 
-    JPanel profilePanel, AppointmentPanel, StatusPanel, FeedbackPanel;
+    JPanel profilePanel, AppointmentPanel, CommentPanel, StatusPanel, FeedbackPanel;
 
     final int WINDOW_WIDTH = 600;
     final int WINDOW_HEIGHT = 800;
@@ -55,6 +57,14 @@ public class TechnicianPanel extends JPanel {
  	private JButton profileChangePasswordSaveButton;
  	private JButton profileChangePasswordCancelButton;
 
+ 	// Appointment
+ 	private JLabel appointmentTitleLabel;
+ 	private JLabel appointmentDateLabel;
+ 	private JButton commentGoBackButton;
+ 	private JButton appointmentDateSelectButton;
+ 	
+ 	
+ 	
  	private User technician;
  	
     //main panel
@@ -73,6 +83,13 @@ public class TechnicianPanel extends JPanel {
         window.setLayout(null);
         window.add(this);
         window.setVisible(true);
+    }
+    
+    private void hideAllPanel() {
+    	profilePanel.setVisible(false);
+    	AppointmentPanel.setVisible(false);
+    	StatusPanel.setVisible(false);
+    	FeedbackPanel.setVisible(false);
     }
 
     public void initializeComponents() {
@@ -386,8 +403,103 @@ public class TechnicianPanel extends JPanel {
  		profilePanel.add(profileChangePasswordCancelButton);
  		GetProfileInfo(this.technician);
  		
- 		//appointment panel
+ 	// appointment Panel Components
+ 		AppointmentPanel = new JPanel();
  		
+ 		AppointmentPanel.setVisible(false);
+ 		AppointmentPanel.setLayout(null);
+ 		AppointmentPanel.setBounds(200,20,760,650);
+        
+        this.add(AppointmentPanel);
+        
+        //when profile button click 
+        
+        AppointmentButton.addActionListener(e -> {
+        	hideAllPanel();
+        	AppointmentPanel.setVisible(true);
+		});
+        
+		menuPanel.add(AppointmentButton);
+ 		
+		//appointment - label stuff
+		appointmentTitleLabel = new JLabel("Appointment");
+		appointmentTitleLabel.setLocation(20,0);
+		appointmentTitleLabel.setSize(200,50);
+		appointmentTitleLabel.setFont(TITLE_FONT);
+		AppointmentPanel.add(appointmentTitleLabel);
+		
+		appointmentDateLabel = new JLabel("Select Date");
+		appointmentDateLabel.setLocation(20,40);
+		appointmentDateLabel.setSize(200,50);
+		appointmentDateLabel.setFont(DEFAULT_FONT);
+		AppointmentPanel.add(appointmentDateLabel);
+		
+		JSpinner dateSpinner = new JSpinner(new SpinnerDateModel());
+		JSpinner.DateEditor editor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd");
+		dateSpinner.setEditor(editor);
+		dateSpinner.setLocation(20,90);
+		dateSpinner.setSize(100,60);
+		AppointmentPanel.add(dateSpinner);
+		
+		appointmentDateSelectButton = new JButton("Select");
+		appointmentDateSelectButton.setLocation(150, 100);
+		appointmentDateSelectButton.setSize(80, 50);
+		appointmentDateSelectButton.setBackground(Color.cyan);
+		AppointmentPanel.add(appointmentDateSelectButton);
+		//add table
+		String[] columns = {
+			    "ID", "Customer Name", "Number Plate", "Date", "Time",
+			    "Appointment Type", "Status", "Customer Comment"
+			};
+
+			DefaultTableModel model = new DefaultTableModel(columns, 0);
+			JTable appointmentTable = new JTable(model);
+
+			JScrollPane scrollPane = new JScrollPane(appointmentTable);
+			scrollPane.setBounds(20, 180, 700, 300);
+
+			AppointmentPanel.add(scrollPane);
+			//add table button for comment
+			appointmentTable.getColumnModel().getColumn(7).setCellRenderer(
+				    new javax.swing.table.DefaultTableCellRenderer() {
+				        @Override
+				        public Component getTableCellRendererComponent(
+				                JTable table, Object value,
+				                boolean isSelected, boolean hasFocus,
+				                int row, int column) {
+
+				            JButton button = new JButton("View");
+				            return button;
+				        }
+				    }
+				);
+			
+			appointmentTable.addMouseListener(new java.awt.event.MouseAdapter() {
+			    public void mouseClicked(java.awt.event.MouseEvent e) {
+
+			        int row = appointmentTable.getSelectedRow();
+			        int col = appointmentTable.getSelectedColumn();
+
+			        if (col == 7) {
+			            System.out.println("Clicked View");
+
+			            hideAllPanel();
+			            CommentPanel.setVisible(true);
+			        }
+			    }
+			});
+			
+		
+		
+		//comment Panel Components
+		CommentPanel = new JPanel();
+		
+		//status Panel Components
+		StatusPanel = new JPanel();
+		
+		//feedback Panel Components
+		FeedbackPanel = new JPanel();
+		
  	}
     
     //profile - get
@@ -397,6 +509,7 @@ public class TechnicianPanel extends JPanel {
 		profileTbContact.setText(technician.GetContact());
 		profileTbId.setText(String.valueOf(technician.GetId()));
 	}
+    
 
     public static void main(String[] args) {
     }
