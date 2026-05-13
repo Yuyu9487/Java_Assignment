@@ -6,31 +6,44 @@ import javax.swing.JFrame;
 import java.awt.*;
 
 public class ManagerPanel extends JPanel{
-	final int WIDTH = 1000;
-	final int HEIGHT = 750;
-	final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 24);
+	private static final int WIDTH = 1000;     //static = to avoid multiple copies, private = avoid other accidentally use  
+	private static final int HEIGHT = 750;
+	private static final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 24);
 	
 	private JPanel menuPanel;
-	private JButton profileButton;
-	private JPanel secondPanel;
-	private JButton nextBtn;
-	private JTextField textfield;
-	
-	
-	private JButton mainBtn;
-	//set Prices page
+	private JButton btnNext;
+	private JButton btnMain;
+
+	//Panel
 	private JPanel setPrices_panel;
-	private JButton priceBtn;
+	private JPanel staffPanel;
+	private JPanel reportsPanel;
+	private JPanel feedbackPanel;
+
+	//backButton
+	private JButton btnBackStaff;
+	private JButton btnBackPrices;
+	private JButton btnBackReports;
+	private JButton btnBackFeedback;
+	
+	//Button 
+	private JButton btnPrice;
+	private JButton btnViewStaff;
+	private JButton btnReports;
+	private JButton btnFeedback;
+	private JButton btnLogout;
+	
 	
 	
 	
 	public ManagerPanel() {     //mainPanel
 		this.setLayout(null);
 		this.setVisible(true);
-		initializeComponets();
+		initializeComponents();
 	}
 	
-	public void initializeComponets() {
+	private void initializeComponents() {
+		
 		JLabel profileTitle  = new JLabel("Manager");
 		profileTitle.setLocation(20, 20);
 		profileTitle.setSize(150, 150);
@@ -45,129 +58,140 @@ public class ManagerPanel extends JPanel{
 		
 		menuPanel = new JPanel();
 		menuPanel.setLocation(20, 190);
-		menuPanel.setSize(150, 500);
+		menuPanel.setSize(150, 500);    //or setBounds(20 x,190 y,150 width,500 height)
 		menuPanel.setBackground(Color.lightGray);
 		menuPanel.setLayout(null);
 		this.add(menuPanel);
 		
-		profileButton = new JButton("View Staff");
-		profileButton.setLocation(20, 20);
-		profileButton.setSize(110, 50);
-		profileButton.setBackground(Color.cyan);
-		menuPanel.add(profileButton);
+		btnViewStaff = new JButton("View Staff");
+		btnViewStaff.setLocation(20, 20);
+		btnViewStaff.setSize(110, 50);
+		btnViewStaff.setBackground(Color.cyan);
+		menuPanel.add(btnViewStaff);
 		
-		priceBtn = new JButton("Set Prices");
-		priceBtn.setLocation(20, 90);
-		priceBtn.setSize(110, 50);
-		priceBtn.setBackground(Color.cyan);
-		menuPanel.add(priceBtn);
+		btnPrice = new JButton("Set Prices");
+		btnPrice.setLocation(20, 90);
+		btnPrice.setSize(110, 50);
+		btnPrice.setBackground(Color.cyan);
+		menuPanel.add(btnPrice);
+
 		
-		profileButton = new JButton("Analyzes Reports");
-		profileButton.setLocation(20, 160);
-		profileButton.setSize(110, 50);
-		profileButton.setBackground(Color.cyan);
-		menuPanel.add(profileButton);
+		btnReports = new JButton("Analyzes Reports");
+		btnReports.setLocation(20, 160);
+		btnReports.setSize(110, 50);
+		btnReports.setBackground(Color.cyan);
+		menuPanel.add(btnReports);
 		
-		profileButton = new JButton("Feedback & comments");
-		profileButton.setLocation(20, 230);
-		profileButton.setSize(110, 110);
-		profileButton.setBackground(Color.cyan);
-		menuPanel.add(profileButton);
+		btnFeedback = new JButton("Feedback & comments");
+		btnFeedback.setLocation(20, 230);
+		btnFeedback.setSize(110, 110);
+		btnFeedback.setBackground(Color.cyan);
+		menuPanel.add(btnFeedback);
 		
-		profileButton = new JButton("Logout");
-		profileButton.setLocation(20, 420);
-		profileButton.setSize(110, 50);
-		profileButton.setBackground(Color.red);
-		menuPanel.add(profileButton);
+		btnLogout = new JButton("Logout");
+		btnLogout.setLocation(20, 420);
+		btnLogout.setSize(110, 50);
+		btnLogout.setBackground(Color.red);
+		menuPanel.add(btnLogout);
 		
-		nextBtn = new JButton("Go to PANEL 2");
-		nextBtn.setBounds(50,420,100,100);
-		nextBtn.setLocation(400,500);
-		this.add(nextBtn);
+		btnNext = new JButton("Go to PANEL 2");
+		btnNext.setSize(100,100);
+		btnNext.setLocation(50,420);
+		this.add(btnNext);
 		
+
+		//backButton
+		btnBackStaff = new JButton("Back to Main Menu");
+		btnBackStaff.setBounds(20,20,180,40);
 		
+		//Panel
 		setPrices_panel = new JPanel();
 		setPrices_panel.setLayout(null);
 		setPrices_panel.setLocation(20, 190);
 		setPrices_panel.setSize(150, 500);
-		
-		mainBtn = new JButton("Back to Main Menu");
-		mainBtn.setBounds(400,300,200,50);
-		setPrices_panel.add(mainBtn);
-		
-	
+		           //btn
+		btnBackPrices = new JButton("Back to Main Menu");
+		btnBackPrices.setBounds(20, 20, 180, 40);
+		setPrices_panel.add(btnBackPrices);
 		
 		
+		staffPanel = new JPanel();
+		staffPanel.setLayout(null);
+		staffPanel.add(btnBackStaff);
 		
-	
-		
+		reportsPanel = new JPanel();
+		reportsPanel.setLayout(null);
+
+		          //btn
+		btnBackReports = new JButton("Back to Main Menu");
+		btnBackReports.setBounds(20, 20, 180, 40);
+		reportsPanel.add(btnBackReports);
+
+		feedbackPanel = new JPanel();
+		feedbackPanel.setLayout(null);
+		    //btn
+		btnBackFeedback = new JButton("Back to Main Menu");
+		btnBackFeedback.setBounds(20, 20, 180, 40);
+		feedbackPanel.add(btnBackFeedback);
 	}
 
-	public class SecondPanel extends JPanel{
-		
-	}
 	
 	public static void main(String[] args) {
 		JFrame frame = new JFrame("Manager");
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		
-		CardLayout cardLayout = new CardLayout();
-		JPanel container = new JPanel(cardLayout);
-		
-		// Create main (Panel 1) from constructor
 		ManagerPanel panel1 = new ManagerPanel();   //ManagerPanel() is the constructor
 		frame.setSize(panel1.WIDTH,panel1.HEIGHT);
+		
+		
+	
+		//2)
+		CardLayout cardLayout = new CardLayout();   //TV too add how many channel it has 
+		JPanel container = new JPanel(cardLayout);
+		
 	
 		
 		
-		//Panel2
-		JPanel panel2 = new JPanel();
-		panel2.setBackground(Color.cyan);
-		panel2.setLayout(null);
 		
-		JButton back = new JButton("Back to Main Panel");
-		back.setBounds(400,300,200,50);
-		panel2.add(back);
+		// Create main (Panel 1) from constructor
 		
-		JLabel label2 = new JLabel("This is Panel2");
-		label2.setBounds(400,300,150,50);
-		panel2.add(label2);
+		
+		
+		container.add(panel1, "Main"); 
+		container.add(panel1.staffPanel, "Staff");
+		container.add(panel1.setPrices_panel, "Prices");
+		container.add(panel1.reportsPanel, "Reports");
+		container.add(panel1.feedbackPanel, "Feedback");
+		
+		//container back Main menu
 	
-		panel1.setPrices_panel.add(panel1.mainBtn);
 	
+		
+		//add action
+		panel1.btnBackStaff.addActionListener(e -> cardLayout.show(container, "Main"));
+		panel1.btnBackPrices.addActionListener(e -> cardLayout.show(container, "Main")); 
+		panel1.btnBackReports.addActionListener(e -> cardLayout.show(container, "Main")); 
+		panel1.btnBackFeedback.addActionListener(e -> cardLayout.show(container, "Main")); 
+		
+		
+		//add action
+		panel1.btnViewStaff.addActionListener(e -> cardLayout.show(container, "Staff"));
+		panel1.btnPrice.addActionListener(e -> cardLayout.show(container, "Prices"));
+		panel1.btnReports.addActionListener(e -> cardLayout.show(container, "Reports"));
+		panel1.btnFeedback.addActionListener(e -> cardLayout.show(container, "Feedback"));
+		
+
 		
 		//
-		container.add(panel1,"panel1");
-		container.add(panel2,"panel2");
-		container.add(panel1.setPrices_panel, "SetPrices");
 		
-		
-		cardLayout.show(container, "panel1");
-		
-		//Button Actions
-		panel1.nextBtn.addActionListener(e -> cardLayout.show(container, "panel2"));
-		back.addActionListener(e -> cardLayout.show(container, "panel1"));
-		panel1.priceBtn.addActionListener(e -> cardLayout.show(container, "SetPrices"));
-		panel1.mainBtn.addActionListener(e -> cardLayout.show(container, "panel1"));
-		
+
 		frame.add(container);
 		frame.setVisible(true);
 	
-		
-		
-		
-		
-		
-		
+
 		
 		
 	
-		
-		//JFrame frame2 = new JFrame("Frame 2");
-		//frame2.setSize(300,200);
-		//frame2.setVisible(true);
-
-		
 
 	}
 	
