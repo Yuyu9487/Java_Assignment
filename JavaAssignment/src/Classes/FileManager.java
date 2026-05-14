@@ -16,6 +16,7 @@ public abstract class FileManager {
 	private static final String paymentsPath = "datas/payments.dat";
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
+	private static final String pricesPath = "datas/prices.dat";     
 		
 	public static Color changeColor(Color color, double factor) { //0.## for darker, 1.## for brighter
 	    int r = (int) (color.getRed()   * factor);
@@ -91,6 +92,7 @@ public abstract class FileManager {
 		button.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
 	}
 	
+
 	private static void writeUsersInFile(List<User> users) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(usersPath))){
 			oos.writeObject(users);
@@ -100,6 +102,40 @@ public abstract class FileManager {
 			e.printStackTrace();
 		}
 	}
+	
+//-----------------------------------------Manager---------------------------------------------------------------------	
+	
+	private static void writePricesInFile(Map<String, Double> prices) {
+	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
+	        oos.writeObject(prices);
+	    } catch (FileNotFoundException e) {
+	        e.printStackTrace();
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	    }
+	}
+
+	public static Map<String, Double> readPrices(){
+	    Map<String, Double> prices = null;
+	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
+	        Object object = ois.readObject();
+	        prices = (Map<String, Double>) object;
+	    } catch (FileNotFoundException e) {
+	        e.printStackTrace();
+	    } catch (ClassNotFoundException e) {
+	        e.printStackTrace();
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	    }
+	    return prices;
+	}
+
+	public static void writePrices(Map<String, Double> prices) {
+	    FileManager.writePricesInFile(prices);
+	}
+		
+//-----------------------------------------Manager---------------------------------------------------------------------
+	
 	
 	public static void initUsersData(){
 		writeUsersInFile(new ArrayList<User>());

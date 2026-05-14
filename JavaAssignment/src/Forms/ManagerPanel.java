@@ -2,6 +2,8 @@ package Forms;
 import Classes.*;
 import javax.swing.*;
 import javax.swing.JFrame;
+import java.util.Map;
+import java.util.HashMap;
 
 import java.awt.*;
 
@@ -10,23 +12,26 @@ public class ManagerPanel extends JPanel{
 	private static final int HEIGHT = 750;
 	private static final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 24);
 	
+	
+	//Instances Variable 
+	private Map<String, Double> pricesMap; //<like python dictionary>
+	
 	private JPanel menuPanel;
-	private JButton btnNext;
 	private JButton btnMain;
 
-	//Panel
+	// each page Panel
 	private JPanel setPrices_panel;
 	private JPanel staffPanel;
 	private JPanel reportsPanel;
 	private JPanel feedbackPanel;
 
-	//backButton
+	//backButton (for each panel)
 	private JButton btnBackStaff;
 	private JButton btnBackPrices;
 	private JButton btnBackReports;
 	private JButton btnBackFeedback;
 	
-	//Button 
+	//Button  (menuPanel)
 	private JButton btnPrice;
 	private JButton btnViewStaff;
 	private JButton btnReports;
@@ -43,6 +48,7 @@ public class ManagerPanel extends JPanel{
 	}
 	
 	private void initializeComponents() {
+		pricesMap = new HashMap<>();
 		
 		JLabel profileTitle  = new JLabel("Manager");
 		profileTitle.setLocation(20, 20);
@@ -55,7 +61,7 @@ public class ManagerPanel extends JPanel{
 		imagelabel.setBounds(400,300,232,232);
 		this.add(imagelabel);
 		
-		
+		//menu Panel settings 
 		menuPanel = new JPanel();
 		menuPanel.setLocation(20, 190);
 		menuPanel.setSize(150, 500);    //or setBounds(20 x,190 y,150 width,500 height)
@@ -93,46 +99,111 @@ public class ManagerPanel extends JPanel{
 		btnLogout.setSize(110, 50);
 		btnLogout.setBackground(Color.red);
 		menuPanel.add(btnLogout);
+	
+		//--------------------------------------------------------------------
 		
-		btnNext = new JButton("Go to PANEL 2");
-		btnNext.setSize(100,100);
-		btnNext.setLocation(50,420);
-		this.add(btnNext);
 		
-
-		//backButton
-		btnBackStaff = new JButton("Back to Main Menu");
-		btnBackStaff.setBounds(20,20,180,40);
-		
-		//Panel
+		// -----------------------------------------Set Prices Panel--------------------------------------------------------------------
 		setPrices_panel = new JPanel();
 		setPrices_panel.setLayout(null);
 		setPrices_panel.setLocation(20, 190);
 		setPrices_panel.setSize(150, 500);
-		           //btn
-		btnBackPrices = new JButton("Back to Main Menu");
+		          
+		btnBackPrices = new JButton("Back to Main Menu");      //back to Main btn
 		btnBackPrices.setBounds(20, 20, 180, 40);
 		setPrices_panel.add(btnBackPrices);
 		
+		JLabel lblOilChange = new JLabel("Oil Change");    //Creates Label & TextField
+		lblOilChange.setBounds(20,80,150,30);
+		JLabel lblWheelAlignment = new JLabel("Wheel Alignment");
+		lblWheelAlignment.setBounds(20,120,150,30);
+		JLabel lblBrakeService = new JLabel("Brake Service");
+		lblOilChange.setBounds(20,160,150,30);
 		
+		setPrices_panel.add(lblOilChange);
+		setPrices_panel.add(lblWheelAlignment);
+		setPrices_panel.add(lblBrakeService);
+		
+		JTextField tfOilChange = new JTextField();
+		tfOilChange.setBounds(180, 80, 120, 30);
+		JTextField tfWheelAlignment = new JTextField();
+		tfWheelAlignment.setBounds(180, 120, 120, 30);
+		JTextField tfBrakeService = new JTextField();
+		tfBrakeService.setBounds(180, 160, 120, 30);
+		
+		setPrices_panel.add(tfOilChange);
+		setPrices_panel.add(tfWheelAlignment);
+		setPrices_panel.add(tfBrakeService);
+		
+
+		JButton btnSavePrice = new JButton("Save Prices");   //Save and Load Button
+		btnSavePrice.addActionListener(e ->{
+			pricesMap.clear(); //clear old prices
+			pricesMap.put("Oil Change", Double.parseDouble(tfOilChange.getText()));
+			pricesMap.put("Wheel Alignment",Double.parseDouble(tfWheelAlignment.getText()));  //side notes: tf = JTextField only return string so convert string("25.99") -> double number (25.99)
+			pricesMap.put("Brake Service",Double.parseDouble(tfBrakeService.getText())); 
+			
+			
+			FileManager.writePrices(pricesMap);
+			JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1); //pre-build popup from javax.swing.*
+		});
+		
+		
+		JButton btnLoadPrice = new JButton("Load Prices");
+		btnLoadPrice.addActionListener(e -> {
+			pricesMap = FileManager.readPrices(); //loads from file
+			if (pricesMap == null) pricesMap = new HashMap<>(); 
+			
+			tfOilChange.setText(String.valueOf(pricesMap.getOrDefault("Oil Change", 0.0)));
+		    tfWheelAlignment.setText(String.valueOf(pricesMap.getOrDefault("Wheel Alignment", 0.0)));
+		    tfBrakeService.setText(String.valueOf(pricesMap.getOrDefault("Brake Service", 0.0)));
+			
+		    JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
+		
+		});
+		
+		setPrices_panel.add(tfOilChange);		
+		
+		btnSavePrice.setBounds(20, 220, 130, 40);
+		btnLoadPrice.setBounds(170, 220, 130, 40);
+		setPrices_panel.add(btnSavePrice);
+		setPrices_panel.add(btnLoadPrice);
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		// -----------------------------------------Set Staff panel -----------------------------------------
 		staffPanel = new JPanel();
 		staffPanel.setLayout(null);
+		
+		btnBackStaff = new JButton("Back to Main Menu");     //back to main btn
+		btnBackStaff.setBounds(20,20,180,40);
 		staffPanel.add(btnBackStaff);
 		
+		//Reports Panel
 		reportsPanel = new JPanel();
 		reportsPanel.setLayout(null);
-
-		          //btn
-		btnBackReports = new JButton("Back to Main Menu");
+		
+		btnBackReports = new JButton("Back to Main Menu");    //back to main btn
 		btnBackReports.setBounds(20, 20, 180, 40);
 		reportsPanel.add(btnBackReports);
 
+		//feedback Panel
 		feedbackPanel = new JPanel();
 		feedbackPanel.setLayout(null);
-		    //btn
-		btnBackFeedback = new JButton("Back to Main Menu");
+		
+		btnBackFeedback = new JButton("Back to Main Menu");     //back to main btn
 		btnBackFeedback.setBounds(20, 20, 180, 40);
 		feedbackPanel.add(btnBackFeedback);
+		
+		
 	}
 
 	
