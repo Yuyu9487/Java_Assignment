@@ -447,52 +447,137 @@ public class TechnicianPanel extends JPanel {
 		appointmentDateSelectButton.setBackground(Color.cyan);
 		AppointmentPanel.add(appointmentDateSelectButton);
 		//add table
-		String[] columns = {
-			    "ID", "Customer Name", "Number Plate", "Date", "Time",
-			    "Appointment Type", "Status", "Customer Comment"
-			};
-
-			DefaultTableModel model = new DefaultTableModel(columns, 0);
-			JTable appointmentTable = new JTable(model);
-
-			JScrollPane scrollPane = new JScrollPane(appointmentTable);
-			scrollPane.setBounds(20, 180, 700, 300);
-
-			AppointmentPanel.add(scrollPane);
-			//add table button for comment
-			appointmentTable.getColumnModel().getColumn(7).setCellRenderer(
-				    new javax.swing.table.DefaultTableCellRenderer() {
-				        @Override
-				        public Component getTableCellRendererComponent(
-				                JTable table, Object value,
-				                boolean isSelected, boolean hasFocus,
-				                int row, int column) {
-
-				            JButton button = new JButton("View");
-				            return button;
-				        }
-				    }
-				);
-			
-			appointmentTable.addMouseListener(new java.awt.event.MouseAdapter() {
-			    public void mouseClicked(java.awt.event.MouseEvent e) {
-
-			        int row = appointmentTable.getSelectedRow();
-			        int col = appointmentTable.getSelectedColumn();
-
-			        if (col == 7) {
-			            System.out.println("Clicked View");
-
-			            hideAllPanel();
-			            CommentPanel.setVisible(true);
-			        }
-			    }
-			});
-			
+//		String[] columns = {
+//			    "ID", "Customer Name", "Number Plate", "Date", "Time",
+//			    "Appointment Type", "Status", "Customer Comment"
+//			};
+//
+//			DefaultTableModel model = new DefaultTableModel(columns, 0);
+//			JTable appointmentTable = new JTable(model);
+//
+//			JScrollPane scrollPane = new JScrollPane(appointmentTable);
+//			scrollPane.setBounds(20, 180, 700, 300);
+//
+//			AppointmentPanel.add(scrollPane);
+//			
+//		List<Appointment> appointments = FileManager.readAppointments();
+//		for (Appointment appointment : appointments) {
+//			if (appointment.getCustomerId() == customer.GetId() && appointment.getStatus() == true) {
+//				model.addRow(new Object[] {
+//					appointment.getAppointmentId(), //get appointment id
+//					FileManager.readAppointmentById(appointment.getAppointmentId()).getNumberPlate(), //get number plate
+//					appointment.getPaymentDate().getFullTime(),//time and date
+//					appointment.getAppointmentType(),//appointment type
+//					appointment.getStatus(),//status
+//					comment.getCommentText)//customer comment
+//				});
+//			}
+//		}
+//		return model;
 		
+		// 其他组件初始化（profile panel, menu panel 等）
+
+	    // 创建 JTable
+	    String[] columns = {"ID", "Customer Name", "Number Plate", "Date", "Time", "Appointment Type", "Status", "Customer Comment"};
+	    DefaultTableModel model = new DefaultTableModel(columns, 0);
+	    JTable appointmentTable = new JTable(model);
+
+	    // 设置表格的滚动面板
+	    JScrollPane scrollPane = new JScrollPane(appointmentTable);
+	    scrollPane.setBounds(20, 180, 700, 300);  // 设置表格的大小和位置
+	    AppointmentPanel.add(scrollPane);
+
+	    // 向表格中添加数据（假设通过读取文件填充）
+	    List<Appointment> appointments = FileManager.readAppointments();
+	    for (Appointment app : appointments) {
+	        model.addRow(new Object[]{
+	            app.getAppointmentId(),
+				FileManager.readUserById(appointment.getCustomerId()).GetName(),
+	            app.getNumberPlate(),
+	            app.getDate(), // 假设 DateTime 已经有 toString() 方法
+	            "Time",  // 这里你需要处理具体时间字段
+	            app.getAppointmentType(),
+	            app.getStatus(),
+	            "View"  // 这一列会显示为按钮
+	        });
+	    }
+
+	    // 为 View 按钮设置 Renderer
+	    appointmentTable.getColumnModel().getColumn(7).setCellRenderer(
+	    	    new DefaultTableCellRenderer() {
+	    	    	@Override
+	    	    	public Component getTableCellRendererComponent(
+	    	    	        JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+
+	    	    	    // 给该列添加按钮
+	    	    	    JButton button = new JButton("View");
+	    	    	    return button;
+	    	    	}
+	    	    }
+	    	);
+	    
+	    // 为点击 "View" 按钮添加 MouseListener
+	    appointmentTable.addMouseListener(new java.awt.event.MouseAdapter() {
+	        public void mouseClicked(java.awt.event.MouseEvent e) {
+	            int row = appointmentTable.getSelectedRow();
+	            int col = appointmentTable.getSelectedColumn();
+
+	            if (col == 7) {  // "Customer Comment"列
+	                System.out.println("Clicked View");
+
+	                hideAllPanel();  // 隐藏其他 panel
+	                CommentPanel.setVisible(true);  // 显示 CommentPanel
+	            }
+	        }
+	    });
+			
+//			//add table button for comment
+//			appointmentTable.getColumnModel().getColumn(7).setCellRenderer(
+//				    new javax.swing.table.DefaultTableCellRenderer() {
+//				        @Override
+//				        public Component getTableCellRendererComponent(
+//				                JTable table, Object value,
+//				                boolean isSelected, boolean hasFocus,
+//				                int row, int column) {
+//
+//				            JButton button = new JButton("View");
+//				            return button;
+//				        }
+//				    }
+//				);
+			
+	    appointmentTable.addMouseListener(new java.awt.event.MouseAdapter() {
+	        public void mouseClicked(java.awt.event.MouseEvent e) {
+
+	            int row = appointmentTable.getSelectedRow();
+	            int col = appointmentTable.getSelectedColumn();
+
+	            // 检查是否点击的是 "Customer Comment" 列
+	            if (col == 7) {
+	                System.out.println("Clicked View");
+
+	                // 隐藏所有面板
+	                hideAllPanel();
+
+	                // 显示 CommentPanel
+	                CommentPanel.setVisible(true);
+
+	                // 获取点击的行数据
+	                String appointmentId = appointmentTable.getValueAt(row, 0).toString();
+
+	                // 根据 ID 加载评论
+	                loadComment(appointmentId);
+	            }
+	        }
+	    });
+			
 		
 		//comment Panel Components
 		CommentPanel = new JPanel();
+		CommentPanel.setLayout(new BorderLayout()); // 可以根据需要调整布局
+		CommentPanel.setBounds(200,20,760,650);
+		CommentPanel.setVisible(false);
+		this.add(CommentPanel);
 		
 		//status Panel Components
 		StatusPanel = new JPanel();
@@ -501,6 +586,37 @@ public class TechnicianPanel extends JPanel {
 		FeedbackPanel = new JPanel();
 		
  	}
+    
+    private void loadComment(String appointmentId) {
+        // 读取评论数据并显示
+        try {
+            BufferedReader br = new BufferedReader(new FileReader("comments.dat"));
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split(",");
+                if (data[0].equals(appointmentId)) {
+                    String comment = data[2];  // 假设评论存储在第 3 列
+                    JLabel commentLabel = new JLabel("Comment: " + comment);
+                    commentLabel.setBounds(20, 50, 500, 30);
+
+                    CommentPanel.removeAll();   // 清空面板
+                    CommentPanel.add(commentLabel);
+
+                    CommentPanel.revalidate();
+                    CommentPanel.repaint();
+
+                    break;
+                }
+            }
+
+            br.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
     
     //profile - get
     private void GetProfileInfo(User technician) {

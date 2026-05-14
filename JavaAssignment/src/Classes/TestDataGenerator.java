@@ -49,7 +49,7 @@ public class TestDataGenerator  implements Serializable{
 		List<User> users = FileManager.readUsers();
 		
 		for(User u : users) {
-			System.out.println(u.ToString());
+			System.out.println(u.ToString() + ", Password: " + u.GetPassword());
 		}
 		
 		List<Payment> payment = FileManager.readPayments();
