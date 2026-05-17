@@ -2,36 +2,50 @@ package Forms;
 import Classes.*;
 import javax.swing.*;
 import javax.swing.JFrame;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
+
+//HashMap
+import java.util.Map;
+import java.util.HashMap;
 
 import java.awt.*;
+import java.util.List;
+import java.util.ArrayList;
+
 
 public class ManagerPanel extends JPanel{
 	private static final int WIDTH = 1000;     //static = to avoid multiple copies, private = avoid other accidentally use  
 	private static final int HEIGHT = 750;
-	private static final Font DEFAULT_FONT = new Font("Serif", Font.PLAIN, 24);
+	private static final Font Tittle_Font = new Font("Serif", Font.PLAIN, 24);
+	private static final Color colour = Color.lightGray;
+	
+	
+	//Instances Variable 
+	private Map<String, Double> pricesMap; //<like python dictionary>
 	
 	private JPanel menuPanel;
-	private JButton btnNext;
 	private JButton btnMain;
 
-	//Panel
+	// each page Panel
 	private JPanel setPrices_panel;
 	private JPanel staffPanel;
 	private JPanel reportsPanel;
 	private JPanel feedbackPanel;
 
-	//backButton
+	//backButton (for each panel)
 	private JButton btnBackStaff;
 	private JButton btnBackPrices;
 	private JButton btnBackReports;
 	private JButton btnBackFeedback;
 	
-	//Button 
+	//Button  (menuPanel)
 	private JButton btnPrice;
 	private JButton btnViewStaff;
 	private JButton btnReports;
 	private JButton btnFeedback;
 	private JButton btnLogout;
+	
 	
 	
 	
@@ -43,6 +57,7 @@ public class ManagerPanel extends JPanel{
 	}
 	
 	private void initializeComponents() {
+		pricesMap = new HashMap<>();
 		
 		JLabel profileTitle  = new JLabel("Manager");
 		profileTitle.setLocation(20, 20);
@@ -55,7 +70,7 @@ public class ManagerPanel extends JPanel{
 		imagelabel.setBounds(400,300,232,232);
 		this.add(imagelabel);
 		
-		
+		//menu Panel settings 
 		menuPanel = new JPanel();
 		menuPanel.setLocation(20, 190);
 		menuPanel.setSize(150, 500);    //or setBounds(20 x,190 y,150 width,500 height)
@@ -93,46 +108,801 @@ public class ManagerPanel extends JPanel{
 		btnLogout.setSize(110, 50);
 		btnLogout.setBackground(Color.red);
 		menuPanel.add(btnLogout);
+	
 		
-		btnNext = new JButton("Go to PANEL 2");
-		btnNext.setSize(100,100);
-		btnNext.setLocation(50,420);
-		this.add(btnNext);
 		
-
-		//backButton
-		btnBackStaff = new JButton("Back to Main Menu");
-		btnBackStaff.setBounds(20,20,180,40);
 		
-		//Panel
-		setPrices_panel = new JPanel();
+		// -----------------------------------------Set Prices Panel--------------------------------------------------------------------
+		setPrices_panel = new JPanel();               //Panel
 		setPrices_panel.setLayout(null);
 		setPrices_panel.setLocation(20, 190);
-		setPrices_panel.setSize(150, 500);
-		           //btn
-		btnBackPrices = new JButton("Back to Main Menu");
-		btnBackPrices.setBounds(20, 20, 180, 40);
+		setPrices_panel.setSize(WIDTH, HEIGHT);
+		setPrices_panel.setName("Set Prices Panel");
+		
+		JPanel normalContent = new JPanel();
+		normalContent.setLayout(null);
+		normalContent.setBounds(20, 170, 600, 700);  // below the tabs
+		normalContent.setBackground(Color.WHITE);
+		setPrices_panel.add(normalContent);
+
+		JPanel majorContent = new JPanel();
+		majorContent.setLayout(null);
+		majorContent.setBounds(20, 170, 600, 400);  // same position
+		majorContent.setBackground(Color.WHITE);
+		majorContent.setVisible(false);  // hidden by default
+		setPrices_panel.add(majorContent);
+		
+		
+		
+		//label
+		JLabel PricesTittle = new JLabel("Set Services Prices");
+		PricesTittle.setFont(Tittle_Font);
+		PricesTittle.setBounds(10,20,250,30);
+		setPrices_panel.add(PricesTittle);
+		                        
+		                                                       // Normal & Major tab
+		
+		JLabel tabNormal = new JLabel("Normal Service",SwingConstants.CENTER);
+		tabNormal.setBounds(20, 130, 150, 35);
+		tabNormal.setOpaque(true);
+		tabNormal.setBackground(colour);
+		tabNormal.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		setPrices_panel.add(tabNormal);
+		
+		JLabel tabMajor = new JLabel("Major Service", SwingConstants.CENTER);
+		tabMajor.setBounds(175, 130, 150, 35);
+		tabMajor.setOpaque(true);
+		tabMajor.setBackground(Color.LIGHT_GRAY);  // inactive color
+		tabMajor.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		setPrices_panel.add(tabMajor);
+		
+		tabNormal.addMouseListener(new java.awt.event.MouseAdapter() {
+		    public void mouseClicked(java.awt.event.MouseEvent e) {
+		        normalContent.setVisible(true);
+		        majorContent.setVisible(false);
+		        tabNormal.setBackground(Color.CYAN);    // active
+		        tabMajor.setBackground(Color.LIGHT_GRAY); // inactive
+		    }
+		});
+		
+		tabMajor.addMouseListener(new java.awt.event.MouseAdapter() {
+		    public void mouseClicked(java.awt.event.MouseEvent e) {
+		        majorContent.setVisible(true);
+		        normalContent.setVisible(false);
+		        tabMajor.setBackground(Color.CYAN);     // active
+		        tabNormal.setBackground(Color.LIGHT_GRAY); // inactive
+		    }
+		});
+		
+		
+		                                          //(Normal Services) 
+		
+		JLabel lblOilChange = new JLabel("Oil Change");   
+		JLabel lblWheelAlignment = new JLabel("Wheel Alignment");
+		JLabel lblBrakeService = new JLabel("Brake Service");
+		
+		lblOilChange.setBounds(20,20,150,30);
+		lblWheelAlignment.setBounds(20,60,150,30);
+		lblBrakeService.setBounds(20,100,150,30);
+		
+		normalContent.add(lblOilChange);
+		normalContent.add(lblWheelAlignment);
+		normalContent.add(lblBrakeService);
+		
+		JTextField tfOilChange = new JTextField();
+		JTextField tfWheelAlignment = new JTextField();
+		JTextField tfBrakeService = new JTextField();
+		
+		tfOilChange.setBounds(220, 20, 120, 30);
+		tfWheelAlignment.setBounds(220, 60, 120, 30);
+		tfBrakeService.setBounds(220, 100, 100, 30);
+		
+		normalContent.add(tfOilChange);
+		normalContent.add(tfWheelAlignment);
+		normalContent.add(tfBrakeService);
+		
+
+		
+		                                             // (Major Services)
+		
+		JLabel lblEngine = new JLabel("Engine Repair");    
+		JLabel lblSuspension = new JLabel("Suspension Adjustment");
+		JLabel lblAirConditioning = new JLabel("Air Conditioning");
+		
+		
+		lblEngine.setBounds(20, 20, 150, 30);         
+		lblSuspension.setBounds(20, 60, 180, 30);     
+		lblAirConditioning.setBounds(20, 100, 150, 30); 
+
+		majorContent.add(lblEngine);
+		majorContent.add(lblSuspension);
+		majorContent.add(lblAirConditioning);
+		
+		JTextField tfEngine = new JTextField();
+		JTextField tfSuspension = new JTextField();
+		JTextField tfAirConditioning = new JTextField();
+
+		tfEngine.setBounds(220, 20, 120, 30);         
+		tfSuspension.setBounds(220, 60, 120, 30);   
+		tfAirConditioning.setBounds(220, 100, 120, 30); 
+		
+		majorContent.add(tfEngine);
+		majorContent.add(tfSuspension);
+		majorContent.add(tfAirConditioning);
+		
+	                                             //Save and Load Button
+	//Save		
+	JButton btnSaveNormal = new JButton("Save Prices");   
+	btnSaveNormal.addActionListener(e ->{
+	try 
+	{
+	pricesMap.clear(); //clear old prices
+	pricesMap.put("Oil Change", Double.parseDouble(tfOilChange.getText()));
+	pricesMap.put("Wheel Alignment",Double.parseDouble(tfWheelAlignment.getText()));  //side notes: tf = JTextField only return string so convert string("25.99") -> double number (25.99)
+	pricesMap.put("Brake Service",Double.parseDouble(tfBrakeService.getText())); 
+	
+	FileManager.writePrices(pricesMap);
+	JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1); //pre-build pop-up from javax.swing.*
+	}
+	catch (Exception ex) 
+	{
+	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+	}
+	
+	});
+	
+	JButton btnSaveMajor = new JButton("Save Prices");   
+	btnSaveMajor.addActionListener(e ->{
+	try 
+	{
+	pricesMap.clear(); //clear old prices
+	pricesMap.put("Engine Repair", Double.parseDouble(tfEngine.getText()));
+	pricesMap.put("Suspension Adjustment", Double.parseDouble(tfSuspension.getText()));
+	pricesMap.put("Air Conditioning", Double.parseDouble(tfAirConditioning.getText()));
+	
+	FileManager.writePrices(pricesMap);
+	JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1); //pre-build pop-up from javax.swing.*
+	}
+	catch (Exception ex) 
+	{
+	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+	}
+	
+	});
+	
+	
+	//Load 
+	JButton btnLoadNormal = new JButton("Load Prices");
+	btnLoadNormal.addActionListener(e -> {
+	pricesMap = FileManager.readPrices(); //loads from file
+	if (pricesMap == null) pricesMap = new HashMap<>(); 
+	try {
+	tfOilChange.setText(String.valueOf(pricesMap.getOrDefault("Oil Change", 0.0)));
+	tfWheelAlignment.setText(String.valueOf(pricesMap.getOrDefault("Wheel Alignment", 0.0)));
+	tfBrakeService.setText(String.valueOf(pricesMap.getOrDefault("Brake Service", 0.0)));
+	JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
+	}
+	catch (Exception ex) 
+	{
+	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+	}
+	});
+	
+	JButton btnLoadMajor = new JButton("Load Prices");
+	btnLoadMajor.addActionListener(e -> {
+	pricesMap = FileManager.readPrices(); //loads from file
+	if (pricesMap == null) pricesMap = new HashMap<>(); 
+	try {
+	tfEngine.setText(String.valueOf(pricesMap.getOrDefault("Engine Repair", 0.0)));
+	tfSuspension.setText(String.valueOf(pricesMap.getOrDefault("Suspension Adjustment", 0.0)));
+	tfAirConditioning.setText(String.valueOf(pricesMap.getOrDefault("Air Conditioning", 0.0)));
+	JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
+	}
+	catch (Exception ex) 
+	{
+	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+	}
+	});
+	
+	
+	
+	btnSaveNormal.setBounds(20, 220, 130, 40);
+	btnLoadNormal.setBounds(170, 220, 130, 40);
+	
+	btnSaveMajor.setBounds(20, 220, 130, 40);
+	btnLoadMajor.setBounds(170, 220, 130, 40);
+	
+	normalContent.add(btnSaveNormal);
+	normalContent.add(btnLoadNormal);
+
+	majorContent.add(btnSaveMajor);
+	majorContent.add(btnLoadMajor);
+		
+		
+		
+		
+		
+		
+		
+		
+	// ---------------------------------------------------------- Staff Panel -------------------------------------------------------------
+	staffPanel = new JPanel();
+	staffPanel.setLayout(null);
+	staffPanel.setSize(WIDTH, HEIGHT);
+	staffPanel.setBackground(new Color(240, 248, 255));
+
+	// Title
+	JLabel staffTitle = new JLabel("Staff Management");
+	staffTitle.setFont(Tittle_Font);
+	staffTitle.setBounds(20, 20, 300, 35);
+	staffPanel.add(staffTitle);
+
+	// ── Filter Row ──
+	JLabel lblFilter = new JLabel("Filter:");
+	lblFilter.setFont(new Font("Serif", Font.PLAIN, 14));
+	lblFilter.setBounds(20, 70, 50, 28);
+	staffPanel.add(lblFilter);
+
+	String[] roles = {"All Staff", "Manager", "Counter Staff", "Technician"};
+	JComboBox<String> roleFilter = new JComboBox<>(roles);
+	roleFilter.setFont(new Font("Serif", Font.PLAIN, 14));
+	roleFilter.setBounds(75, 70, 160, 28);
+	staffPanel.add(roleFilter);
+
+	JButton btnFilter = new JButton("Filter");
+	btnFilter.setBounds(245, 70, 80, 28);
+	btnFilter.setForeground(Color.WHITE);
+	FileManager.addHoverEffect(btnFilter, new Color(100, 149, 237));
+	staffPanel.add(btnFilter);
+
+	// Add Staff button (top right)
+	JButton btnAddStaff = new JButton("+ Add Staff");
+	btnAddStaff.setBounds(630, 65, 130, 35);
+	btnAddStaff.setForeground(Color.WHITE);
+	btnAddStaff.setOpaque(false);
+	FileManager.addHoverEffect(btnAddStaff, Color.MAGENTA);
+	staffPanel.add(btnAddStaff);
+
+	// ── Table ──
+	String[] columns = {"ID", "Name", "Email", "Contact", "Role"};
+	DefaultTableModel staffTableModel = new DefaultTableModel(columns, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+
+	JTable staffTable = new JTable(staffTableModel);
+	staffTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	staffTable.setRowHeight(28);
+	staffTable.getTableHeader().setFont(new Font("Serif", Font.BOLD, 14));
+	staffTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+	staffTable.getColumnModel().getColumn(0).setMaxWidth(50);
+	staffTable.setBackground(Color.WHITE);
+	staffTable.setGridColor(new Color(200, 220, 240));
+
+	JScrollPane scroll = new JScrollPane(staffTable);
+	scroll.setBounds(20, 110, 950, 450);
+	staffPanel.add(scroll);
+
+	// ── Edit / Delete buttons ──
+	JButton btnEditStaff = new JButton("Edit Selected");
+	btnEditStaff.setBounds(20, 575, 140, 38);
+	btnEditStaff.setForeground(Color.WHITE);
+	FileManager.addHoverEffect(btnEditStaff, new Color(100, 149, 237));
+	staffPanel.add(btnEditStaff);
+
+	JButton btnDeleteStaff = new JButton("Delete Selected");
+	btnDeleteStaff.setBounds(175, 575, 150, 38);
+	btnDeleteStaff.setForeground(Color.WHITE);
+	FileManager.addHoverEffect(btnDeleteStaff, new Color(220, 53, 69));
+	staffPanel.add(btnDeleteStaff);
+
+	// ── Helper: load table ──
+	Runnable refreshTable = () -> {
+	    staffTableModel.setRowCount(0);
+	    List<User> users = FileManager.readUsers();       // ⬅ FileManager
+	    if (users == null) return;
+	    String selected = (String) roleFilter.getSelectedItem();
+	    for (User u : users) {
+	        int role = u.GetRoleIndex();
+	        if (role == User.Customer) continue;
+	        boolean show = "All Staff".equals(selected)
+	            || ("Manager".equals(selected)      && role == User.Manager)
+	            || ("Counter Staff".equals(selected) && role == User.CounterStaff)
+	            || ("Technician".equals(selected)    && role == User.Technician);
+	        if (show) {
+	            staffTableModel.addRow(new Object[]{
+	                u.GetId(), u.GetName(), u.GetEmail(), u.GetContact(), u.GetRole()
+	            });
+	        }
+	    }
+	};
+
+	refreshTable.run(); // load on start
+
+	// ── Filter action ──
+	btnFilter.addActionListener(e -> refreshTable.run());
+
+	// ── Add Staff Dialog ──
+	btnAddStaff.addActionListener(e -> {
+	    JDialog dlg = new JDialog();
+	    dlg.setTitle("Add New Staff");
+	    dlg.setSize(420, 380);
+	    dlg.setModal(true);
+	    dlg.setLayout(null);
+	    dlg.setLocationRelativeTo(null);
+
+	    // Name
+	    JLabel l1 = new JLabel("Name:");
+	    l1.setBounds(20, 20, 100, 28); dlg.add(l1);
+	    JTextField tfName = new JTextField();
+	    tfName.setBounds(130, 20, 250, 28); dlg.add(tfName);
+
+	    // Email
+	    JLabel l2 = new JLabel("Email:");
+	    l2.setBounds(20, 65, 100, 28); dlg.add(l2);
+	    JTextField tfEmail = new JTextField();
+	    tfEmail.setBounds(130, 65, 250, 28); dlg.add(tfEmail);
+
+	    // Password
+	    JLabel l3 = new JLabel("Password:");
+	    l3.setBounds(20, 110, 100, 28); dlg.add(l3);
+	    JPasswordField tfPass = new JPasswordField();
+	    tfPass.setBounds(130, 110, 250, 28); dlg.add(tfPass);
+
+	    // Contact
+	    JLabel l4 = new JLabel("Contact:");
+	    l4.setBounds(20, 155, 100, 28); dlg.add(l4);
+	    JTextField tfContact = new JTextField();
+	    tfContact.setBounds(130, 155, 250, 28); dlg.add(tfContact);
+
+	    // Role
+	    JLabel l5 = new JLabel("Role:");
+	    l5.setBounds(20, 200, 100, 28); dlg.add(l5);
+	    JComboBox<String> cbRole = new JComboBox<>(new String[]{"Manager", "Counter Staff", "Technician"});
+	    cbRole.setBounds(130, 200, 250, 28); dlg.add(cbRole);
+
+	    // Save button
+	    JButton btnSave = new JButton("Add Staff");
+	    btnSave.setBounds(130, 270, 120, 38);
+	    btnSave.setForeground(Color.WHITE);
+	    FileManager.addHoverEffect(btnSave, new Color(40, 167, 69));
+	    dlg.add(btnSave);
+
+	    // Cancel button
+	    JButton btnCancel = new JButton("Cancel");
+	    btnCancel.setBounds(265, 270, 100, 38);
+	    FileManager.addHoverEffect(btnCancel, Color.LIGHT_GRAY);
+	    dlg.add(btnCancel);
+
+	    btnSave.addActionListener(ev -> {
+	        String name    = tfName.getText().trim();
+	        String email   = tfEmail.getText().trim();
+	        String pass    = new String(tfPass.getPassword()).trim();
+	        String contact = tfContact.getText().trim();
+	        int roleIdx    = cbRole.getSelectedIndex();
+
+	        // Basic validation
+	        if (name.isEmpty() || email.isEmpty() || pass.isEmpty() || contact.isEmpty()) {
+	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+
+	        int newId = FileManager.getUserNextID();          // ⬅ FileManager
+	        User newUser;
+	        switch (roleIdx) {
+	            case 0:  newUser = new Manager(newId,      name, contact, User.Manager,      email, pass); break;
+	            case 1:  newUser = new CounterStaff(newId, name, contact, User.CounterStaff, email, pass); break;
+	            default: newUser = new Technician(newId,   name, contact, User.Technician,   email, pass); break;
+	        }
+	        FileManager.writeUser(newUser);                   // ⬅ FileManager
+	        JOptionPane.showMessageDialog(dlg, "Staff added!", "Success", JOptionPane.INFORMATION_MESSAGE);
+	        refreshTable.run();
+	        dlg.dispose();
+	    });
+
+	    btnCancel.addActionListener(ev -> dlg.dispose());
+	    dlg.setVisible(true);
+	});
+
+	// ── Edit Staff Dialog ──
+	btnEditStaff.addActionListener(e -> {
+	    int row = staffTable.getSelectedRow();
+	    if (row < 0) {
+	        JOptionPane.showMessageDialog(null, "Please select a staff to edit.", "No Selection", JOptionPane.WARNING_MESSAGE);
+	        return;
+	    }
+	    int id = (int) staffTableModel.getValueAt(row, 0);
+	    User u = FileManager.readUserById(id);                // ⬅ FileManager
+	    if (u == null) return;
+
+	    JDialog dlg = new JDialog();
+	    dlg.setTitle("Edit - " + u.GetName());
+	    dlg.setSize(420, 330);
+	    dlg.setModal(true);
+	    dlg.setLayout(null);
+	    dlg.setLocationRelativeTo(null);
+
+	    JLabel l1 = new JLabel("Name:");
+	    l1.setBounds(20, 20, 100, 28); dlg.add(l1);
+	    JTextField tfName = new JTextField(u.GetName());
+	    tfName.setBounds(130, 20, 250, 28); dlg.add(tfName);
+
+	    JLabel l2 = new JLabel("Email:");
+	    l2.setBounds(20, 65, 100, 28); dlg.add(l2);
+	    JTextField tfEmail = new JTextField(u.GetEmail());
+	    tfEmail.setBounds(130, 65, 250, 28); dlg.add(tfEmail);
+
+	    JLabel l3 = new JLabel("Contact:");
+	    l3.setBounds(20, 110, 100, 28); dlg.add(l3);
+	    JTextField tfContact = new JTextField(u.GetContact());
+	    tfContact.setBounds(130, 110, 250, 28); dlg.add(tfContact);
+
+	    JLabel l4 = new JLabel("New Password:");
+	    l4.setBounds(20, 155, 110, 28); dlg.add(l4);
+	    JPasswordField tfPass = new JPasswordField();
+	    tfPass.setBounds(140, 155, 240, 28); dlg.add(tfPass);
+
+	    JLabel note = new JLabel("(leave blank to keep current)");
+	    note.setFont(new Font("Serif", Font.ITALIC, 11));
+	    note.setForeground(Color.GRAY);
+	    note.setBounds(140, 183, 240, 18); dlg.add(note);
+
+	    JButton btnSave = new JButton("Save Changes");
+	    btnSave.setBounds(100, 240, 150, 38);
+	    btnSave.setForeground(Color.WHITE);
+	    FileManager.addHoverEffect(btnSave, new Color(100, 149, 237));
+	    dlg.add(btnSave);
+
+	    JButton btnCancel = new JButton("Cancel");
+	    btnCancel.setBounds(265, 240, 100, 38);
+	    FileManager.addHoverEffect(btnCancel, Color.LIGHT_GRAY);
+	    dlg.add(btnCancel);
+
+	    btnSave.addActionListener(ev -> {
+	        String name    = tfName.getText().trim();
+	        String email   = tfEmail.getText().trim();
+	        String contact = tfContact.getText().trim();
+	        String pass    = new String(tfPass.getPassword()).trim();
+
+	        if (name.isEmpty() || email.isEmpty() || contact.isEmpty()) {
+	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+
+	        u.SetName(name);
+	        u.SetEmail(email);
+	        u.SetContact(contact);
+	        if (!pass.isEmpty()) u.SetPassword(pass);
+
+	        FileManager.editUser(u);                          // ⬅ FileManager
+	        JOptionPane.showMessageDialog(dlg, "Updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+	        refreshTable.run();
+	        dlg.dispose();
+	    });
+
+	    btnCancel.addActionListener(ev -> dlg.dispose());
+	    dlg.setVisible(true);
+	});
+
+	// ── Delete ──
+	btnDeleteStaff.addActionListener(e -> {
+	    int row = staffTable.getSelectedRow();
+	    if (row < 0) {
+	        JOptionPane.showMessageDialog(null, "Please select a staff to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+	        return;
+	    }
+	    int id = (int) staffTableModel.getValueAt(row, 0);
+	    int confirm = JOptionPane.showConfirmDialog(null,
+	        "Are you sure you want to delete this staff?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
+	    if (confirm == JOptionPane.YES_OPTION) {
+	        FileManager.removeUser(id);                       // ⬅ FileManager
+	        refreshTable.run();
+	        JOptionPane.showMessageDialog(null, "Staff deleted.", "Deleted", JOptionPane.INFORMATION_MESSAGE);
+	    }
+	});
+		
+		
+	
+
+	
+	// ------------------------------------------------------- Reports Panel ----------------------------------------------------------
+	reportsPanel = new JPanel();
+	reportsPanel.setLayout(null);
+	reportsPanel.setSize(WIDTH, HEIGHT);
+	reportsPanel.setBackground(new Color(240, 248, 255));
+
+	// Title
+	JLabel reportsTitle = new JLabel("Analyze Reports");
+	reportsTitle.setFont(Tittle_Font);
+	reportsTitle.setBounds(20, 20, 300, 35);
+	reportsPanel.add(reportsTitle);
+
+
+	// ── Summary Cards Row ──────────────────────────────────────────────
+
+	// Card helper background color
+	Color cardColor = new Color(255, 255, 255);
+	Color cardBorder = new Color(180, 210, 240);
+
+	// Total Appointments Card
+	JPanel cardAppt = new JPanel(null);
+	cardAppt.setBounds(20, 75, 200, 100);
+	cardAppt.setBackground(cardColor);
+	cardAppt.setBorder(BorderFactory.createLineBorder(cardBorder, 2));
+	reportsPanel.add(cardAppt);
+
+	JLabel lblApptTitle = new JLabel("Total Appointments");
+	lblApptTitle.setFont(new Font("Serif", Font.BOLD, 13));
+	lblApptTitle.setForeground(new Color(100, 100, 100));
+	lblApptTitle.setBounds(10, 15, 180, 20);
+	cardAppt.add(lblApptTitle);
+
+	JLabel lblApptCount = new JLabel("0");
+	lblApptCount.setFont(new Font("Serif", Font.BOLD, 32));
+	lblApptCount.setForeground(new Color(52, 100, 160));
+	lblApptCount.setBounds(10, 40, 180, 45);
+	cardAppt.add(lblApptCount);
+
+	// Total Revenue Card
+	JPanel cardRevenue = new JPanel(null);
+	cardRevenue.setBounds(240, 75, 200, 100);
+	cardRevenue.setBackground(cardColor);
+	cardRevenue.setBorder(BorderFactory.createLineBorder(cardBorder, 2));
+	reportsPanel.add(cardRevenue);
+
+	JLabel lblRevenueTitle = new JLabel("Total Revenue");
+	lblRevenueTitle.setFont(new Font("Serif", Font.BOLD, 13));
+	lblRevenueTitle.setForeground(new Color(100, 100, 100));
+	lblRevenueTitle.setBounds(10, 15, 180, 20);
+	cardRevenue.add(lblRevenueTitle);
+
+	JLabel lblRevenueCount = new JLabel("RM0.00");
+	lblRevenueCount.setFont(new Font("Serif", Font.BOLD, 28));
+	lblRevenueCount.setForeground(new Color(40, 167, 69));
+	lblRevenueCount.setBounds(10, 40, 180, 45);
+	cardRevenue.add(lblRevenueCount);
+
+	// Total Staff Card
+	JPanel cardStaff = new JPanel(null);
+	cardStaff.setBounds(460, 75, 200, 100);
+	cardStaff.setBackground(cardColor);
+	cardStaff.setBorder(BorderFactory.createLineBorder(cardBorder, 2));
+	reportsPanel.add(cardStaff);
+
+	JLabel lblStaffTitle = new JLabel("Total Staff");
+	lblStaffTitle.setFont(new Font("Serif", Font.BOLD, 13));
+	lblStaffTitle.setForeground(new Color(100, 100, 100));
+	lblStaffTitle.setBounds(10, 15, 180, 20);
+	cardStaff.add(lblStaffTitle);
+
+	JLabel lblStaffCount = new JLabel("0");
+	lblStaffCount.setFont(new Font("Serif", Font.BOLD, 32));
+	lblStaffCount.setForeground(new Color(220, 53, 69));
+	lblStaffCount.setBounds(10, 40, 180, 45);
+	cardStaff.add(lblStaffCount);
+
+	// Total Customers Card
+	JPanel cardCustomer = new JPanel(null);
+	cardCustomer.setBounds(680, 75, 200, 100);
+	cardCustomer.setBackground(cardColor);
+	cardCustomer.setBorder(BorderFactory.createLineBorder(cardBorder, 2));
+	reportsPanel.add(cardCustomer);
+
+	JLabel lblCustomerTitle = new JLabel("Total Customers");
+	lblCustomerTitle.setFont(new Font("Serif", Font.BOLD, 13));
+	lblCustomerTitle.setForeground(new Color(100, 100, 100));
+	lblCustomerTitle.setBounds(10, 15, 180, 20);
+	cardCustomer.add(lblCustomerTitle);
+
+	JLabel lblCustomerCount = new JLabel("0");
+	lblCustomerCount.setFont(new Font("Serif", Font.BOLD, 32));
+	lblCustomerCount.setForeground(new Color(255, 165, 0));
+	lblCustomerCount.setBounds(10, 40, 180, 45);
+	cardCustomer.add(lblCustomerCount);
+
+	// ── Appointment Breakdown Table ────────────────────────────────────
+
+	JLabel lblApptBreakdown = new JLabel("Appointment Breakdown");
+	lblApptBreakdown.setFont(new Font("Serif", Font.BOLD, 16));
+	lblApptBreakdown.setBounds(20, 195, 250, 28);
+	reportsPanel.add(lblApptBreakdown);
+
+	String[] apptCols = {"Type", "Count"};
+	DefaultTableModel apptModel = new DefaultTableModel(apptCols, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+	JTable apptTable = new JTable(apptModel);
+	apptTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	apptTable.setRowHeight(28);
+	apptTable.getTableHeader().setFont(new Font("Serif", Font.BOLD, 14));
+	apptTable.setBackground(Color.WHITE);
+	apptTable.setGridColor(new Color(200, 220, 240));
+	apptTable.getColumnModel().getColumn(0).setPreferredWidth(200);
+	apptTable.getColumnModel().getColumn(1).setPreferredWidth(80);
+
+	JScrollPane apptScroll = new JScrollPane(apptTable);
+	apptScroll.setBounds(20, 228, 430, 160);
+	reportsPanel.add(apptScroll);
+
+	// ── Payment Breakdown Table ────────────────────────────────────────
+
+	JLabel lblPayBreakdown = new JLabel("Payment Breakdown");
+	lblPayBreakdown.setFont(new Font("Serif", Font.BOLD, 16));
+	lblPayBreakdown.setBounds(470, 195, 250, 28);
+	reportsPanel.add(lblPayBreakdown);
+
+	String[] payCols = {"Status", "Count", "Amount"};
+	DefaultTableModel payModel = new DefaultTableModel(payCols, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+	JTable payTable = new JTable(payModel);
+	payTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	payTable.setRowHeight(28);
+	payTable.getTableHeader().setFont(new Font("Serif", Font.BOLD, 14));
+	payTable.setBackground(Color.WHITE);
+	payTable.setGridColor(new Color(200, 220, 240));
+
+	JScrollPane payScroll = new JScrollPane(payTable);
+	payScroll.setBounds(470, 228, 480, 160);
+	reportsPanel.add(payScroll);
+
+	// ── Staff Breakdown Table ──────────────────────────────────────────
+
+	JLabel lblStaffBreakdown = new JLabel("Staff Breakdown");
+	lblStaffBreakdown.setFont(new Font("Serif", Font.BOLD, 16));
+	lblStaffBreakdown.setBounds(20, 405, 250, 28);
+	reportsPanel.add(lblStaffBreakdown);
+
+	String[] staffCols = {"Role", "Count"};
+	DefaultTableModel staffBreakModel = new DefaultTableModel(staffCols, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+	JTable staffBreakTable = new JTable(staffBreakModel);
+	staffBreakTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	staffBreakTable.setRowHeight(28);
+	staffBreakTable.getTableHeader().setFont(new Font("Serif", Font.BOLD, 14));
+	staffBreakTable.setBackground(Color.WHITE);
+	staffBreakTable.setGridColor(new Color(200, 220, 240));
+
+	JScrollPane staffBreakScroll = new JScrollPane(staffBreakTable);
+	staffBreakScroll.setBounds(20, 438, 430, 130);
+	reportsPanel.add(staffBreakScroll);
+
+	// ── Current Prices Table ───────────────────────────────────────────
+
+	JLabel lblPricesBreakdown = new JLabel("Current Service Prices");
+	lblPricesBreakdown.setFont(new Font("Serif", Font.BOLD, 16));
+	lblPricesBreakdown.setBounds(470, 405, 250, 28);
+	reportsPanel.add(lblPricesBreakdown);
+
+	String[] priceCols = {"Service", "Price"};
+	DefaultTableModel priceModel = new DefaultTableModel(priceCols, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+	JTable priceTable = new JTable(priceModel);
+	priceTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	priceTable.setRowHeight(28);
+	priceTable.getTableHeader().setFont(new Font("Serif", Font.BOLD, 14));
+	priceTable.setBackground(Color.WHITE);
+	priceTable.setGridColor(new Color(200, 220, 240));
+
+	JScrollPane priceScroll = new JScrollPane(priceTable);
+	priceScroll.setBounds(470, 438, 480, 130);
+	reportsPanel.add(priceScroll);
+
+	// ── Refresh Button ─────────────────────────────────────────────────
+
+	JButton btnRefresh = new JButton("Refresh Reports");
+	btnRefresh.setBounds(20, 585, 170, 38);
+	btnRefresh.setForeground(Color.WHITE);
+	FileManager.addHoverEffect(btnRefresh, new Color(52, 100, 160));
+	reportsPanel.add(btnRefresh);
+
+	// ── Load Data Helper ───────────────────────────────────────────────
+
+	Runnable refreshReports = () -> {
+	    // read data
+	    List<User> users               = FileManager.readUsers();              // ⬅ FileManager
+	    List<Appointment> appointments = FileManager.readAppointments();       // ⬅ FileManager
+	    List<Payment> payments         = FileManager.readPayments();           // ⬅ FileManager
+	    Map<String, Double> prices     = FileManager.readPrices();             // ⬅ FileManager
+
+	    if (users == null) users = new ArrayList<>();
+	    if (appointments == null) appointments = new ArrayList<>();
+	    if (payments == null) payments = new ArrayList<>();
+	    if (prices == null) prices = new HashMap<>();
+
+	    // ── Summary Cards ──
+	    long totalStaff = users.stream()
+	        .filter(u -> u.GetRoleIndex() != User.Customer).count();
+	    long totalCustomers = users.stream()
+	        .filter(u -> u.GetRoleIndex() == User.Customer).count();
+
+	    lblApptCount.setText(String.valueOf(appointments.size()));
+	    lblStaffCount.setText(String.valueOf(totalStaff));
+	    lblCustomerCount.setText(String.valueOf(totalCustomers));
+
+	    // ── Revenue ──
+	    double totalRevenue = 0;
+	    for (Payment p : payments) {
+	        if (p.getStatus()) totalRevenue += p.getPrice();                   // ⬅ paid only
+	    }
+	    lblRevenueCount.setText(FileManager.formatPrice(totalRevenue));        // ⬅ FileManager
+
+	    // ── Appointment Breakdown ──
+	    apptModel.setRowCount(0);
+	    long pending   = appointments.stream().filter(a -> "Pending".equals(a.getStatus())).count();
+	    long ongoing   = appointments.stream().filter(a -> "Ongoing".equals(a.getStatus())).count();
+	    long completed = appointments.stream().filter(a -> "Completed".equals(a.getStatus())).count();
+	    long normal    = appointments.stream().filter(a -> "Normal".equals(a.getAppointmentType())).count();
+	    long major     = appointments.stream().filter(a -> "Major".equals(a.getAppointmentType())).count();
+
+	    apptModel.addRow(new Object[]{"Pending",   pending});
+	    apptModel.addRow(new Object[]{"Ongoing",   ongoing});
+	    apptModel.addRow(new Object[]{"Completed", completed});
+	    apptModel.addRow(new Object[]{"Normal Service", normal});
+	    apptModel.addRow(new Object[]{"Major Service",  major});
+
+	    // ── Payment Breakdown ──
+	    payModel.setRowCount(0);
+	    long paidCount = 0; long unpaidCount = 0;
+	    double paidAmt = 0; double unpaidAmt = 0;
+	    for (Payment p : payments) {
+	        if (p.getStatus()) { paidCount++;   paidAmt   += p.getPrice(); }
+	        else               { unpaidCount++; unpaidAmt += p.getPrice(); }
+	    }
+	    payModel.addRow(new Object[]{"Paid",   paidCount,   FileManager.formatPrice(paidAmt)});   // ⬅ FileManager
+	    payModel.addRow(new Object[]{"Unpaid", unpaidCount, FileManager.formatPrice(unpaidAmt)}); // ⬅ FileManager
+
+	    // ── Staff Breakdown ──
+	    staffBreakModel.setRowCount(0);
+	    long managers     = users.stream().filter(u -> u.GetRoleIndex() == User.Manager).count();
+	    long counterStaff = users.stream().filter(u -> u.GetRoleIndex() == User.CounterStaff).count();
+	    long technicians  = users.stream().filter(u -> u.GetRoleIndex() == User.Technician).count();
+
+	    staffBreakModel.addRow(new Object[]{"Manager",       managers});
+	    staffBreakModel.addRow(new Object[]{"Counter Staff", counterStaff});
+	    staffBreakModel.addRow(new Object[]{"Technician",    technicians});
+
+	    // ── Prices Breakdown ──
+	    priceModel.setRowCount(0);
+	    for (Map.Entry<String, Double> entry : prices.entrySet()) {
+	        priceModel.addRow(new Object[]{
+	            entry.getKey(), FileManager.formatPrice(entry.getValue())      // ⬅ FileManager
+	        });
+	    }
+	};
+
+	refreshReports.run(); // load on start
+	btnRefresh.addActionListener(e -> refreshReports.run());
+	
+	
+	
+		
+		// ----------------------------------------- back to main btn-----------------------------------------
+		
+		btnBackPrices = new JButton("Back to Main Menu");    
+		btnBackPrices.setBounds(790, 660, 180, 40);
 		setPrices_panel.add(btnBackPrices);
 		
-		
-		staffPanel = new JPanel();
-		staffPanel.setLayout(null);
+		btnBackStaff = new JButton("Back to Main Menu");     
+		btnBackStaff.setBounds(790,660,180,40);
 		staffPanel.add(btnBackStaff);
 		
-		reportsPanel = new JPanel();
-		reportsPanel.setLayout(null);
-
-		          //btn
-		btnBackReports = new JButton("Back to Main Menu");
-		btnBackReports.setBounds(20, 20, 180, 40);
+	
+		
+		btnBackReports = new JButton("Back to Main Menu");    
+		btnBackReports.setBounds(790, 660, 180, 40);
 		reportsPanel.add(btnBackReports);
 
+		//feedback Panel
 		feedbackPanel = new JPanel();
 		feedbackPanel.setLayout(null);
-		    //btn
-		btnBackFeedback = new JButton("Back to Main Menu");
+		
+		btnBackFeedback = new JButton("Back to Main Menu");     
 		btnBackFeedback.setBounds(20, 20, 180, 40);
 		feedbackPanel.add(btnBackFeedback);
+		
+		
 	}
 
 	
@@ -182,8 +952,8 @@ public class ManagerPanel extends JPanel{
 		
 
 		
-		//
-		
+		//Set Prices action
+
 
 		frame.add(container);
 		frame.setVisible(true);
