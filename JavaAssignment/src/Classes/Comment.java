@@ -5,16 +5,18 @@ public class Comment implements Serializable{
 	private int id;
 	private int appointmentID;
 	private int type; //counterstaff / technician
+	private int rating; //1-5
 	private String commentText;
 	private boolean checked = false;
 	
 	public static final int CounterStaff = 0;
 	public static final int Technician = 1;
 	//has everything
-	public Comment(int id, int appointmentID, int type, String commentText) {
+	public Comment(int id, int appointmentID, int type, int rating, String commentText) {
 		this.id = id;
 		this.appointmentID = appointmentID;
 		this.type = type;
+		this.rating = rating;
 		this.commentText = commentText;
 	}
 	//default new create
@@ -22,6 +24,7 @@ public class Comment implements Serializable{
 		this.id = id;
 		this.appointmentID = appointmentID;
 		this.type = type;
+		this.rating = 0;
 		this.commentText = null;
 	}
 	
@@ -37,8 +40,16 @@ public class Comment implements Serializable{
 		return type;
 	}
 	
+	public int getRating(){
+		return rating;
+	}
+	
 	public String getCommentText() {
 		return commentText;
+	}
+	
+	public void setRating(int rating) {
+		this.rating = rating;
 	}
 	
 	public void setCommentText(String commentText) {
@@ -54,6 +65,6 @@ public class Comment implements Serializable{
 	}
 	
 	public String ToString() {
-		return "AppointmentID: " + appointmentID + ", Type: " + type + ", Comment: " + commentText;
+		return "AppointmentID: " + appointmentID + ", Type: " + type + ", Rating:" + rating + ", Comment: " + commentText;
 	}
 }

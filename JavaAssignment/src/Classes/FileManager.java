@@ -366,7 +366,7 @@ public abstract class FileManager {
 		writeAppointmentsInFile(appointments);
 	}
 	
-	public static void writeOrEditAppointment(Appointment appointment) {
+	public static void editAppointment(Appointment appointment) {
 	    List<Appointment> appointments = readAppointments();
 	    if (appointments == null) return;
 
@@ -377,8 +377,6 @@ public abstract class FileManager {
 	            return;
 	        }
 	    }
-	    appointments.add(appointment);
-	    writeAppointmentsInFile(appointments);
 	}
 	
 	public static List<Appointment> readAppointmentsSortedByDate() {
@@ -488,7 +486,7 @@ public abstract class FileManager {
 		writePaymentsInFile(payments);
 	}
 	
-	public static void writeOrEditPayment(Payment payment) {
+	public static void editPayment(Payment payment) {
 	    List<Payment> payments = readPayments();
 	    if (payments == null) return;
 	   //check payment exist, editing by replacing
@@ -500,9 +498,6 @@ public abstract class FileManager {
 	            return;
 	        }
 	    }
-	    // write payment if not exist
-	    payments.add(payment);
-	    writePaymentsInFile(payments);
 	}
 	
 	public static void removePayment(int id) {
@@ -561,7 +556,7 @@ public abstract class FileManager {
 		}
 	}
 	
-	public static void writeOrEditFeedback(Feedback feedback) {
+	public static void editFeedback(Feedback feedback) {
 	    List<Feedback> feedbacks = readFeedbacks();
 	    if (feedbacks == null) return;
 	   //check feedback exist, editing by replacing
@@ -573,9 +568,6 @@ public abstract class FileManager {
 	            return;
 	        }
 	    }
-	    // write feedback if not exist
-	    feedbacks.add(feedback);
-	    writeFeedbacksInFile(feedbacks);
 	}
 	
 	public static void initFeedbacksData(){
@@ -680,7 +672,7 @@ public abstract class FileManager {
 		writeCommentsInFile(comments);
 	}
 	
-	public static void writeOrEditComment(Comment comment) {
+	public static void editComment(Comment comment) {
 	    List<Comment> comments = readComments();
 	    if (comments == null) return;
 	   //comment exist, editing by replacing
@@ -692,9 +684,6 @@ public abstract class FileManager {
 	            return;
 	        }
 	    }
-	    // write comment if not exist
-	    comments.add(comment);
-	    writeCommentsInFile(comments);
 	}
 	
 	public static void removeComment(int appointmentId, int type) {
