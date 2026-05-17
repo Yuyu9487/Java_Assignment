@@ -665,22 +665,22 @@ public abstract class FileManager {
 	    if (comments == null) return;
 	   //comment exist, editing by replacing
 	    for (int i = 0; i < comments.size(); i++) {
-	    	Comment c = comments.get(i);
-	    	if (c.getAppointmentId() == comment.getAppointmentId() && c.getCommentType() == comment.getCommentType()) {
+	    	if (comments.get(i).getCommentId() == comment.getCommentId()) {
 	            comments.set(i, comment);
-	            writeCommentsInFile(comments);
-	            return;
+	            break;
 	        }
 	    }
+	    
+        writeCommentsInFile(comments);
 	}
 	
-	public static void removeComment(int appointmentId, int type) {
+	public static void removeComment(int commentID) {
 		List<Comment> comments = null;
 		comments = readComments();
 		if(comments == null) return;
 		
 		for(int i = 0; i < comments.size(); i++) {
-			if(comments.get(i).getAppointmentId() == appointmentId && comments.get(i).getCommentType() == type) {
+			if(comments.get(i).getCommentId() == commentID) {
 				comments.remove(i);
 				break;
 			}

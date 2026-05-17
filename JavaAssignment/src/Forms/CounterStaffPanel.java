@@ -460,18 +460,6 @@ public class CounterStaffPanel extends JPanel {
 		profilePasswordPanel.add(profileChangePasswordCancelButton);
 	}
 	
-	private DefaultTableModel loadCustomrTable(String filterName) {
-		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Price","Payment Status","Technician Name","Counter Staff Name"};
-		List<Appointment> appointments = FileManager.readAppointmentsSortedByDate();
-		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
-			@Override
-		    public boolean isCellEditable(int row, int column) {
-		        return false;
-		    }
-		};
-		return model;
-	}
-	
 	private void initializeComponentsCustomer() {
 		customerNameFilterLabel = new JLabel("Customer : ");
 		customerNameFilterLabel.setFont(DEFAULT_FONT);
@@ -498,7 +486,7 @@ public class CounterStaffPanel extends JPanel {
 		});
 		customerPanel.add(filterCustomerNameButton);
 		
-		customerTable = new JTable(loadCustomrTable(null));
+		customerTable = new JTable(user.getCustomrTable(null));
 		customerTable.setVisible(true);
 		customerTable.setRowSelectionAllowed(true);
 		customerTable.getTableHeader().setReorderingAllowed(false);
