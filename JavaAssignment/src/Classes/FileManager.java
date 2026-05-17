@@ -16,22 +16,26 @@ public abstract class FileManager {
 	private static final String paymentsPath = "datas/payments.dat";
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
-	private static final String pricesPath = "datas/prices.dat";     
-		
+	private static final String pricesPath = "datas/prices.dat";
+	
+// ----------------------- Form Function ----------------------- //
+	
 	public static Color changeColor(Color color, double factor) { //0.## for darker, 1.## for brighter
 	    int r = (int) (color.getRed()   * factor);
 	    int g = (int) (color.getGreen() * factor);
 	    int b = (int) (color.getBlue()  * factor);
 	    return new Color(r, g, b);
 	}
+
 	public static String formatPrice(double price) {
 		return "RM" + String.format("%.2f", price);
 	}
+
 	public static void addHoverEffect(JButton button, Color normal) { //default
 	    Color darker  = changeColor(normal, 0.8);
 	    addHoverEffect(button,normal,darker);
 	}
-	
+
 	public static void addHoverEffect(JButton button, Color normal, Color hover ) { //custom hover color
 	    button.setBackground(normal);
 	    button.setFocusPainted(false);
@@ -52,12 +56,12 @@ public abstract class FileManager {
 	        }
 	    });
 	}
-	
+
 	public static void addPanelEffect(JPanel panel, Color normal) { //default for panel
 	    Color darker  = changeColor(normal, 0.8);
 	    addPanelEffect(panel,normal,darker);
 	}
-	
+
 	public static void addPanelEffect(JPanel panel, Color normal, Color hover ) { //custom hover color
 		panel.setBackground(normal);
 		panel.setOpaque(true);
@@ -77,14 +81,14 @@ public abstract class FileManager {
 	        }
 	    });
 	}
-	
+
 	public static void loadLabelImages(String filePath, ImageIcon imageIcon, JLabel label) {
 		imageIcon = new ImageIcon(filePath); //imageIcon can be put directly in JLabel
 		Image scaledImage = imageIcon.getImage(); //Convert to Image to auto resize
 		scaledImage = scaledImage.getScaledInstance(label.getWidth(), label.getHeight(), Image.SCALE_SMOOTH);
 		label.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
 	}
-	
+
 	public static void loadButtonImages(String filePath, ImageIcon imageIcon, JButton button) {
 		imageIcon = new ImageIcon(filePath); //imageIcon can be put directly in JLabel
 		Image scaledImage = imageIcon.getImage(); //Convert to Image to auto resize
@@ -92,7 +96,72 @@ public abstract class FileManager {
 		button.setIcon(new ImageIcon(scaledImage)); //convert back to imageIcon to use
 	}
 	
+// ----------------------- Validation Function ----------------------- //
+	
+	public static Boolean checkRepeatingEmail(String email) {
+		List<User> users = FileManager.readUsers();
+		for(User u : users) {
+			if (u.GetEmail().equals(email)) {
+				JOptionPane.showMessageDialog(null, "Email is already in use!", "Failed!", 2);
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	public static Boolean checkRepeatingEmailOtherThanUser(User editingUser, String newEmail) {
+		List<User> users = FileManager.readUsers();
+		for(User u : users) {
+			if (u.GetEmail().equals(newEmail) && u.GetId() != (editingUser.GetId())) {
+				JOptionPane.showMessageDialog(null, "Email is already in use!", "Failed!", 2);
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	public static Boolean checkValidName(String name) {
+		if (name.isBlank()){
+			JOptionPane.showMessageDialog(null, "Please enter name!", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkValidEmail(String email) {
+		if (email.isBlank() || !email.contains("@") || !email.contains(".")){
+			JOptionPane.showMessageDialog(null, "Please enter a valid email format containing @ and .", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkValidPassword(String password) {
+		if (password.isBlank()){
+			JOptionPane.showMessageDialog(null, "Passwords can't be empty!", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkSamePassword(String Password1, String Password2) {
+		if (Password1.isBlank() || Password2.isBlank() || !Password1.equals(Password2)){
+			JOptionPane.showMessageDialog(null, "Passwords must be the same and can't be empty!", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
+	
+	public static Boolean checkValidContact(String contact) {
+		if (contact.isBlank() || !contact.matches("\\d+")){
+			JOptionPane.showMessageDialog(null, "Contact number must only contains digits.", "Failed!", 2);
+			return false;
+		}
+		else {return true;}
+	}
 
+// ----------------------- File Function ----------------------- //
+	
 	private static void writeUsersInFile(List<User> users) {
 		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(usersPath))){
 			oos.writeObject(users);
@@ -101,41 +170,7 @@ public abstract class FileManager {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-	}
-	
-//-----------------------------------------Manager---------------------------------------------------------------------	
-	
-	private static void writePricesInFile(Map<String, Double> prices) {
-	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
-	        oos.writeObject(prices);
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-	}
-
-	public static Map<String, Double> readPrices(){
-	    Map<String, Double> prices = null;
-	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
-	        Object object = ois.readObject();
-	        prices = (Map<String, Double>) object;
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (ClassNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-	    return prices;
-	}
-
-	public static void writePrices(Map<String, Double> prices) {
-	    FileManager.writePricesInFile(prices);
-	}
-		
-//-----------------------------------------Manager---------------------------------------------------------------------
-	
+	}	
 	
 	public static void initUsersData(){
 		writeUsersInFile(new ArrayList<User>());
@@ -174,10 +209,11 @@ public abstract class FileManager {
 	    for (int i = 0; i < users.size(); i++) {
 	        if (users.get(i).GetId() == user.GetId()) {
 	        	users.set(i, user);
-	            writeUsersInFile(users);
-	            return;
+	            break;
 	        }
 	    }
+
+		writeUsersInFile(users);
 	}
 	
 	public static void removeUser(int id) {
@@ -185,75 +221,14 @@ public abstract class FileManager {
 		users = readUsers();
 		if(users == null) return;
 		
-		for(int i = 0; i < users.size(); i++) {
-			if(users.get(i).GetId() == id) {
-				users.remove(i);
-				break;
-			}
-		}
+		for (int i = 0; i < users.size(); i++) {
+	        if (users.get(i).GetId() == id) {
+	        	users.remove(i);
+	            break;
+	        }
+	    }
 		
 		writeUsersInFile(users);
-	}
-	
-	public static Boolean checkRepeatingEmail(String email) {
-		List<User> users = FileManager.readUsers();
-		for(User u : users) {
-			if (u.GetEmail().equals(email)) {
-				JOptionPane.showMessageDialog(null, "Email is already in use!", "Failed!", 2);
-				return false;
-			}
-		}
-		return true;
-	}
-	
-	public static Boolean checkRepeatingEmailOtherThanUser(User editingUser, String newEmail) {
-		List<User> users = FileManager.readUsers();
-		for(User u : users) {
-			if (u.GetEmail().equals(newEmail) && u.GetId() != (editingUser.GetId())) {
-				JOptionPane.showMessageDialog(null, "Email is already in use!", "Failed!", 2);
-				return false;
-			}
-		}
-		return true;
-	}
-	
-	public static Boolean checkValidName(String name) {
-		if (name.isBlank()){
-			JOptionPane.showMessageDialog(null, "Please enter name!", "Failed!", 2);
-			return false;
-		}
-		else {return true;}
-	}
-	public static Boolean checkValidEmail(String email) {
-		if (email.isBlank() || !email.contains("@") || !email.contains(".")){
-			JOptionPane.showMessageDialog(null, "Please enter a valid email format containing @ and .", "Failed!", 2);
-			return false;
-		}
-		else {return true;}
-	}
-	
-	public static Boolean checkValidPassword(String password) {
-		if (password.isBlank()){
-			JOptionPane.showMessageDialog(null, "Passwords can't be empty!", "Failed!", 2);
-			return false;
-		}
-		else {return true;}
-	}
-	
-	public static Boolean checkSamePassword(String Password1, String Password2) {
-		if (Password1.isBlank() || Password2.isBlank() || !Password1.equals(Password2)){
-			JOptionPane.showMessageDialog(null, "Passwords must be the same and can't be empty!", "Failed!", 2);
-			return false;
-		}
-		else {return true;}
-	}
-	
-	public static Boolean checkValidContact(String contact) {
-		if (contact.isBlank() || !contact.matches("\\d+")){
-			JOptionPane.showMessageDialog(null, "Contact number must only contains digits.", "Failed!", 2);
-			return false;
-		}
-		else {return true;}
 	}
 	
 	public static User login(String email, String password) {
@@ -261,7 +236,6 @@ public abstract class FileManager {
 		for(User u : users) {
 			if (u.GetEmail().equals(email)) {
 				if (u.GetPassword().equals(password)) {
-					
 					return u;
 				}
 				else {
@@ -272,7 +246,6 @@ public abstract class FileManager {
 		}
 		JOptionPane.showMessageDialog(null, "User doesn't exist!", "Login Failed!", 2);
 		return null;
-		
 	}
 	
 	public static int getUserNextID() {
@@ -291,7 +264,6 @@ public abstract class FileManager {
 			if(!foundID) break;
 			id ++;
 		}
-		
 		return id;
 	}
 	
@@ -373,10 +345,11 @@ public abstract class FileManager {
 	    for (int i = 0; i < appointments.size(); i++) {
 	        if (appointments.get(i).getAppointmentId() == appointment.getAppointmentId()) {
 	            appointments.set(i, appointment);
-	            writeAppointmentsInFile(appointments);
-	            return;
+	            break;
 	        }
 	    }
+	    
+        writeAppointmentsInFile(appointments);
 	}
 	
 	public static List<Appointment> readAppointmentsSortedByDate() {
@@ -406,16 +379,16 @@ public abstract class FileManager {
 		appointments = readAppointments();
 		if(appointments == null) return;
 		
-//		for(int i = 0; i < appointments.size(); i++) {
-//			if(appointments.get(i).GetId() == id) {
-//				appointments.remove(i);
-//				break;
-//			}
-//		}
-
-		writeAppointmentsInFile(appointments);
+		for (int i = 0; i < appointments.size(); i++) {
+	        if (appointments.get(i).getAppointmentId() == id) {
+	            appointments.remove(i);
+	            break;
+	        }
+	    }
+	    
+        writeAppointmentsInFile(appointments);
 	}
-//payment
+
 	public static int getPaymentNextID() {
 		List<Payment> payments = null;
 		payments = readPayments();
@@ -489,15 +462,15 @@ public abstract class FileManager {
 	public static void editPayment(Payment payment) {
 	    List<Payment> payments = readPayments();
 	    if (payments == null) return;
-	   //check payment exist, editing by replacing
+	    
 	    for (int i = 0; i < payments.size(); i++) {
-	    	Payment p = payments.get(i);
-	    	if (p.getPaymentId() == payment.getPaymentId()) {
-	    		payments.set(i, payment);
-	            writePaymentsInFile(payments);
-	            return;
+	        if (payments.get(i).getAppointmentId() == payment.getAppointmentId()) {
+	        	payments.set(i, payment);
+	            break;
 	        }
 	    }
+
+        writePaymentsInFile(payments);
 	}
 	
 	public static void removePayment(int id) {
@@ -559,15 +532,15 @@ public abstract class FileManager {
 	public static void editFeedback(Feedback feedback) {
 	    List<Feedback> feedbacks = readFeedbacks();
 	    if (feedbacks == null) return;
-	   //check feedback exist, editing by replacing
+	    
 	    for (int i = 0; i < feedbacks.size(); i++) {
-	    	Feedback f = feedbacks.get(i);
-	    	if (f.getFeedbackId() == feedback.getFeedbackId()) {
-	    		feedbacks.set(i, feedback);
-	            writeFeedbacksInFile(feedbacks);
-	            return;
+	        if (feedbacks.get(i).getFeedbackId() == feedback.getFeedbackId()) {
+	        	feedbacks.set(i, feedback);
+	            break;
 	        }
 	    }
+	    
+        writeFeedbacksInFile(feedbacks);
 	}
 	
 	public static void initFeedbacksData(){
@@ -597,6 +570,21 @@ public abstract class FileManager {
 		if(feedbacks == null) return;
 		feedbacks.add(feedback);
 		
+		writeFeedbacksInFile(feedbacks);
+	}
+	
+	public static void removeFeedback(int id) {
+		List<Feedback> feedbacks = null;
+		feedbacks = readFeedbacks();
+		if(feedbacks == null) return;
+		
+		for(int i = 0; i < feedbacks.size(); i++) {
+			if(feedbacks.get(i).getFeedbackId() == id) {
+				feedbacks.remove(i);
+				break;
+			}
+		}
+
 		writeFeedbacksInFile(feedbacks);
 	}
 	
@@ -700,5 +688,33 @@ public abstract class FileManager {
 		
 		writeCommentsInFile(comments);
 	}
+	
+	private static void writePricesInFile(Map<String, Double> prices) {
+	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
+	        oos.writeObject(prices);
+	    } catch (FileNotFoundException e) {
+	        e.printStackTrace();
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	    }
+	}
 
+	public static Map<String, Double> readPrices(){
+	    Map<String, Double> prices = null;
+	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
+	        Object object = ois.readObject();
+	        prices = (Map<String, Double>) object;
+	    } catch (FileNotFoundException e) {
+	        e.printStackTrace();
+	    } catch (ClassNotFoundException e) {
+	        e.printStackTrace();
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	    }
+	    return prices;
+	}
+
+	public static void writePrices(Map<String, Double> prices) {
+	    FileManager.writePricesInFile(prices);
+	}
 }
