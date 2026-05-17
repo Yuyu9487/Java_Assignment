@@ -117,6 +117,8 @@ public class CustomerPanel  extends JPanel {
 	private JLabel commentName;
 	private JLabel commentEmail;
 	private JLabel commentContact;
+	private JLabel commentRatingLabel;
+	private JLabel commentRating;
 	private JLabel commentTextLabel;
 	private JTextArea commentText;
 	
@@ -176,25 +178,25 @@ public class CustomerPanel  extends JPanel {
 			activePanel = clickedPanel;
 			activePanel.setVisible(true);
 		}
-		//changes icon
-		if (activePanel == paymentPanel || activePanel == makePaymentPanel) {
-			FileManager.loadLabelImages("src/Images/payment.png",menuImage,menuImageLabel);
-		}
-		else if (activePanel == notificationPanel || activePanel == notificationPanel) {
-			FileManager.loadLabelImages("src/Images/notification.png",menuImage,menuImageLabel);
-		}
-		else if (activePanel == appointmentPanel) {
-			FileManager.loadLabelImages("src/Images/appointment.png",menuImage,menuImageLabel);
-		}
-		else if (activePanel == commentPanel || activePanel == feedbackPanel) {
-			FileManager.loadLabelImages("src/Images/comment.png",menuImage,menuImageLabel);
-		}
-		else if (activePanel == profilePanel || activePanel == profilePanel) {
-			FileManager.loadLabelImages("src/Images/customer.png",menuImage,menuImageLabel);
-		}
-		else {
-			FileManager.loadLabelImages("src/Images/logo.png",menuImage,menuImageLabel);
-		}
+//		//changes icon
+//		if (activePanel == paymentPanel || activePanel == makePaymentPanel) {
+//			FileManager.loadLabelImages("src/Images/payment.png",menuImage,menuImageLabel);
+//		}
+//		else if (activePanel == notificationPanel || activePanel == notificationPanel) {
+//			FileManager.loadLabelImages("src/Images/notification.png",menuImage,menuImageLabel);
+//		}
+//		else if (activePanel == appointmentPanel) {
+//			FileManager.loadLabelImages("src/Images/appointment.png",menuImage,menuImageLabel);
+//		}
+//		else if (activePanel == commentPanel || activePanel == feedbackPanel) {
+//			FileManager.loadLabelImages("src/Images/comment.png",menuImage,menuImageLabel);
+//		}
+//		else if (activePanel == profilePanel || activePanel == profilePanel) {
+//			FileManager.loadLabelImages("src/Images/customer.png",menuImage,menuImageLabel);
+//		}
+//		else {
+//			FileManager.loadLabelImages("src/Images/logo.png",menuImage,menuImageLabel);
+//		}
 	}
 	//main initializing
 	private void initializeComponents(User customer) { 
@@ -384,7 +386,7 @@ public class CustomerPanel  extends JPanel {
 					notificationImagePath.add("src/Images/notificationInfo.png");
 					notificationAppointment.add(a);
 					a.setChecked1(true); //only updates when appointment is done
-					FileManager.writeOrEditAppointment(a);
+					FileManager.editAppointment(a);
 				}
 				else if (a.getStatus().equals("Ongoing")) {//always notify if its ongoing
 					notificationHeader.add("Appointment Ongoing!");
@@ -400,7 +402,7 @@ public class CustomerPanel  extends JPanel {
 						notificationAppointment.add(a);
 						a.setChecked1(true); //in case user never logged in since appointment creation
 						a.setChecked2(true); //only updates when appointment is done
-						FileManager.writeOrEditAppointment(a);
+						FileManager.editAppointment(a);
 					}
 					//notify if a new feedback is given
 					if(feedback.hasChecked() == false && !feedback.getFeedback().equals(feedback.HAVENT)) {
@@ -409,7 +411,7 @@ public class CustomerPanel  extends JPanel {
 						notificationImagePath.add("src/Images/message.png");
 						notificationAppointment.add(a);
 						feedback.setChecked(true); 
-						FileManager.writeOrEditFeedback(feedback);
+						FileManager.editFeedback(feedback);
 					}
 					//always notify asking to pay
 					if (!payment.getStatus()) {
@@ -1072,7 +1074,7 @@ public class CustomerPanel  extends JPanel {
 				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));			
 				Comment newComment = FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex());
                 newComment.setCommentText(commentText.getText());
-                FileManager.writeOrEditComment(newComment);
+                FileManager.editComment(newComment);
                 appointmentTable.setModel(loadAppointmentInfo(customer));//update the table
                 setAppointmentColumnWidth();
                 changeActivePanel(appointmentPanel);
@@ -1186,7 +1188,7 @@ public class CustomerPanel  extends JPanel {
 	                newPayment.setStatus(true);//set to true
 	                newPayment.setPaymentDate(new DateTime());//records the payment date
 	                newPayment.setPaymentMethod((String) makePaymentMethodCb.getSelectedItem());
-	                FileManager.writeOrEditPayment(newPayment);
+	                FileManager.editPayment(newPayment);
 		        }
 				appointmentTable.setModel(loadAppointmentInfo(customer));//updates appointment table
 				paymentTable.setModel(loadPaymentInfo(customer));//updates payment table
