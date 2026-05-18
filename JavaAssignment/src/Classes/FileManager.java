@@ -329,13 +329,17 @@ public abstract class FileManager {
 		return appointments;
 	}
 	
-	public static void writeAppointment(Appointment appointment) {
+	public static void writeAppointment(Appointment appointment, double price) {
 		List<Appointment> appointments = null;
 		appointments = readAppointments();
 		if(appointments == null) return;
 		appointments.add(appointment);
 
 		writeAppointmentsInFile(appointments);
+		FileManager.writePayment(new Payment(FileManager.getPaymentNextID(), appointment.getAppointmentId(), appointment.getCustomerId(), price));
+		FileManager.writeFeedback(new Feedback(FileManager.getFeedbackNextID(),appointment.getAppointmentId(),appointment.getTechnicianId()));
+		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), appointment.getAppointmentId(), 0));
+		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), appointment.getAppointmentId(), 1));
 	}
 	
 	public static void editAppointment(Appointment appointment) {
