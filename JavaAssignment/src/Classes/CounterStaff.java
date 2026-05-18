@@ -67,4 +67,43 @@ public class CounterStaff extends User{
 		}
 		return model;
 	}
+	
+	public DefaultTableModel getAppointmentTable(String filterName, String appointmentStatus, String paymentStatus){
+		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Price","Payment Status","Customer Name","Technician Name"};
+		List<Appointment> appointments = FileManager.readAppointmentsSortedByDate();
+		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
+			@Override
+		    public boolean isCellEditable(int row, int column) {
+		        return false;
+		    }
+		};
+		for (Appointment appointment : appointments) {
+			// filter function
+			if (appointment.getCounterStaffId() == this.GetId()) {
+				Payment payment = FileManager.getPaymentByAppointmentId(appointment.getAppointmentId());
+				if ((appointmentStatus != "Any" && !appointmentStatus.equals(appointment.getStatus())) ||
+						(paymentStatus != "Any" && !paymentStatus.equals(payment.getStatusAsString()))) {
+					continue;
+				}
+				if(filterName != null && !filterName.isBlank()) {
+					User customer = FileManager.readUserById(appointment.getCustomerId());
+					if(!customer.GetName().contains(filterName)) continue;
+				}
+				
+				model.addRow(new Object[] {
+						appointment.getAppointmentId(),
+						appointment.getDate().getDate(),
+						appointment.getDate().getTime(),
+						appointment.getNumberPlate(),
+						appointment.getAppointmentType(),
+						appointment.getStatus(),
+						FileManager.formatPrice(payment.getPrice()),
+						payment.getStatusAsString(),
+						FileManager.readUserById(appointment.getCustomerId()).GetName(),
+						FileManager.readUserById(appointment.getTechnicianId()).GetName(),
+					});	
+			}
+		}
+		return model;
+	}
 }
