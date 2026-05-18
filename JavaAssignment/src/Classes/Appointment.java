@@ -23,11 +23,6 @@ public class Appointment implements Serializable {
 		this.appointment_type = appointment_type;
 		this.status = "Pending";
 		this.date = date;
-		FileManager.writeAppointment(this);
-		FileManager.writePayment(new Payment(FileManager.getPaymentNextID(), this.appointment_id, customer, price));
-		FileManager.writeFeedback(new Feedback(FileManager.getFeedbackNextID(),this.appointment_id,this.technician_id));
-		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), this.appointment_id, 0));
-		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), this.appointment_id, 1));
 	}
 	
 	//use when already created payment, comment and feedback(those depend on appointment)

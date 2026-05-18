@@ -139,11 +139,10 @@ public class HomePanel extends JPanel{
 						new CounterStaffPanel(userLogin);
 						break;
 					case User.Technician:
-						new TechnicianPanel(userLogin);
+						new TechnicianPanel((Technician)userLogin);
 						break;
 					case User.Customer:
-						new CustomerPanel(userLogin);
-						break;
+						new CustomerPanel((Customer)userLogin);
 					}
 					JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this); //to close the home window
 					frame.dispose();

@@ -149,7 +149,9 @@ public class CustomerPanel  extends JPanel {
 	private JLabel paymentTitleLabel;
 	private JLabel paymentDescriptionLabel;
 	
-	public CustomerPanel(User customer) {
+	private Customer customer;
+	
+	public CustomerPanel(Customer customer) {
 		JFrame window = new JFrame();
 		window.setTitle("Customer");
 		window.setSize(WIDTH, HEIGHT);
@@ -161,7 +163,8 @@ public class CustomerPanel  extends JPanel {
 		this.setBackground(BACKGROUND_COLOR);
 		this.setSize(WIDTH, HEIGHT);
 		this.setLayout(null);
-		initializeComponents(customer);
+		this.customer = customer;
+		initializeComponents();
 		window.add(this);
 		window.setVisible(true);
 	}
@@ -201,7 +204,7 @@ public class CustomerPanel  extends JPanel {
 //		}
 	}
 	//main initializing
-	private void initializeComponents(User customer) { 
+	private void initializeComponents() { 
 		// ImageIcon
 		menuImage = new ImageIcon();
 		menuImageLabel = new JLabel();
@@ -336,20 +339,20 @@ public class CustomerPanel  extends JPanel {
 		});
 		menuPanel.add(logoutButton);
 		//initialize everything
-		initializeNotification(customer);
+		initializeNotification();
 		changeActivePanel(notificationPanel);
-		initializeComponentsProfile(customer);
-		initializeComponentsProfilePassword(customer);
-		loadProfileInfo(customer);
-		initializeComponentsPayment(customer);
-		initializeComponentsAppointment(customer);
-		initializeComponentsFeedback(customer);
-		initializeComponentsComment(customer);
-		initializeComponentsMakePayment(customer);
+		initializeComponentsProfile();
+		initializeComponentsProfilePassword();
+		loadProfileInfo();
+		initializeComponentsPayment();
+		initializeComponentsAppointment();
+		initializeComponentsFeedback();
+		initializeComponentsComment();
+		initializeComponentsMakePayment();
 		FileManager.loadLabelImages("src/Images/logo.png",menuImage,menuImageLabel);
 	}
 	//notification, initialize basic components
-	private void initializeNotification(User customer) {
+	private void initializeNotification() {
 		notificationTitleLabel = new JLabel("Notification");
 		notificationTitleLabel.setLocation(20,0);
 		notificationTitleLabel.setSize(200,50);
@@ -365,14 +368,14 @@ public class CustomerPanel  extends JPanel {
 		FileManager.loadButtonImages("src/Images/refresh.png", notificationRefreshImage, notificationRefreshButton);
 		notificationRefreshButton.addActionListener(e -> {
 	        notificationPanel.remove(notificationScroll);
-			loadNotification(customer);
+			loadNotification();
 		});
 		notificationPanel.add(notificationRefreshButton);
 		
-		loadNotification(customer);
+		loadNotification();
 	}
 	//load notification
-	private void loadNotification(User customer) {
+	private void loadNotification() {
 		List<Appointment> appointments = FileManager.readAppointments();
 		List<String> notificationHeader = new ArrayList<String>(); //header
 		List<String> notificationDetail = new ArrayList<String>(); //details
@@ -504,7 +507,7 @@ public class CustomerPanel  extends JPanel {
 		notificationPanel.add(notificationScroll);
 	}
 	// Profile Panel Components
-	private void initializeComponentsProfile(User customer) {
+	private void initializeComponentsProfile() {
 		profileTitleLabel = new JLabel("Profile");
 		profileTitleLabel.setLocation(20,0);
 		profileTitleLabel.setSize(200,50);
@@ -582,18 +585,8 @@ public class CustomerPanel  extends JPanel {
 		FileManager.addHoverEffect(profileSaveButton, BUTTON_COLOR);
 		profileSaveButton.setVisible(false);
 		profileSaveButton.addActionListener(e ->{//check format
-			if (!FileManager.checkValidName(profileTbName.getText())) {return;}
-			else if (!FileManager.checkValidEmail(profileTbEmail.getText())) {return;}
-			else if (!FileManager.checkValidContact(profileTbContact.getText())) {return;}
-			else if (!FileManager.checkRepeatingEmailOtherThanUser(customer,profileTbEmail.getText())) {return;}
-			else {
-				customer.SetName(profileTbName.getText());
-				customer.SetContact(profileTbContact.getText());
-				customer.SetEmail(profileTbEmail.getText());
-				FileManager.editUser(customer); //update
-				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", 1);
-				changeVisibilityForProfile();
-			}
+			customer.editUser(profileTbName.getText(), profileTbContact.getText(), profileTbEmail.getText());
+			changeVisibilityForProfile();
 		});
 		profilePanel.add(profileSaveButton);
 		//cancel any changes
@@ -605,7 +598,7 @@ public class CustomerPanel  extends JPanel {
 		FileManager.addHoverEffect(profileCancelButton, BUTTON_COLOR);
 		profileCancelButton.addActionListener(e ->{
 			changeVisibilityForProfile();
-			loadProfileInfo(customer);
+			loadProfileInfo();
 		});
 		profilePanel.add(profileCancelButton);
 		//opens change password panel
@@ -631,7 +624,7 @@ public class CustomerPanel  extends JPanel {
 		profileChangePasswordButton.setVisible(!profileChangePasswordButton.isVisible());
 	}
 	//ChangePassword Panel
-	private void initializeComponentsProfilePassword(User customer) {
+	private void initializeComponentsProfilePassword() {
 		profilePasswordTitleLabel = new JLabel("Profile");
 		profilePasswordTitleLabel.setLocation(20,0);
 		profilePasswordTitleLabel.setSize(200,50);
@@ -681,18 +674,10 @@ public class CustomerPanel  extends JPanel {
 		profileChangePasswordSaveButton.setVisible(true);
 		FileManager.addHoverEffect(profileChangePasswordSaveButton, BUTTON_COLOR);
 		profileChangePasswordSaveButton.addActionListener(e ->{
-			if (!FileManager.checkSamePassword(profileTbPassword1.getText(), profileTbPassword2.getText())){return;}
-			else {
-				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", 2) ==0) {
-					customer.SetPassword(profileTbPassword1.getText());
-					FileManager.editUser(customer);//update
-					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", 1);
-					changeActivePanel(profilePanel);;
-					profileTbPassword1.setText(null);//resets
-					profileTbPassword2.setText(null);
-				}
-				//nothing happens if clicked no in message box
-			}
+			customer.editPassword(profileTbPassword1.getText(), profileTbPassword2.getText());
+			changeActivePanel(profilePanel);;
+			profileTbPassword1.setText(null);//resets
+			profileTbPassword2.setText(null);
 		});
 		profilePasswordPanel.add(profileChangePasswordSaveButton);
 		//cancel any changes
@@ -704,21 +689,21 @@ public class CustomerPanel  extends JPanel {
 		FileManager.addHoverEffect(profileChangePasswordCancelButton, BUTTON_COLOR);
 		profileChangePasswordCancelButton.addActionListener(e ->{
 			changeActivePanel(profilePanel);
-			loadProfileInfo(customer);
+			loadProfileInfo();
 			profileTbPassword1.setText(null);//reset
 			profileTbPassword2.setText(null);
 		});
 		profilePasswordPanel.add(profileChangePasswordCancelButton);
 	}
 	//load customer's profile details
-	private void loadProfileInfo(User customer) {
+	private void loadProfileInfo() {
 		profileTbName.setText(customer.GetName());
 		profileTbEmail.setText(customer.GetEmail());
 		profileTbContact.setText(customer.GetContact());
 	}
 	//initialize basic components for payment
-	private void initializeComponentsPayment(User customer) {
-		paymentTable = new JTable(loadPaymentInfo(customer));
+	private void initializeComponentsPayment() {
+		paymentTable = new JTable(customer.loadPaymentInfo());
 		paymentTable.setVisible(true);
 		paymentTable.setEnabled(false);//prevent changes
 		paymentTable.getTableHeader().setReorderingAllowed(false); //prevent user reorder the column
@@ -747,24 +732,6 @@ public class CustomerPanel  extends JPanel {
 		paymentDescriptionLabel.setVisible(true);
 		paymentPanel.add(paymentDescriptionLabel);
 	}
-	//loading all payment info
-	private DefaultTableModel loadPaymentInfo(User customer) {
-		String[] column = {"Appointment ID","Number Plate","Payment Method","Payment Time","Price"};
-		List<Payment> payments = FileManager.readPayments();
-		DefaultTableModel model = new DefaultTableModel(column,0);
-		for (Payment payment : payments) {
-			if (payment.getCustomerId() == customer.GetId() && payment.getStatus() == true) {
-				model.addRow(new Object[] {
-					payment.getAppointmentId(),
-					FileManager.readAppointmentById(payment.getAppointmentId()).getNumberPlate(),
-					payment.getPaymentMethod(),
-					payment.getPaymentDate().getFullTime(),
-					FileManager.formatPrice(payment.getPrice())
-				});
-			}
-		}
-		return model;
-	}
 	//as updating payment will reset the column width, calling this will set the column width
 	private void setPaymentColumnWidth() {
 		paymentTable.getColumnModel().getColumn(0).setPreferredWidth(45);
@@ -774,7 +741,7 @@ public class CustomerPanel  extends JPanel {
 		paymentTable.getColumnModel().getColumn(4).setPreferredWidth(40);
 	}
 	//Appointment
-	private void initializeComponentsAppointment(User customer) {
+	private void initializeComponentsAppointment() {
 		//Filter appointment status
 		String[] filter1 = {"Any","Completed","Ongoing","Pending"};
 		appointmentFilter1 = new JComboBox<>(filter1);
@@ -784,7 +751,7 @@ public class CustomerPanel  extends JPanel {
 		appointmentFilter1.setVisible(true);
 		appointmentFilter1.setBackground(BACKGROUND_COLOR);
 		appointmentFilter1.addActionListener(e -> {
-			appointmentTable.setModel(loadAppointmentInfo(customer));
+			appointmentTable.setModel(customer.loadAppointmentInfo((String)appointmentFilter1.getSelectedItem(),(String)appointmentFilter2.getSelectedItem()));
 			setAppointmentColumnWidth();
 		});
 		appointmentPanel.add(appointmentFilter1);
@@ -797,12 +764,12 @@ public class CustomerPanel  extends JPanel {
 		appointmentFilter2.setVisible(true);
 		appointmentFilter2.setBackground(BACKGROUND_COLOR);
 		appointmentFilter2.addActionListener(e -> {
-			appointmentTable.setModel(loadAppointmentInfo(customer));
+			appointmentTable.setModel(customer.loadAppointmentInfo((String)appointmentFilter1.getSelectedItem(),(String)appointmentFilter2.getSelectedItem()));
 			setAppointmentColumnWidth();
 		});
 		appointmentPanel.add(appointmentFilter2);
 		
-		appointmentTable = new JTable(loadAppointmentInfo(customer));
+		appointmentTable = new JTable(customer.loadAppointmentInfo((String)appointmentFilter1.getSelectedItem(),(String)appointmentFilter2.getSelectedItem()));
 		appointmentTable.setVisible(true);
 		appointmentTable.setRowSelectionAllowed(true);
 		appointmentTable.getTableHeader().setReorderingAllowed(false);
@@ -853,43 +820,8 @@ public class CustomerPanel  extends JPanel {
 		appointmentTable.getColumnModel().getColumn(8).setPreferredWidth(120);
 		appointmentTable.getColumnModel().getColumn(9).setPreferredWidth(120);
 	}
-	//load appointment
-	private DefaultTableModel loadAppointmentInfo (User customer) {
-		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Price","Payment Status","Technician Name","Counter Staff Name"};
-		List<Appointment> appointments = FileManager.readAppointmentsSortedByDate();
-		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
-			@Override
-		    public boolean isCellEditable(int row, int column) {
-		        return false;
-		    }
-		};
-		for (Appointment appointment : appointments) {
-			Payment payment = FileManager.getPaymentByAppointmentId(appointment.getAppointmentId());
-			if (appointment.getCustomerId() == customer.GetId()) {//filter
-				if (!appointmentFilter1.getSelectedItem().equals("Any") && !appointmentFilter1.getSelectedItem().equals(appointment.getStatus()) ) {
-					continue;
-				}
-				if (!appointmentFilter2.getSelectedItem().equals("Any") && !appointmentFilter2.getSelectedItem().equals(payment.getStatusAsString())) {
-					continue;
-				}
-				model.addRow(new Object[] {
-						appointment.getAppointmentId(),
-						appointment.getDate().getDate(),
-						appointment.getDate().getTime(),
-						appointment.getNumberPlate(),
-						appointment.getAppointmentType(),
-						appointment.getStatus(),
-						FileManager.formatPrice(payment.getPrice()),
-						payment.getStatusAsString(),
-						FileManager.readUserById(appointment.getTechnicianId()).GetName(),
-						FileManager.readUserById(appointment.getCounterStaffId()).GetName(),
-					});	
-			}
-		}
-		return model;
-	}	
 	//Feedback
-	private void initializeComponentsFeedback(User customer) {
+	private void initializeComponentsFeedback() {
 		feedbackTitleLabel = new JLabel("Feedback");
 		feedbackTitleLabel.setLocation(20,0);
 		feedbackTitleLabel.setSize(200,50);
@@ -965,7 +897,7 @@ public class CustomerPanel  extends JPanel {
 		appointmentPanel.add(appointmentViewFeedback);
 	}
 	//Comment
-	private void initializeComponentsComment(User customer) {
+	private void initializeComponentsComment() {
 		commentTitleLabel = new JLabel("Comment");
 		commentTitleLabel.setLocation(20,0);
 		commentTitleLabel.setSize(200,50);
@@ -1084,11 +1016,8 @@ public class CustomerPanel  extends JPanel {
 			if (selectedRating[0] != 0) { //user must choose a star rating
 				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to submit your comment?", "Submit Comment", 2) ==0) {
 					selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));			
-					Comment newComment = FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex());
-	                newComment.setRating(selectedRating[0]);
-					newComment.setCommentText(commentText.getText());
-	                FileManager.editComment(newComment);
-	                appointmentTable.setModel(loadAppointmentInfo(customer));//update the table
+	                customer.editComment(selectedAppointmentInfo.getAppointmentId(),commentTypeCb.getSelectedIndex(),selectedRating[0],commentText.getText());
+	    			appointmentTable.setModel(customer.loadAppointmentInfo((String)appointmentFilter1.getSelectedItem(),(String)appointmentFilter2.getSelectedItem()));
 	                setAppointmentColumnWidth();
 	                changeActivePanel(appointmentPanel);
 				}
@@ -1156,7 +1085,7 @@ public class CustomerPanel  extends JPanel {
 	    commentPanel.repaint();
 	}
 	//Make Payment
-	private void initializeComponentsMakePayment(User customer) {		
+	private void initializeComponentsMakePayment() {		
 		makePaymentTitleLabel = new JLabel("Make Payment");
 		makePaymentTitleLabel.setLocation(20,0);
 		makePaymentTitleLabel.setSize(600,50);
@@ -1243,14 +1172,10 @@ public class CustomerPanel  extends JPanel {
 			if (makePaymentMethodCb.getSelectedIndex() != 0) {
 				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to make payment for this appointment.", "Make Payment?", 2) ==0) {
 					selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
-					Payment newPayment = FileManager.getPaymentByAppointmentId(selectedAppointmentInfo.getAppointmentId());
-	                newPayment.setStatus(true);//set to true
-	                newPayment.setPaymentDate(new DateTime());//records the payment date
-	                newPayment.setPaymentMethod((String) makePaymentMethodCb.getSelectedItem());
-	                FileManager.editPayment(newPayment);
+					customer.editPayment(selectedAppointmentInfo.getAppointmentId(), (String) makePaymentMethodCb.getSelectedItem());
 		        }
-				appointmentTable.setModel(loadAppointmentInfo(customer));//updates appointment table
-				paymentTable.setModel(loadPaymentInfo(customer));//updates payment table
+				appointmentTable.setModel(customer.loadAppointmentInfo((String)appointmentFilter1.getSelectedItem(),(String)appointmentFilter2.getSelectedItem()));
+				paymentTable.setModel(customer.loadPaymentInfo());//updates payment table
 				setAppointmentColumnWidth();//set the width
 				setPaymentColumnWidth();
 		        changeActivePanel(appointmentPanel);
