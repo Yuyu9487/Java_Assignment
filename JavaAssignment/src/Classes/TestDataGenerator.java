@@ -27,24 +27,33 @@ public class TestDataGenerator  implements Serializable{
 		FileManager.writeUser(c2);
 		
 		// Sample Data — 5 Appointments
-		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
-		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
-		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
+//		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
+//		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
+//		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
 
-		new Appointment(4, 1, 2, new DateTime(2026, 5, 20, 10, 0, 2), "XYZ5678", "Major", 200.0);
-		new Appointment(4, 1, 2, new DateTime(2026, 5, 21, 11, 0, 7), "DEF9999", "Normal",  150.0);
-		new Appointment(4, 1, 2, new DateTime(2026, 5, 22, 14, 0, 9), "GHI4321", "Major", 200.0);
-		Appointment a1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0 ,10), "JKL8888", "Normal",  150.0);
-		a1.setStatus("Ongoing");
-		FileManager.editAppointment(a1);
+		// customer 4 appointments — all pending
+	    Appointment a3 = new Appointment(4, 1, 2, new DateTime(2026, 5, 20, 10, 0, 2), "XYZ5678", "Major");
+	    FileManager.writeAppointment(a3, 200.0);
+	    Appointment a4 = new Appointment(4, 1, 2, new DateTime(2026, 5, 21, 11, 0, 7), "DEF9999", "Normal");
+	    FileManager.writeAppointment(a4, 200.0);
+	    Appointment a5 = new Appointment(3, 1, 2, new DateTime(2026, 5, 22, 14, 0, 9), "GHI4321", "Major");
+	    FileManager.writeAppointment(a5, 200.0);
 
-		Appointment a2 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0 ,10), "JKL8888", "Normal",  150.0);
-		a2.setStatus("Completed");
-		FileManager.editAppointment(a2);
+	    // customer 3 — ongoing
+	    Appointment a1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
+	    FileManager.writeAppointment(a1, 150.0);
+	    a1.setStatus("Ongoing");
+	    FileManager.editAppointment(a1);
 
-		Feedback fora2 = FileManager.getFeedbackByAppointmentId(a2.getAppointmentId());
-		fora2.setFeedback("Your car engine leaked alot of oil.");
-		FileManager.editFeedback(fora2);
+	    // customer 3 — completed with feedback
+	    Appointment a2 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
+	    FileManager.writeAppointment(a2, 150.0);
+	    a2.setStatus("Completed");
+	    FileManager.editAppointment(a2);
+
+	    Feedback fora2 = FileManager.getFeedbackByAppointmentId(a2.getAppointmentId());
+	    fora2.setFeedback("Your car engine leaked alot of oil.");
+	    FileManager.editFeedback(fora2);
 
 		List<User> users = FileManager.readUsers();
 		
