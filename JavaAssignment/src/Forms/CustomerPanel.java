@@ -3,8 +3,8 @@ import Classes.*;
 import javax.swing.*;
 import javax.swing.table.*;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.MouseAdapter;
@@ -20,6 +20,7 @@ public class CustomerPanel  extends JPanel {
 	final Color BUTTON_COLOR = new Color(220,255,255);
 	
 	final Font DEFAULT_FONT = new Font("Verdana", Font.PLAIN, 15);
+	final Font RATING_FONT = new Font("Serif", Font.PLAIN, 15);
 	final Font DEFAULT_BOLD = new Font("Verdana", Font.BOLD, 16);
 	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 30);
 	final Font SMALL_FONT = new Font("Verdana", Font.PLAIN, 12);
@@ -118,7 +119,8 @@ public class CustomerPanel  extends JPanel {
 	private JLabel commentEmail;
 	private JLabel commentContact;
 	private JLabel commentRatingLabel;
-	private JLabel commentRating;
+	private JLabel[] commentRating = new JLabel[5];
+	private int[] selectedRating = {0};
 	private JLabel commentTextLabel;
 	private JTextArea commentText;
 	
@@ -344,6 +346,7 @@ public class CustomerPanel  extends JPanel {
 		initializeComponentsFeedback(customer);
 		initializeComponentsComment(customer);
 		initializeComponentsMakePayment(customer);
+		FileManager.loadLabelImages("src/Images/logo.png",menuImage,menuImageLabel);
 	}
 	//notification, initialize basic components
 	private void initializeNotification(User customer) {
@@ -998,16 +1001,23 @@ public class CustomerPanel  extends JPanel {
 		commentContact.setVisible(true);
 		commentPanel.add(commentContact);
 		
+		commentRatingLabel = new JLabel("Rating:");
+		commentRatingLabel.setLocation(20, 140);
+		commentRatingLabel.setSize(75, 50);
+		commentRatingLabel.setFont(DEFAULT_FONT);
+		commentRatingLabel.setVisible(true);
+		commentPanel.add(commentRatingLabel);
+		
 		commentTextLabel = new JLabel("Leave a comment:");
-		commentTextLabel.setLocation(20, 130);
+		commentTextLabel.setLocation(20, 170);
 		commentTextLabel.setSize(200, 50);
 		commentTextLabel.setFont(DEFAULT_FONT);
 		commentTextLabel.setVisible(true);
 		commentPanel.add(commentTextLabel);
 		
 		commentText = new JTextArea();
-		commentText.setLocation(20, 170);
-		commentText.setSize(740, 400);
+		commentText.setLocation(20, 210);
+		commentText.setSize(740, 360);
 		commentText.setFont(DEFAULT_FONT);
 		commentText.setVisible(true);
 		commentPanel.add(commentText);
@@ -1061,6 +1071,7 @@ public class CustomerPanel  extends JPanel {
 			changeActivePanel(appointmentPanel);
 		});
 		commentPanel.add(commentClose);
+		
 		//save
 		commentSave = new JButton("Save");
 		commentSave.setSize(120,50);
@@ -1070,14 +1081,20 @@ public class CustomerPanel  extends JPanel {
 		FileManager.addHoverEffect(commentSave, BUTTON_COLOR);
 		commentSave.addActionListener(e ->{
 			selectedAppointmentIndex = appointmentTable.getSelectedRow();
-			if (JOptionPane.showConfirmDialog(null, "Are you sure you want to submit your comment?", "Submit Comment", 2) ==0) {
-				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));			
-				Comment newComment = FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex());
-                newComment.setCommentText(commentText.getText());
-                FileManager.editComment(newComment);
-                appointmentTable.setModel(loadAppointmentInfo(customer));//update the table
-                setAppointmentColumnWidth();
-                changeActivePanel(appointmentPanel);
+			if (selectedRating[0] != 0) { //user must choose a star rating
+				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to submit your comment?", "Submit Comment", 2) ==0) {
+					selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));			
+					Comment newComment = FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex());
+	                newComment.setRating(selectedRating[0]);
+					newComment.setCommentText(commentText.getText());
+	                FileManager.editComment(newComment);
+	                appointmentTable.setModel(loadAppointmentInfo(customer));//update the table
+	                setAppointmentColumnWidth();
+	                changeActivePanel(appointmentPanel);
+				}
+			}
+			else {
+				JOptionPane.showMessageDialog(null, "Please rate between 1 to 5 stars by clicking the stars!", "Failed!", 2);
 			}
 		});
 		commentPanel.add(commentSave);
@@ -1094,7 +1111,49 @@ public class CustomerPanel  extends JPanel {
 		commentName.setText("Name: " + individual.GetName());
 		commentEmail.setText("Email: " + individual.GetEmail());
 		commentContact.setText("Contact: " + individual.GetContact());
+		loadRating(FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex()).getRating());
 		commentText.setText(FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(), commentTypeCb.getSelectedIndex()).getCommentText());
+	}
+	//changes the star rating
+	private void loadRating(int starAmount) {
+		selectedRating[0] = starAmount; //read from comment, 0 if no rating before
+		 for (int i = 0; i < 5; i++) { //remove the old labels
+		        if (commentRating[i] != null) {
+		            commentPanel.remove(commentRating[i]);
+		        }
+		    }
+		
+		for (int i = 0; i < 5; i++) {
+		    final int starIndex = i + 1; //fixed index for each loop
+		    if (i < starAmount) { //fill stars from reading
+		        commentRating[i] = new JLabel("★");
+		    } 
+		    else {
+		        commentRating[i] = new JLabel("☆"); //star not enough or already filled
+		    }
+		    
+		    commentRating[i].setFont(new Font("Serif", Font.BOLD, 20)); //the verdana font cant work on stars
+		    commentRating[i].setForeground(new Color(255, 180, 0)); //gold color
+		    commentRating[i].setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+	        commentRating[i].setBounds(100 + i * 30, 150, 30, 30); 
+		    commentRating[i].addMouseListener(new MouseAdapter() {
+		        @Override
+		        public void mouseClicked(MouseEvent e) {
+		            selectedRating[0] = starIndex;
+		            for (int j = 0; j < 5; j++) {
+		                if (j < starIndex) {
+		                    commentRating[j].setText("★");
+		                } 
+		                else {
+		                    commentRating[j].setText("☆");
+		                }
+		            }
+		        }
+		    });
+		    commentPanel.add(commentRating[i]);
+		}
+		commentPanel.revalidate(); //recalculate and redraw the panel so it updates visually
+	    commentPanel.repaint();
 	}
 	//Make Payment
 	private void initializeComponentsMakePayment(User customer) {		

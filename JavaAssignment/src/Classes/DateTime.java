@@ -3,9 +3,11 @@ import java.io.Serializable;
 import java.time.ZoneId; //for time zone
 import java.time.ZonedDateTime; //general
 import java.time.format.DateTimeFormatter; //formating
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 public class DateTime implements Serializable {
+	 private static final long serialVersionUID = 1L;
 	private ZonedDateTime Time;
 	
 	public DateTime() { //default will get currentTime
@@ -70,6 +72,10 @@ public class DateTime implements Serializable {
 	
 	public boolean isBefore(DateTime other) { //true means the this.time is already passed other.
 		return this.Time.isBefore(other.Time);
+	}
+	
+	public int getDaysApart(DateTime other) {
+	    return (int) Math.abs(ChronoUnit.DAYS.between(this.Time, other.Time));
 	}
 	
 	public ZonedDateTime getZonedDateTime() {
