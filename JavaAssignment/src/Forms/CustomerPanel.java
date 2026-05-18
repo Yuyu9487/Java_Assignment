@@ -369,6 +369,8 @@ public class CustomerPanel  extends JPanel {
 		notificationRefreshButton.addActionListener(e -> {
 	        notificationPanel.remove(notificationScroll);
 			loadNotification();
+			notificationPanel.revalidate();
+	        notificationPanel.repaint();
 		});
 		notificationPanel.add(notificationRefreshButton);
 		
@@ -388,7 +390,7 @@ public class CustomerPanel  extends JPanel {
 				Payment payment = FileManager.getPaymentByAppointmentId(a.getAppointmentId());
 				if (a.getStatus().equals("Pending") && a.hasChecked1() == false) {//new appointment
 					notificationHeader.add("New Appointment Assigned");
-					notificationDetail.add("A new appointment has been assigned for you, check 'Appointments' for more details!");
+					notificationDetail.add("A new appointment has been assigned for you!");
 					notificationImagePath.add("src/Images/notificationInfo.png");
 					notificationAppointment.add(a);
 					a.setChecked1(true); //only updates when appointment is done
@@ -396,14 +398,14 @@ public class CustomerPanel  extends JPanel {
 				}
 				else if (a.getStatus().equals("Ongoing")) {//always notify if its ongoing
 					notificationHeader.add("Appointment Ongoing!");
-					notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " is being serviced.");
+					notificationDetail.add("Your appointment for vehicle " + a.getNumberPlate() + " is being serviced.");
 					notificationImagePath.add("src/Images/ongoing.png");
 					notificationAppointment.add(a);
 				}
 				else if (a.getStatus().equals("Completed")) {//appointment is completed
 					if (a.hasChecked2() == false) {
 						notificationHeader.add("Appointment Completed!");
-						notificationDetail.add("Your appointment for vehicle Number Plate: " + a.getNumberPlate() + " has been serviced.");
+						notificationDetail.add("Your appointment for vehicle " + a.getNumberPlate() + " has been serviced.");
 						notificationImagePath.add("src/Images/completed.png");
 						notificationAppointment.add(a);
 						a.setChecked1(true); //in case user never logged in since appointment creation
@@ -413,7 +415,7 @@ public class CustomerPanel  extends JPanel {
 					//notify if a new feedback is given
 					if(feedback.hasChecked() == false && !feedback.getFeedback().equals(feedback.HAVENT)) {
 						notificationHeader.add("Feedback from technician!");
-						notificationDetail.add("Your technician who serviced vehicle Number Plate: " + a.getNumberPlate() + " has left a feedback.");
+						notificationDetail.add("Your technician for vehicle " + a.getNumberPlate() + " has left a feedback.");
 						notificationImagePath.add("src/Images/message.png");
 						notificationAppointment.add(a);
 						feedback.setChecked(true); 
