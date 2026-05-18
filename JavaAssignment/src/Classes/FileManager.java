@@ -16,7 +16,7 @@ public abstract class FileManager {
 	private static final String paymentsPath = "datas/payments.dat";
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
-	private static final String pricesPath = "datas/prices.dat";
+	private static final String servicesPath = "datas/services.dat";
 	
 // ----------------------- Form Function ----------------------- //
 	
@@ -689,32 +689,77 @@ public abstract class FileManager {
 		writeCommentsInFile(comments);
 	}
 	
-	private static void writePricesInFile(Map<String, Double> prices) {
-	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
-	        oos.writeObject(prices);
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
+	private static void writeServicesInFile(List<Service> services) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(servicesPath))){
+			oos.writeObject(services);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
-
-	public static Map<String, Double> readPrices(){
-	    Map<String, Double> prices = null;
-	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
-	        Object object = ois.readObject();
-	        prices = (Map<String, Double>) object;
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (ClassNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-	    return prices;
+	
+	public static void initServicesData(){
+		writeServicesInFile(new ArrayList<Service>());
 	}
-
-	public static void writePrices(Map<String, Double> prices) {
-	    FileManager.writePricesInFile(prices);
+	
+	public static List<Service> readServices(){
+		List<Service> services = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(servicesPath))){
+			Object object = ois.readObject();
+			services = (List<Service>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return services;
+	}
+	
+	public static void writeSerives(Service service) {
+		List<Service> services = null;
+		services = readServices();
+		if(services == null) return;
+		services.add(service);
+		
+		writeServicesInFile(services);
+	}
+	
+	public static void removeSerive(int id) {
+		List<Service> services = null;
+		services = readServices();
+		if(services == null) return;
+		
+		for (int i = 0; i < services.size(); i++) {
+	        if (services.get(i).getId() == id) {
+	        	services.remove(i);
+	            break;
+	        }
+	    }
+		
+		writeServicesInFile(services);
+	}
+	
+	public static int getServiceNextID() {
+		List<Service> services = null;
+		services = readServices();
+		int id = 0;
+		
+		while(id < 100000) {
+			boolean foundID = false;
+			for(int i = 0; i < services.size(); i++) {
+				if(services.get(i).getId() == id) {
+					foundID = true;
+					break;
+				}
+			}
+			if(!foundID) break;
+			id ++;
+		}
+		return id;
 	}
 }

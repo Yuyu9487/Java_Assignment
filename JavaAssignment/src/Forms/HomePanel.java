@@ -132,16 +132,16 @@ public class HomePanel extends JPanel{
 				if (userLogin != null) {//if user exist and password is correct, login to their respective form
 					JOptionPane.showMessageDialog(null, "Welcome!", "Login Success!", 1);
 					switch (userLogin.GetRoleIndex()){ 
-					case 0:
+					case User.Manager:
 						new ManagerPanel();//to be continued
 						break;
-					case 1:
+					case User.CounterStaff:
 						new CounterStaffPanel(userLogin);
 						break;
-					case 2:
+					case User.Technician:
 						new TechnicianPanel(userLogin);
 						break;
-					case 3:
+					case User.Customer:
 						new CustomerPanel(userLogin);
 						break;
 					}
