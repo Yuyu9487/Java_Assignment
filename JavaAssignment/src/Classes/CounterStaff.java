@@ -19,6 +19,19 @@ public class CounterStaff extends User{
 				", role: " + GetRole() + ", email: " + email;
 	}
 	
+	public void createCustomer(Customer customer) {
+		customer.SetId(FileManager.getUserNextID());
+		FileManager.writeUser(customer);
+	}
+	
+	public void editCustomer(Customer customer) {
+		FileManager.editUser(customer);
+	}
+	
+	public void deleteCustomer(int Id) {
+		FileManager.removeUser(Id);
+	}
+	
 	public DefaultTableModel getCustomrTable() {
 		String[] column = {"ID","Name","Contact","Email"};
 		List<User> users = FileManager.readUsers();
@@ -69,7 +82,7 @@ public class CounterStaff extends User{
 	}
 	
 	public DefaultTableModel getAppointmentTable(String filterName, String appointmentStatus, String paymentStatus){
-		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Price","Payment Status","Customer Name","Technician Name"};
+		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Price","Payment Status","Customer Name","Technician Name","Counter Staff Name"};
 		List<Appointment> appointments = FileManager.readAppointmentsSortedByDate();
 		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
 			@Override
@@ -101,6 +114,37 @@ public class CounterStaff extends User{
 						payment.getStatusAsString(),
 						FileManager.readUserById(appointment.getCustomerId()).GetName(),
 						FileManager.readUserById(appointment.getTechnicianId()).GetName(),
+						FileManager.readUserById(appointment.getCounterStaffId()).GetName(),
+					});	
+			}
+		}
+		return model;
+	}
+	
+	public DefaultTableModel getAppointmentTable(int customerId, String paymentStatus){
+		String[] column = {"Appointment ID","Date","Status","Price","Payment Method"};
+		List<Payment> payments = FileManager.readPayments();
+		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
+			@Override
+		    public boolean isCellEditable(int row, int column) {
+		        return false;
+		    }
+		};
+		for (Payment payment : payments) {
+			// filter function
+			if (payment.getCustomerId() == customerId) {
+				if (paymentStatus != "Any" && !paymentStatus.equals(payment.getStatusAsString())) {
+					continue;
+				}
+				String paymentDate = "---";
+				if(payment.getPaymentDate() != null) paymentDate = payment.getPaymentDate().getDate();
+				
+				model.addRow(new Object[] {
+						payment.getAppointmentId(),
+						paymentDate,
+						payment.getStatusAsString(),
+						FileManager.formatPrice(payment.getPrice()),
+						payment.getPaymentMethod()
 					});	
 			}
 		}

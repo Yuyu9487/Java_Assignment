@@ -20,10 +20,10 @@ public class TestDataGenerator  implements Serializable{
 		Technician t1 = new Technician(FileManager.getUserNextID(), "guan", "110", User.Technician, "g@.","123");
 		FileManager.writeUser(t1);
 		
-		Customer c1 = new Customer(FileManager.getUserNextID(), "kwx", "110", User.Customer, "k@.","123");
+		Customer c1 = new Customer(FileManager.getUserNextID(), "kwx", "110", "k@.","123");
 		FileManager.writeUser(c1);
 		
-		Customer c2 = new Customer(FileManager.getUserNextID(), "kwx2", "110", User.Customer, "k2@.","123");
+		Customer c2 = new Customer(FileManager.getUserNextID(), "kwx2", "110", "k2@.","123");
 		FileManager.writeUser(c2);
 		
 		// Sample Data — 5 Appointments

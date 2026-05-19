@@ -6,11 +6,11 @@ import javax.swing.table.DefaultTableModel;
 
 public class Customer extends User {
 
-	public Customer(int id, String name, String contact, int role, String email) {
-		super(id, name, contact, role, email);
+	public Customer(int id, String name, String contact, String email) {
+		super(id, name, contact, Customer, email);
 	}
-	public Customer(int id, String name, String contact, int role, String email, String password) {
-		super(id, name, contact, role, email, password);
+	public Customer(int id, String name, String contact, String email, String password) {
+		super(id, name, contact, Customer, email, password);
 	}
 	public void editComment(int appID, int commentType, int rating,String commentText) {
 		Comment newComment = FileManager.getCommentByAppointmentId(appID, commentType);
