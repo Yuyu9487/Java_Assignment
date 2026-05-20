@@ -3,7 +3,6 @@ import java.awt.Image;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.event.*;
-//avoided awt.list to avoid list being ambingous
 
 import java.io.*;
 import java.util.*;

@@ -37,16 +37,13 @@ public class CreateCustomerPanel extends JPanel {
 	protected JButton customerCancelButton;
 	
 	protected CounterStaffPanel parent;
-	protected CounterStaff counterStaff;
 	
-	public CreateCustomerPanel(CounterStaffPanel parent, CounterStaff counterStaff) {
+	public CreateCustomerPanel(CounterStaffPanel parent) {
 		this.parent = parent;
-		this.counterStaff = counterStaff;
 		initializeComponents();
-		resetText();
 	}
 	
-	protected void initializeComponents() {
+	private void initializeComponents() {
 		titleLabel = new JLabel("Create Customer");
 		titleLabel.setLocation(20,0);
 		titleLabel.setSize(400,50);
@@ -135,7 +132,7 @@ public class CreateCustomerPanel extends JPanel {
 				FileManager.checkValidEmail(email) && FileManager.checkRepeatingEmail(email) &&
 				FileManager.checkValidPassword(password)) {
 			Customer newCustomer = new Customer(0, name, contact, email, password);
-			counterStaff.createCustomer(newCustomer);
+			parent.getCounterStaff().createCustomer(newCustomer);
 			resetText();
 			parent.changePanel(3);
 		}
