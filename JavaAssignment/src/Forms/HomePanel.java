@@ -161,7 +161,7 @@ public class HomePanel extends JPanel{
 		ForgetButton.setFont(DEFAULT_FONT);
 		FileManager.addHoverEffect(ForgetButton, BUTTON_COLOR);
 		ForgetButton.addActionListener(e ->{
-			JOptionPane.showMessageDialog(null, "Please contact any customer staff to reset password.","Forget Password?", 1);
+			JOptionPane.showMessageDialog(null, "Please contact any counter staff to reset password.","Forget Password?", 1);
 		});
 		
 		GoToRegisterButton = new JButton("Register Here"); //switch to register
@@ -273,7 +273,7 @@ public class HomePanel extends JPanel{
 			else if (!FileManager.checkSamePassword(RegisterTbPassword1.getText(), RegisterTbPassword2.getText())){return;}
 			else if (!FileManager.checkValidContact(RegisterTbContact.getText())) {return;}
 			else { //passes all checks, go back to login
-				Customer newcustomer = new Customer(FileManager.getUserNextID(),RegisterTbName.getText(),RegisterTbContact.getText(), User.Customer, RegisterTbEmail.getText(),RegisterTbPassword1.getText());
+				Customer newcustomer = new Customer(FileManager.getUserNextID(),RegisterTbName.getText(),RegisterTbContact.getText(), RegisterTbEmail.getText(),RegisterTbPassword1.getText());
 				FileManager.writeUser(newcustomer);
 				JOptionPane.showMessageDialog(null, "You have Registered successfully!", "Register Success!", 1);
 				RegisterTbName.setText(null);
