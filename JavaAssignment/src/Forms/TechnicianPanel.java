@@ -70,12 +70,14 @@ public class TechnicianPanel extends JPanel {
  	private JTextField profileTbName;
  	private JTextField profileTbEmail;
  	private JTextField profileTbContact;
- 	private JTextField profileTbPassword1;
- 	private JTextField profileTbPassword2;
+ 	private JPasswordField profileTbPassword1;
+ 	private JPasswordField profileTbPassword2;
  	
  	private JButton profileEditButton;
  	private JButton profileSaveButton;
  	private JButton profileCancelButton;
+ 	private JButton profileShowPasswordButton1;
+	private JButton profileShowPasswordButton2;
  	private JButton profileChangePasswordButton;
  	private JButton profileChangePasswordSaveButton;
  	private JButton profileChangePasswordCancelButton;
@@ -544,12 +546,18 @@ public class TechnicianPanel extends JPanel {
 		profilePasswordLabel1.setVisible(true);
 		profilePasswordPanel.add(profilePasswordLabel1);
 		
-		profileTbPassword1 = new JTextField();
-		profileTbPassword1.setSize(740, 30);
+		profileTbPassword1 = new JPasswordField();
+		profileTbPassword1.setSize(700, 30);
 		profileTbPassword1.setLocation(20, 110);
 		profileTbPassword1.setFont(DEFAULT_FONT);
 		profileTbPassword1.setVisible(true);
 		profilePasswordPanel.add(profileTbPassword1);
+		
+		profileShowPasswordButton1 = new JButton();
+		profileShowPasswordButton1.setSize(30, 30);
+		profileShowPasswordButton1.setLocation(730, 110);
+		FileManager.addPasswordToggle(profileTbPassword1, profileShowPasswordButton1, BUTTON_COLOR);
+		profilePasswordPanel.add(profileShowPasswordButton1);
 		
 		profilePasswordLabel2 = new JLabel("Confirm New Password:");
 		profilePasswordLabel2.setLocation(20, 150);
@@ -558,12 +566,19 @@ public class TechnicianPanel extends JPanel {
 		profilePasswordLabel2.setVisible(true);
 		profilePasswordPanel.add(profilePasswordLabel2);
 		
-		profileTbPassword2 = new JTextField();
-		profileTbPassword2.setSize(740, 30);
+		profileTbPassword2 = new JPasswordField();
+		profileTbPassword2.setSize(700, 30);
 		profileTbPassword2.setLocation(20, 190);
 		profileTbPassword2.setFont(DEFAULT_FONT);
 		profileTbPassword2.setVisible(true);
 		profilePasswordPanel.add(profileTbPassword2);
+		
+		profileShowPasswordButton2 = new JButton();
+		profileShowPasswordButton2.setSize(30, 30);
+		profileShowPasswordButton2.setLocation(730, 190);
+		FileManager.addPasswordToggle(profileTbPassword2, profileShowPasswordButton2, BUTTON_COLOR);
+		profilePasswordPanel.add(profileShowPasswordButton2);
+		
 		//html is used as a method to wrap text to show longer messages
 		profileChangePasswordSaveButton = new JButton("<html><center>Save Password</center></html>");
 		profileChangePasswordSaveButton.setSize(120, 50);
@@ -572,7 +587,7 @@ public class TechnicianPanel extends JPanel {
 		profileChangePasswordSaveButton.setVisible(true);
 		FileManager.addHoverEffect(profileChangePasswordSaveButton, BUTTON_COLOR);
 		profileChangePasswordSaveButton.addActionListener(e ->{
-			technician.editPassword(profileTbPassword1.getText(), profileTbPassword2.getText());
+			technician.editPassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()));
 			changeActivePanel(profilePanel);
 			profileTbPassword1.setText(null);//resets
 			profileTbPassword2.setText(null);

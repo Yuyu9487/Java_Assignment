@@ -61,7 +61,7 @@ public abstract class FileManager {
 	    addPanelEffect(panel,normal,darker);
 	}
 
-	public static void addPanelEffect(JPanel panel, Color normal, Color hover ) { //custom hover color
+	public static void addPanelEffect(JPanel panel, Color normal, Color hover) { //custom hover color
 		panel.setBackground(normal);
 		panel.setOpaque(true);
 		panel.setBorder(BorderFactory.createLineBorder(hover));
@@ -77,6 +77,26 @@ public abstract class FileManager {
 	        public void mouseExited(MouseEvent e) {
 	        	panel.setBackground(normal);
 	        	panel.setBorder(BorderFactory.createLineBorder(hover));
+	        }
+	    });
+	}
+	
+	public static void addPasswordToggle(JPasswordField passwordField, JButton toggleButton, Color color) {
+	    boolean[] passwordVisible = {false}; //array so lambda can modify
+
+	    //hidden by default
+	    passwordField.setEchoChar('•');
+	    FileManager.loadButtonImages("src/Images/showPassword.png", new ImageIcon(), toggleButton);
+	    FileManager.addHoverEffect(toggleButton, color);
+	    toggleButton.addActionListener(e -> {
+	        passwordVisible[0] = !passwordVisible[0]; //toggle
+
+	        if (passwordVisible[0]) {
+	            passwordField.setEchoChar((char) 0);  //set to be null so it show original text
+	            FileManager.loadButtonImages("src/Images/hidePassword.png", new ImageIcon(), toggleButton);
+	        } else {
+	            passwordField.setEchoChar('•'); //hide
+	            FileManager.loadButtonImages("src/Images/showPassword.png", new ImageIcon(), toggleButton);
 	        }
 	    });
 	}
