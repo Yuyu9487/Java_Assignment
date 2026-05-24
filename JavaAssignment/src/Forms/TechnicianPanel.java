@@ -814,7 +814,7 @@ public class TechnicianPanel extends JPanel {
 				}
 			}
 			else {
-				JOptionPane.showMessageDialog(null, "Please select an appointment to give feedback", "Failed!", 2);
+				JOptionPane.showMessageDialog(null, "You do not have a comment from Customer", "Failed!", 2);
 			}
 		});
 		AppointmentPanel.add(CommentButton);
