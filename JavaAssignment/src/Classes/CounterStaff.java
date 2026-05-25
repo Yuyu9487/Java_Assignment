@@ -32,6 +32,18 @@ public class CounterStaff extends User{
 		FileManager.removeUser(Id);
 	}
 	
+	public void createAppointmnet(Appointment appointment, double price) {
+		FileManager.writeAppointment(appointment, price);
+	}
+	
+	public void editAppointmnet(Appointment appointment) {
+		FileManager.editAppointment(appointment);
+	}
+	
+	public void deleteAppointmnet(int Id) {
+		FileManager.removeAppointment(Id);
+	}
+	
 	public DefaultTableModel getCustomrTable() {
 		String[] column = {"ID","Name","Contact","Email"};
 		List<User> users = FileManager.readUsers();
@@ -92,31 +104,33 @@ public class CounterStaff extends User{
 		};
 		for (Appointment appointment : appointments) {
 			// filter function
-			if (appointment.getCounterStaffId() == this.GetId()) {
-				Payment payment = FileManager.getPaymentByAppointmentId(appointment.getAppointmentId());
-				if ((appointmentStatus != "Any" && !appointmentStatus.equals(appointment.getStatus())) ||
-						(paymentStatus != "Any" && !paymentStatus.equals(payment.getStatusAsString()))) {
-					continue;
-				}
-				if(filterName != null && !filterName.isBlank()) {
-					User customer = FileManager.readUserById(appointment.getCustomerId());
-					if(!customer.GetName().contains(filterName)) continue;
-				}
-				
-				model.addRow(new Object[] {
-						appointment.getAppointmentId(),
-						appointment.getDate().getDate(),
-						appointment.getDate().getTime(),
-						appointment.getNumberPlate(),
-						appointment.getAppointmentType(),
-						appointment.getStatus(),
-						FileManager.formatPrice(payment.getPrice()),
-						payment.getStatusAsString(),
-						FileManager.readUserById(appointment.getCustomerId()).GetName(),
-						FileManager.readUserById(appointment.getTechnicianId()).GetName(),
-						FileManager.readUserById(appointment.getCounterStaffId()).GetName(),
-					});	
+			Payment payment = FileManager.getPaymentByAppointmentId(appointment.getAppointmentId());
+			if ((appointmentStatus != "Any" && !appointmentStatus.equals(appointment.getStatus())) ||
+					(paymentStatus != "Any" && !paymentStatus.equals(payment.getStatusAsString()))) {
+				continue;
 			}
+			if(filterName != null && !filterName.isBlank()) {
+				User customer = FileManager.readUserById(appointment.getCustomerId());
+				if(!customer.GetName().contains(filterName)) continue;
+			}
+			
+			User customer = FileManager.readUserById(appointment.getCustomerId());
+			User technician = FileManager.readUserById(appointment.getCustomerId());
+			User counterStaff = FileManager.readUserById(appointment.getCustomerId());
+			
+			model.addRow(new Object[] {
+					appointment.getAppointmentId(),
+					appointment.getDate().getDate(),
+					appointment.getDate().getTime(),
+					appointment.getNumberPlate(),
+					appointment.getAppointmentType(),
+					appointment.getStatus(),
+					FileManager.formatPrice(payment.getPrice()),
+					payment.getStatusAsString(),
+					customer == null ? "---" : customer.GetName(),
+					technician == null ? "---" : technician.GetName(),
+					counterStaff == null ? "---" : counterStaff.GetName(),
+				});
 		}
 		return model;
 	}
