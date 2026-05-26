@@ -150,7 +150,7 @@ public class CreateAppointmentPanel extends JPanel {
 		
 		carNumberText = new JTextField();
 		carNumberText.setFont(DEFAULT_FONT);
-		carNumberText.setLocation(120,140);
+		carNumberText.setLocation(190,140);
 		carNumberText.setSize(400, 30);
 		mainPanel.add(carNumberText);
 		
@@ -181,6 +181,30 @@ public class CreateAppointmentPanel extends JPanel {
 		priceText.setSize(120, 30);
 		priceText.setEditable(false);
 		mainPanel.add(priceText);
+		
+		dateLabel = new JLabel("Date (d/m/y):");
+		dateLabel.setFont(DEFAULT_FONT);
+		dateLabel.setLocation(20,220);
+		dateLabel.setSize(150, 30);
+		mainPanel.add(dateLabel);
+		
+		dateText = new JTextField();
+		dateText.setFont(DEFAULT_FONT);
+		dateText.setLocation(190,220);
+		dateText.setSize(200, 30);
+		mainPanel.add(dateText);
+		
+		timeLabel = new JLabel("Time (h/m):");
+		timeLabel.setFont(DEFAULT_FONT);
+		timeLabel.setLocation(20,260);
+		timeLabel.setSize(150, 30);
+		mainPanel.add(timeLabel);
+		
+		timeText = new JTextField();
+		timeText.setFont(DEFAULT_FONT);
+		timeText.setLocation(190,260);
+		timeText.setSize(200, 30);
+		mainPanel.add(timeText);
 		
 		confirmButton = new JButton("Confirm");
 		confirmButton.setFont(DEFAULT_FONT);
@@ -224,12 +248,12 @@ public class CreateAppointmentPanel extends JPanel {
 		else technicianText.setText(selectedTechnician.GetName());
 	}
 	
-	protected void loadPrice() {
+	public void loadPrice() {
 		Service service = FileManager.readLastService();
 		if(cmbServiceType.getSelectedIndex() == 0) price = service.getNormalServicePrice();
 		else price = service.getMajorServicePrice();
 		
-		priceText.setText(FileManager.formatPrice(service.getMajorServicePrice()));
+		priceText.setText(FileManager.formatPrice(price));
 	}
 	
 	public void setSelectedUser(int userID) {
@@ -244,21 +268,14 @@ public class CreateAppointmentPanel extends JPanel {
 	
 	public void createAppointment() {
 		String carNumber = carNumberText.getText();
-		int serviceType = cmbServiceType.getSelectedIndex();
-		
-		double price = -1;
-		try {
-			price = Double.parseDouble(priceText.getText());
-	    } catch (NumberFormatException e) {
-	    	JOptionPane.showMessageDialog(null, "The syntax of price is wrong, please enter again.", "Wrong Price Syntax!", 2);
-	    	return;
-	    }
-		if(price < 0) {
-			JOptionPane.showMessageDialog(null, "Please enter price again.", "Price Problem!", 2);
+		if(carNumber.isBlank() || carNumber == null) {
+			JOptionPane.showMessageDialog(null, "Please enter car number.", "Enter Car Number!", 2);
 			return;
 		}
 		
 		DateTime dateTime = parent.getCounterStaff().covertStringToDateTime(dateText.getText(), timeText.getText());
+		if(dateTime == null) return;
+		
 		if(selectedCustomer == null) {
 			JOptionPane.showMessageDialog(null, "Please select a customer again.", "Choose Customer!", 2);
 			return;
@@ -269,7 +286,13 @@ public class CreateAppointmentPanel extends JPanel {
 		}
 		
 		Appointment newAppointment = new Appointment(selectedCustomer.GetId(), parent.getCounterStaff().GetId(), selectedTechnician.GetId(), dateTime, carNumber, cmbServiceType.getSelectedItem().toString());
+		if(newAppointment.checkCollision()) {
+			JOptionPane.showMessageDialog(null, "The Date is collision to other appointment.", "Date Collision!", 2);
+			return;
+		}
+		
 		parent.getCounterStaff().createAppointmnet(newAppointment, price);
+		parent.changePanel(4);
 	}
 	
 	public void reset() {
@@ -280,7 +303,7 @@ public class CreateAppointmentPanel extends JPanel {
 		carNumberText.setText("");
 		cmbServiceType.setSelectedIndex(0);
 		loadPrice();
-		dateText.setText("");
-		timeText.setText("");
+		dateText.setText(" -");
+		timeText.setText(" -");
 	}
 }
