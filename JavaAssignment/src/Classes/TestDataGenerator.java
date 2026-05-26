@@ -39,21 +39,21 @@ public class TestDataGenerator  implements Serializable{
 		FileManager.writeSerives(service);
 
 		// customer 4 appointments — all pending
-	    Appointment a3 = new Appointment(4, 1, 2, new DateTime(2026, 5, 20, 10, 0, 2), "XYZ5678", "Major");
+	    Appointment a3 = new Appointment(4, 1, 2, new DateTime(2026, 5, 20, 10, 0, 0), "XYZ5678", "Major");
 	    FileManager.writeAppointment(a3, FileManager.readLastService().getMajorServicePrice());
-	    Appointment a4 = new Appointment(4, 1, 2, new DateTime(2026, 5, 21, 11, 0, 7), "DEF9999", "Normal");
+	    Appointment a4 = new Appointment(4, 1, 2, new DateTime(2026, 5, 21, 11, 0, 0), "DEF9999", "Normal");
 	    FileManager.writeAppointment(a4, FileManager.readLastService().getNormalServicePrice());
-	    Appointment a5 = new Appointment(3, 1, 2, new DateTime(2026, 5, 22, 14, 0, 9), "GHI4321", "Major");
+	    Appointment a5 = new Appointment(3, 1, 2, new DateTime(2026, 5, 22, 14, 0, 0), "GHI4321", "Major");
 	    FileManager.writeAppointment(a5, FileManager.readLastService().getMajorServicePrice());
 
 	    // customer 3 — ongoing
-	    Appointment a1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
+	    Appointment a1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 12, 0, 0), "JKL8888", "Normal");
 	    FileManager.writeAppointment(a1, FileManager.readLastService().getNormalServicePrice());
 	    a1.setStatus("Ongoing");
 	    FileManager.editAppointment(a1);
 
 	    // customer 3 — completed with feedback
-	    Appointment a2 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
+	    Appointment a2 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 10, 0), "JKL8888", "Major");
 	    FileManager.writeAppointment(a2, FileManager.readLastService().getNormalServicePrice());
 	    a2.setStatus("Completed");
 	    FileManager.editAppointment(a2);

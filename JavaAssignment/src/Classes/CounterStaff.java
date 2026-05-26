@@ -38,8 +38,16 @@ public class CounterStaff extends User{
 		FileManager.writeAppointment(appointment, price);
 	}
 	
-	public void editAppointmnet(Appointment appointment) {
+	public void editAppointmnet(Appointment appointment, double price) {
 		FileManager.editAppointment(appointment);
+		List<Payment> payments = FileManager.readPayments();
+		for(Payment p : payments) {
+			if(p.getAppointmentId() == appointment.getAppointmentId()) {
+				p.setPrice(price);
+				FileManager.editPayment(p);
+				break;
+			}
+		}
 	}
 	
 	public void deleteAppointmnet(int Id) {
@@ -61,14 +69,17 @@ public class CounterStaff extends User{
 //				return null;
 //			}
 		}
+		
+		if(!temp.isEmpty()) integers.add(Integer.parseInt(temp.toString()));
+		
 		return integers;
 	}
 	
 	public static DateTime covertStringToDateTime(String date, String time) {
 		List<Integer> covertedDate = covertStringToIntegerList(date);
-		List<Integer> covertedTime = covertStringToIntegerList(date);
+		List<Integer> covertedTime = covertStringToIntegerList(time);
 		if(covertedDate.size() != 3) {
-			JOptionPane.showMessageDialog(null, "The syntax of data is wrong, please enter again.", "Wrong Date Syntax!", 2);
+			JOptionPane.showMessageDialog(null, "The syntax of date is wrong, please enter again.", "Wrong Date Syntax!", 2);
 			return null;
 		}
 		if(covertedTime.size() != 2) {
@@ -76,13 +87,11 @@ public class CounterStaff extends User{
 			return null;
 		}
 		
-		DateTime dateTime = new DateTime(covertedDate.get(0),covertedDate.get(1),covertedDate.get(2),covertedTime.get(0),covertedTime.get(1), 0);
-		if(dateTime.getYear() != covertedDate.get(0) || dateTime.getMonth() != covertedDate.get(1) || dateTime.getMonthDay() != covertedDate.get(2)) {
-			JOptionPane.showMessageDialog(null, "The data is wrong, please enter again.", "Wrong Date!", 2);
-			return null;
-		}
-		if(dateTime.getHour() != covertedTime.get(0) || dateTime.getMinute() != covertedTime.get(1)) {
-			JOptionPane.showMessageDialog(null, "The time is wrong, please enter again.", "Wrong Time!", 2);
+		DateTime dateTime = new DateTime(covertedDate.get(2),
+				covertedDate.get(1),covertedDate.get(0),
+				covertedTime.get(0),covertedTime.get(1), 0);
+		if(dateTime.getZonedDateTime() == null) {
+			JOptionPane.showMessageDialog(null, "The date or time is wrong, please enter again.", "Wrong Date Time!", 2);
 			return null;
 		}
 		
@@ -160,8 +169,8 @@ public class CounterStaff extends User{
 			}
 			
 			User customer = FileManager.readUserById(appointment.getCustomerId());
-			User technician = FileManager.readUserById(appointment.getCustomerId());
-			User counterStaff = FileManager.readUserById(appointment.getCustomerId());
+			User technician = FileManager.readUserById(appointment.getTechnicianId());
+			User counterStaff = FileManager.readUserById(appointment.getCounterStaffId());
 			
 			model.addRow(new Object[] {
 					appointment.getAppointmentId(),

@@ -384,16 +384,26 @@ public abstract class FileManager {
 	
 	public static void removeAppointment(int id) {
 		List<Appointment> appointments = null;
+		List<Payment> payments = null;
 		appointments = readAppointments();
+		payments = readPayments();
 		if(appointments == null) return;
+		if(payments == null) return;
 		
 		for (int i = 0; i < appointments.size(); i++) {
 	        if (appointments.get(i).getAppointmentId() == id) {
+	        	for(int j = 0; j < payments.size(); j++) {
+	        		if (payments.get(j).getAppointmentId() == id) {
+	        			if(payments.get(j).getStatus() == false) payments.remove(j);
+		        		break;
+	        		}
+	        	}
 	            appointments.remove(i);
 	            break;
 	        }
 	    }
 	    
+		writePaymentsInFile(payments);
         writeAppointmentsInFile(appointments);
 	}
 
@@ -449,6 +459,19 @@ public abstract class FileManager {
 		}
 		
 		return payments;
+	}
+	
+	public static Payment readPaymentById(int id) {
+		List<Payment> payments = null;
+		payments = readPayments();
+		if(payments != null) {
+			for (Payment p : payments) {
+				if(p.getAppointmentId() == id) {
+					return p;
+				}
+			}
+		}
+		return null;
 	}
 	
 	public static void writePayment(Payment payment) {
