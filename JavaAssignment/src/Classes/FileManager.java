@@ -3,7 +3,6 @@ import java.awt.Image;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.event.*;
-//avoided awt.list to avoid list being ambingous
 
 import java.io.*;
 import java.util.*;
@@ -16,7 +15,7 @@ public abstract class FileManager {
 	private static final String paymentsPath = "datas/payments.dat";
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
-	private static final String pricesPath = "datas/prices.dat";
+	private static final String servicesPath = "datas/services.dat";
 	
 // ----------------------- Form Function ----------------------- //
 	
@@ -62,7 +61,7 @@ public abstract class FileManager {
 	    addPanelEffect(panel,normal,darker);
 	}
 
-	public static void addPanelEffect(JPanel panel, Color normal, Color hover ) { //custom hover color
+	public static void addPanelEffect(JPanel panel, Color normal, Color hover) { //custom hover color
 		panel.setBackground(normal);
 		panel.setOpaque(true);
 		panel.setBorder(BorderFactory.createLineBorder(hover));
@@ -78,6 +77,26 @@ public abstract class FileManager {
 	        public void mouseExited(MouseEvent e) {
 	        	panel.setBackground(normal);
 	        	panel.setBorder(BorderFactory.createLineBorder(hover));
+	        }
+	    });
+	}
+	
+	public static void addPasswordToggle(JPasswordField passwordField, JButton toggleButton, Color color) {
+	    boolean[] passwordVisible = {false}; //array so lambda can modify
+
+	    //hidden by default
+	    passwordField.setEchoChar('•');
+	    FileManager.loadButtonImages("src/Images/showPassword.png", new ImageIcon(), toggleButton);
+	    FileManager.addHoverEffect(toggleButton, color);
+	    toggleButton.addActionListener(e -> {
+	        passwordVisible[0] = !passwordVisible[0]; //toggle
+
+	        if (passwordVisible[0]) {
+	            passwordField.setEchoChar((char) 0);  //set to be null so it show original text
+	            FileManager.loadButtonImages("src/Images/hidePassword.png", new ImageIcon(), toggleButton);
+	        } else {
+	            passwordField.setEchoChar('•'); //hide
+	            FileManager.loadButtonImages("src/Images/showPassword.png", new ImageIcon(), toggleButton);
 	        }
 	    });
 	}
@@ -253,17 +272,10 @@ public abstract class FileManager {
 		users = readUsers();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < users.size(); i++) {
-				if(users.get(i).GetId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < users.size(); i++) {
+			if(users.get(i).GetId() >= id) id = users.get(i).GetId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -283,16 +295,8 @@ public abstract class FileManager {
 		appointments = readAppointments();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < appointments.size(); i++) {
-				if(appointments.get(i).getAppointmentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < appointments.size(); i++) {
+			if(appointments.get(i).getAppointmentId() >= id) id = appointments.get(i).getAppointmentId() + 1;
 		}
 		
 		return id;
@@ -329,13 +333,17 @@ public abstract class FileManager {
 		return appointments;
 	}
 	
-	public static void writeAppointment(Appointment appointment) {
+	public static void writeAppointment(Appointment appointment, double price) {
 		List<Appointment> appointments = null;
 		appointments = readAppointments();
 		if(appointments == null) return;
 		appointments.add(appointment);
 
 		writeAppointmentsInFile(appointments);
+		FileManager.writePayment(new Payment(FileManager.getPaymentNextID(), appointment.getAppointmentId(), appointment.getCustomerId(), price));
+		FileManager.writeFeedback(new Feedback(FileManager.getFeedbackNextID(),appointment.getAppointmentId(),appointment.getTechnicianId()));
+		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), appointment.getAppointmentId(), 0));
+		FileManager.writeComment(new Comment(FileManager.getCommentNextID(), appointment.getAppointmentId(), 1));
 	}
 	
 	public static void editAppointment(Appointment appointment) {
@@ -394,17 +402,10 @@ public abstract class FileManager {
 		payments = readPayments();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < payments.size(); i++) {
-				if(payments.get(i).getPaymentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < payments.size(); i++) {
+			if(payments.get(i).getPaymentId() >= id) id = payments.get(i).getPaymentId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -505,17 +506,10 @@ public abstract class FileManager {
 		feedbacks = readFeedbacks();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < feedbacks.size(); i++) {
-				if(feedbacks.get(i).getFeedbackId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < feedbacks.size(); i++) {
+			if(feedbacks.get(i).getFeedbackId() >= id) id = feedbacks.get(i).getFeedbackId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -606,17 +600,10 @@ public abstract class FileManager {
 		comments = readComments();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < comments.size(); i++) {
-				if(comments.get(i).getCommentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < comments.size(); i++) {
+			if(comments.get(i).getCommentId() >= id) id = comments.get(i).getCommentId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -689,32 +676,87 @@ public abstract class FileManager {
 		writeCommentsInFile(comments);
 	}
 	
-	private static void writePricesInFile(Map<String, Double> prices) {
-	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
-	        oos.writeObject(prices);
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
+	private static void writeServicesInFile(List<Service> services) {
+		try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(servicesPath))){
+			oos.writeObject(services);
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
-
-	public static Map<String, Double> readPrices(){
-	    Map<String, Double> prices = null;
-	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
-	        Object object = ois.readObject();
-	        prices = (Map<String, Double>) object;
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (ClassNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-	    return prices;
+	
+	public static void initServicesData(){
+		writeServicesInFile(new ArrayList<Service>());
 	}
-
-	public static void writePrices(Map<String, Double> prices) {
-	    FileManager.writePricesInFile(prices);
+	
+	public static List<Service> readServices(){
+		List<Service> services = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(servicesPath))){
+			Object object = ois.readObject();
+			services = (List<Service>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return services;
+	}
+	
+	public static void writeSerives(Service service) {
+		List<Service> services = null;
+		services = readServices();
+		if(services == null) return;
+		services.add(service);
+		
+		writeServicesInFile(services);
+	}
+	
+	public static void removeSerive(int id) {
+		List<Service> services = null;
+		services = readServices();
+		if(services == null) return;
+		
+		for (int i = 0; i < services.size(); i++) {
+	        if (services.get(i).getId() == id) {
+	        	services.remove(i);
+	            break;
+	        }
+	    }
+		
+		writeServicesInFile(services);
+	}
+	
+	public static int getServiceNextID() {
+		List<Service> services = null;
+		services = readServices();
+		int id = 0;
+		
+		for(int i = 0; i < services.size(); i++) {
+			if(services.get(i).getId() >= id) id = services.get(i).getId() + 1;
+		}
+		
+		return id;
+	}
+	
+	public static Service readLastService(){
+		List<Service> services = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(servicesPath))){
+			Object object = ois.readObject();
+			services = (List<Service>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return services == null ? null : services.getLast();
 	}
 }

@@ -1,16 +1,16 @@
 package Forms;
 import Classes.*;
-import java.util.Date;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.util.ArrayList;
-import java.util.List;
 import javax.swing.*;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.*;
+
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.*;
 
 public class TechnicianPanel extends JPanel {
     private JPanel profilePanel, profilePasswordPanel, AppointmentPanel, CommentPanel, StatusPanel, OverlayPanel, FeedbackPanel;
@@ -23,7 +23,10 @@ public class TechnicianPanel extends JPanel {
 	final Color BUTTON_COLOR = new Color(220,255,255);
 	
     final Font DEFAULT_FONT = new Font("Verdana", Font.PLAIN, 15);
+	final Font DEFAULT_BOLD = new Font("Verdana", Font.BOLD, 16);
 	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 30);
+	final Font RATING_FONT = new Font("Serif", Font.BOLD, 20);
+	final Font SMALL_FONT = new Font("Verdana", Font.PLAIN, 12);
 
 	private JPanel activePanel = null;
 	
@@ -36,6 +39,21 @@ public class TechnicianPanel extends JPanel {
     private JButton StatusButton;
     private JButton FeedbackButton;
     private JButton LogoutButton;
+    
+  //notification panel;
+  	private JPanel notificationPanel;
+  	private JPanel notificationContainer;
+  	private JLabel notificationTitleLabel;
+  	private ImageIcon notificationTypeImage;
+  	private JLabel notificationTypeLabel;
+  	private JLabel notificationHeaderLabel;
+  	private JLabel notificationDetailsLabel;
+
+  	private ImageIcon notificationRefreshImage;
+  	private JButton notificationRefreshButton;
+  	private JButton notificationButton;
+  	
+  	private JScrollPane notificationScroll;
     
     // Profile
  	private JLabel profileTitleLabel;
@@ -52,12 +70,14 @@ public class TechnicianPanel extends JPanel {
  	private JTextField profileTbName;
  	private JTextField profileTbEmail;
  	private JTextField profileTbContact;
- 	private JTextField profileTbPassword1;
- 	private JTextField profileTbPassword2;
+ 	private JPasswordField profileTbPassword1;
+ 	private JPasswordField profileTbPassword2;
  	
  	private JButton profileEditButton;
  	private JButton profileSaveButton;
  	private JButton profileCancelButton;
+ 	private JButton profileShowPasswordButton1;
+	private JButton profileShowPasswordButton2;
  	private JButton profileChangePasswordButton;
  	private JButton profileChangePasswordSaveButton;
  	private JButton profileChangePasswordCancelButton;
@@ -72,21 +92,23 @@ public class TechnicianPanel extends JPanel {
  	private JLabel appointmentDateLabel;
  	private JLabel appointmentStatusLabel;
  	
- 	private JButton commentGoBackButton;
- 	private JButton appointmentDateSelectButton;
- 	
  	private JComboBox<String> appointmentFilter1;
  	private JComboBox<String> appointmentFilter2;
  	private JScrollPane appointmentScroll;
  	
+ 	//Comment
+ 	private JLabel commentTitleLabel;
+ 	private JLabel commentNameLabel;
+	private JLabel commentTextLabel;
+	private JLabel commentRatingLabel;
+	private JLabel commentRating;
+ 	
+	private JButton CommentButton;
+ 	private JButton commentBackButton;
+	private JTextArea commentText;
+ 	
  	//Status
  	private JLabel statusTitleLabel;
- 	private JLabel statusSubtitleLabel;
- 	private JLabel statusIDLabel;
- 	private JLabel statusDateLabel;
- 	private JLabel statusTimeLabel;
- 	private JLabel statusNumberLabel;
- 	private JLabel statusTypeLabel;
  	private JLabel statusStatusLabel;
  	private JComboBox<String> statusStatusCb;
  	
@@ -95,18 +117,16 @@ public class TechnicianPanel extends JPanel {
  	
  	//feedback
 	private JLabel feedbackTitleLabel;
-	private JLabel feedbackDescriptionLabel;
-	private JLabel feedbackNumberPlate;
 	private JLabel feedbackTextLabel;
 	private JTextArea feedbackText;
 	
 	private JButton feedbackCancelButton;
  	private JButton feedbackSubmitButton;
  	
- 	private User technician;
+ 	private Technician technician;
  	
     //main panel
-    public TechnicianPanel(User technician) {
+    public TechnicianPanel(Technician technician) {
     	this.technician = technician;
     	JFrame window = new JFrame();
 		window.setTitle("Technician");
@@ -120,11 +140,14 @@ public class TechnicianPanel extends JPanel {
 		this.setSize(WIDTH, HEIGHT);
 		this.setLayout(null);
 		initializeComponents();
+		initializeNotification();
+		changeActivePanel(notificationPanel);
 		initializeComponentsProfile();
 		initializeComponentsProfilePassword();
 		initializeComponentsAppointment();
 		initializeComponentsStatus();
 		initializeComponentsFeedback();
+		initializeComponentsComment();
 		FileManager.loadLabelImages("src/Images/logo.png",menuImage,menuImageLabel);
 		window.add(this);
 		window.setVisible(true);
@@ -157,11 +180,22 @@ public class TechnicianPanel extends JPanel {
         menuPanel = new JPanel();
         menuPanel.setBounds(20, 190, 150, 500);
         menuPanel.setLayout(null);
-        menuPanel.setBackground(Color.lightGray);
+        menuPanel.setBackground(PANEL_COLOR);
         this.add(menuPanel);
-
+        
+        notificationButton = new JButton("Notification");
+        notificationButton.setBounds(20, 20, 110, 50);
+        notificationButton.setFont(SMALL_FONT);
+        FileManager.addHoverEffect(notificationButton, BUTTON_COLOR);
+        notificationButton.addActionListener(e -> {
+			changeActivePanel(notificationPanel);
+			GetProfileInfo();
+		});
+        menuPanel.add(notificationButton);
+        
         profileButton = new JButton("Profile");
-        profileButton.setBounds(20, 20, 110, 50);
+        profileButton.setBounds(20, 90, 110, 50);
+        profileButton.setFont(SMALL_FONT);
         FileManager.addHoverEffect(profileButton, BUTTON_COLOR);
 		profileButton.addActionListener(e -> {
 			changeActivePanel(profilePanel);
@@ -171,18 +205,25 @@ public class TechnicianPanel extends JPanel {
         
 
         AppointmentButton = new JButton("Appointment");
-        AppointmentButton.setBounds(20, 90, 110, 50);
+        AppointmentButton.setBounds(20, 160, 110, 50);
+        AppointmentButton.setFont(SMALL_FONT);
         FileManager.addHoverEffect(AppointmentButton, BUTTON_COLOR);
         AppointmentButton.addActionListener(e -> {
 			changeActivePanel(AppointmentPanel);
+			FeedbackPanel.setVisible(false);
+			CommentPanel.setVisible(false);
+			StatusPanel.setVisible(false);
+			OverlayPanel.setVisible(false);
 		});
         menuPanel.add(AppointmentButton);
 
         LogoutButton = new JButton("Logout");
         LogoutButton.setLocation(20, 420);
         LogoutButton.setSize(110, 50);
-        LogoutButton.setBackground(Color.cyan);
-        LogoutButton.addActionListener(e -> {
+		LogoutButton.setFont(SMALL_FONT);
+		LogoutButton.setForeground(Color.white);
+		FileManager.addHoverEffect(LogoutButton, SKY_BLUE);
+		LogoutButton.addActionListener(e -> {
 			if (JOptionPane.showConfirmDialog(null, "Do you want to Logout?","Logout?",2) == 0){
 				JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
 				frame.dispose();
@@ -192,6 +233,164 @@ public class TechnicianPanel extends JPanel {
 		menuPanel.add(LogoutButton);
     }
 
+    private void initializeNotification() {
+    	notificationPanel = new JPanel();
+		notificationPanel.setLocation(190, 20);
+		notificationPanel.setSize(780, 670);
+		notificationPanel.setBackground(PANEL_COLOR);
+		notificationPanel.setLayout(null);
+		notificationPanel.setVisible(false);
+		this.add(notificationPanel);
+		
+		notificationTitleLabel = new JLabel("Notification");
+		notificationTitleLabel.setLocation(20,0);
+		notificationTitleLabel.setSize(200,50);
+		notificationTitleLabel.setFont(TITLE_FONT);
+		notificationTitleLabel.setVisible(true);
+		notificationPanel.add(notificationTitleLabel);
+		
+		notificationRefreshImage = new ImageIcon();
+		notificationRefreshButton = new JButton();
+		notificationRefreshButton.setLocation(725, 10);
+		notificationRefreshButton.setSize(30, 30);
+		FileManager.addHoverEffect(notificationRefreshButton, BACKGROUND_COLOR);
+		FileManager.loadButtonImages("src/Images/refresh.png", notificationRefreshImage, notificationRefreshButton);
+		notificationRefreshButton.addActionListener(e -> {
+	        notificationPanel.remove(notificationScroll);
+			loadNotification();
+			notificationPanel.revalidate();
+	        notificationPanel.repaint();
+		});
+		notificationPanel.add(notificationRefreshButton);
+		
+		loadNotification();
+	}
+	//load notification
+	private void loadNotification() {
+		List<Appointment> appointments = FileManager.readAppointments();
+		List<String> notificationHeader = new ArrayList<String>(); //header
+		List<String> notificationDetail = new ArrayList<String>(); //details
+		List<String> notificationImagePath = new ArrayList<String>(); //icon for notification type
+		List<Appointment> notificationAppointment = new ArrayList<>();
+		
+		for (Appointment a : appointments) { //generating notification contents
+			if (a.getTechnicianId() == technician.GetId()) {
+				Comment technicianComment = FileManager.getCommentByAppointmentId(a.getAppointmentId(),1);
+				DateTime now = new DateTime();
+				int daysApart = now.getDaysApart(a.getDate());
+				int hoursApart = now.getHoursApart(a.getDate());
+                boolean isOverdue = a.getDate().isBefore(now);
+                
+				if (a.hasCheckedTech() == false && !isOverdue) {//new appointment
+					notificationHeader.add("New Appointment Assigned");
+					notificationDetail.add("A new appointment has been assigned for you. Due in " + daysApart + " days!");
+					notificationImagePath.add("src/Images/notificationInfo.png");
+					notificationAppointment.add(a);
+					a.setCheckedTech(true);
+					FileManager.editAppointment(a);
+				}
+				
+				if (!a.getStatus().equals("Completed") && isOverdue) { //overdue
+					if ((a.getAppointmentType().equals("Normal") && hoursApart > 1) || (a.getAppointmentType().equals("Major") && hoursApart > 3)) {
+						notificationHeader.add("Appointment Overdue!");
+				        notificationDetail.add("Appointment for vehicle " + a.getNumberPlate() + " is " + hoursApart + " hour(s) overdue!");
+				        notificationImagePath.add("src/Images/notificationWarning.png");
+				        notificationAppointment.add(a);
+					}
+				}
+				
+				if (technicianComment.getRating() != 0 && !technicianComment.hasChecked()) { //comment
+					notificationHeader.add("New Comment!");
+					notificationDetail.add("Customer for vehicle "+ a.getNumberPlate()+" left a new comment!");
+					notificationImagePath.add("src/Images/message.png");
+					notificationAppointment.add(a);
+					technicianComment.setChecked(true);
+					FileManager.editAppointment(a);
+				}
+		    }
+		}
+		//for storing each notification panel
+		notificationContainer = new JPanel();
+		notificationContainer.setLayout(null);
+		notificationContainer.setBackground(BACKGROUND_COLOR);
+		//display the container
+		notificationScroll = new JScrollPane(notificationContainer);
+		notificationScroll.setBounds(20, 50, 740, 520);
+		notificationScroll.setVisible(true);
+		notificationScroll.getViewport().setBackground(BACKGROUND_COLOR);
+		
+		if (!notificationHeader.isEmpty()) {
+			int y = 20;
+			// Create a panel for each notification
+			for (int i = 0; i < notificationHeader.size(); i++) {
+				final int currentIndex = i;  //because i is constantly changing, this can store it
+				JPanel notifyPanel = new JPanel();
+				notifyPanel.setLayout(null);
+				notifyPanel.setBounds(20, y, 700, 75);
+				FileManager.addPanelEffect(notifyPanel, PANEL_COLOR);
+				
+				notificationHeaderLabel = new JLabel(notificationHeader.get(i));
+				notificationHeaderLabel.setBounds(60, 5, 620, 25);
+				notificationHeaderLabel.setFont(DEFAULT_BOLD);
+				notificationHeaderLabel.setVisible(true);
+				notifyPanel.add(notificationHeaderLabel);
+				
+				notificationDetailsLabel = new JLabel(notificationDetail.get(i));
+				notificationDetailsLabel.setBounds(60, 25, 620, 25);
+				notificationDetailsLabel.setFont(DEFAULT_FONT);
+				notificationDetailsLabel.setVisible(true);
+				notifyPanel.add(notificationDetailsLabel);
+				
+				notificationTypeImage = new ImageIcon();
+				notificationTypeLabel = new JLabel();
+				notificationTypeLabel.setBounds(10, 17, 40, 40);
+				notifyPanel.addMouseListener(new MouseAdapter() {
+			        @Override
+			        public void mouseClicked(MouseEvent e) {
+			        	changeActivePanel(AppointmentPanel);
+			        	FeedbackPanel.setVisible(false);
+						CommentPanel.setVisible(false);
+						StatusPanel.setVisible(false);
+						OverlayPanel.setVisible(false);
+			        	for (int row = 0; row < appointmentTable.getRowCount(); row++) {
+			                int id = (int) appointmentTable.getValueAt(row, 0); //get row one by one 0 cuz is appointment id
+			                if (id == notificationAppointment.get(currentIndex).getAppointmentId()) {
+			                	appointmentTable.setRowSelectionInterval(row, row);
+			                	switch(notificationHeader.get(currentIndex)) {
+			                	case "Appointment Overdue!":
+			                		StatusButton.doClick();
+			                		break;
+			                	case "New Comment!":
+			                		CommentButton.doClick();
+			                		break;
+			                	default:
+			                		break;
+					        	}
+			                }
+			        	}
+			        }
+				});
+				notifyPanel.add(notificationTypeLabel);
+				FileManager.loadLabelImages(notificationImagePath.get(i), notificationTypeImage, notificationTypeLabel);            
+	            y +=85;
+	            notificationContainer.add(notifyPanel);	
+	        }
+			//added so container is able to scroll
+			notificationContainer.setPreferredSize(new Dimension(720, y + 20));
+			notificationButton.setText("Notifications (" + notificationHeader.size()+ ")");
+		}
+		else { //no notifications
+			notificationDetailsLabel = new JLabel("No new notifications.");
+			notificationDetailsLabel.setLocation(300,230);
+			notificationDetailsLabel.setSize(500,50);
+			notificationDetailsLabel.setFont(DEFAULT_BOLD);
+			notificationDetailsLabel.setVisible(true);
+			notificationContainer.add(notificationDetailsLabel);
+			notificationButton.setText("Notification (0)");
+		}
+		notificationPanel.add(notificationScroll);
+	}
+    
     private void initializeComponentsProfile() {
     	profilePanel = new JPanel();
 		profilePanel.setLocation(190, 20);
@@ -286,18 +485,8 @@ public class TechnicianPanel extends JPanel {
 		FileManager.addHoverEffect(profileSaveButton, BUTTON_COLOR);
 		profileSaveButton.setVisible(false);
 		profileSaveButton.addActionListener(e ->{//check format
-			if (!FileManager.checkValidName(profileTbName.getText())) {return;}
-			else if (!FileManager.checkValidEmail(profileTbEmail.getText())) {return;}
-			else if (!FileManager.checkValidContact(profileTbContact.getText())) {return;}
-			else if (!FileManager.checkRepeatingEmailOtherThanUser(technician,profileTbEmail.getText())) {return;}
-			else {
-				technician.SetName(profileTbName.getText());
-				technician.SetContact(profileTbContact.getText());
-				technician.SetEmail(profileTbEmail.getText());
-				FileManager.editUser(technician); //update
-				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", 1);
-				changeVisibilityForProfile();
-			}
+			technician.editUser(profileTbName.getText(), profileTbContact.getText(), profileTbEmail.getText());
+			changeVisibilityForProfile();
 		});
 		profilePanel.add(profileSaveButton);
 		//cancel any changes
@@ -357,12 +546,18 @@ public class TechnicianPanel extends JPanel {
 		profilePasswordLabel1.setVisible(true);
 		profilePasswordPanel.add(profilePasswordLabel1);
 		
-		profileTbPassword1 = new JTextField();
-		profileTbPassword1.setSize(740, 30);
+		profileTbPassword1 = new JPasswordField();
+		profileTbPassword1.setSize(700, 30);
 		profileTbPassword1.setLocation(20, 110);
 		profileTbPassword1.setFont(DEFAULT_FONT);
 		profileTbPassword1.setVisible(true);
 		profilePasswordPanel.add(profileTbPassword1);
+		
+		profileShowPasswordButton1 = new JButton();
+		profileShowPasswordButton1.setSize(30, 30);
+		profileShowPasswordButton1.setLocation(730, 110);
+		FileManager.addPasswordToggle(profileTbPassword1, profileShowPasswordButton1, BUTTON_COLOR);
+		profilePasswordPanel.add(profileShowPasswordButton1);
 		
 		profilePasswordLabel2 = new JLabel("Confirm New Password:");
 		profilePasswordLabel2.setLocation(20, 150);
@@ -371,12 +566,19 @@ public class TechnicianPanel extends JPanel {
 		profilePasswordLabel2.setVisible(true);
 		profilePasswordPanel.add(profilePasswordLabel2);
 		
-		profileTbPassword2 = new JTextField();
-		profileTbPassword2.setSize(740, 30);
+		profileTbPassword2 = new JPasswordField();
+		profileTbPassword2.setSize(700, 30);
 		profileTbPassword2.setLocation(20, 190);
 		profileTbPassword2.setFont(DEFAULT_FONT);
 		profileTbPassword2.setVisible(true);
 		profilePasswordPanel.add(profileTbPassword2);
+		
+		profileShowPasswordButton2 = new JButton();
+		profileShowPasswordButton2.setSize(30, 30);
+		profileShowPasswordButton2.setLocation(730, 190);
+		FileManager.addPasswordToggle(profileTbPassword2, profileShowPasswordButton2, BUTTON_COLOR);
+		profilePasswordPanel.add(profileShowPasswordButton2);
+		
 		//html is used as a method to wrap text to show longer messages
 		profileChangePasswordSaveButton = new JButton("<html><center>Save Password</center></html>");
 		profileChangePasswordSaveButton.setSize(120, 50);
@@ -385,18 +587,10 @@ public class TechnicianPanel extends JPanel {
 		profileChangePasswordSaveButton.setVisible(true);
 		FileManager.addHoverEffect(profileChangePasswordSaveButton, BUTTON_COLOR);
 		profileChangePasswordSaveButton.addActionListener(e ->{
-			if (!FileManager.checkSamePassword(profileTbPassword1.getText(), profileTbPassword2.getText())){return;}
-			else {
-				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", 2) ==0) {
-					technician.SetPassword(profileTbPassword1.getText());
-					FileManager.editUser(technician);//update
-					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", 1);
-					changeActivePanel(profilePanel);;
-					profileTbPassword1.setText(null);//resets
-					profileTbPassword2.setText(null);
-				}
-				//nothing happens if clicked no in message box
-			}
+			technician.editPassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()));
+			changeActivePanel(profilePanel);
+			profileTbPassword1.setText(null);//resets
+			profileTbPassword2.setText(null);
 		});
 		profilePasswordPanel.add(profileChangePasswordSaveButton);
 		//cancel any changes
@@ -432,6 +626,15 @@ public class TechnicianPanel extends JPanel {
 		AppointmentPanel.setVisible(false);
 		this.add(AppointmentPanel);
  		
+		OverlayPanel = new JPanel();
+	    OverlayPanel.setLayout(null);
+	    OverlayPanel.setBounds(0, 0, 800, 800);
+	    OverlayPanel.setBackground(new Color(0, 0, 0, 80));
+	    OverlayPanel.setOpaque(false);
+	    OverlayPanel.setVisible(false);
+	    OverlayPanel.addMouseListener(new MouseAdapter() {});
+	    AppointmentPanel.add(OverlayPanel);
+		
         String[] filter1 = {"Any","Completed","Ongoing","Pending"};
 		appointmentFilter1 = new JComboBox<>(filter1);
 		appointmentFilter1.setLocation(200, 75);
@@ -440,7 +643,7 @@ public class TechnicianPanel extends JPanel {
 		appointmentFilter1.setVisible(true);
 		appointmentFilter1.setBackground(BACKGROUND_COLOR);
 		appointmentFilter1.addActionListener(e -> {
-			appointmentTable.setModel(loadAppointmentInfo());
+			appointmentTable.setModel(technician.loadAppointmentInfo(appointmentFilter2,appointmentFilter1));
 			setAppointmentColumnWidth();
 		});
 		AppointmentPanel.add(appointmentFilter1);
@@ -453,12 +656,12 @@ public class TechnicianPanel extends JPanel {
 		appointmentFilter2.setVisible(true);
 		appointmentFilter2.setBackground(BACKGROUND_COLOR);
 		appointmentFilter2.addActionListener(e -> {
-			appointmentTable.setModel(loadAppointmentInfo());
+			appointmentTable.setModel(technician.loadAppointmentInfo(appointmentFilter2,appointmentFilter1));
 			setAppointmentColumnWidth();
 		});
 		AppointmentPanel.add(appointmentFilter2);
 		
-		appointmentTable = new JTable(loadAppointmentInfo());
+		appointmentTable = new JTable(technician.loadAppointmentInfo(appointmentFilter2,appointmentFilter1));
 		appointmentTable.setVisible(true);
 		appointmentTable.setRowSelectionAllowed(true);
 		appointmentTable.getTableHeader().setReorderingAllowed(false);
@@ -517,88 +720,107 @@ public class TechnicianPanel extends JPanel {
 		appointmentTable.getColumnModel().getColumn(7).setPreferredWidth(100);
 		appointmentTable.getColumnModel().getColumn(8).setPreferredWidth(120);
 	}
-	//load appointment
-	private DefaultTableModel loadAppointmentInfo () {
-		String[] column = {"ID","Date","Time","Number Plate","Appointment Type","Appointment Status","Customer Rating","Gave Feedback?","Counter Staff Name"};
-		List<Appointment> appointments = FileManager.readAppointmentsSortedByDate();
-		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
-			@Override
-		    public boolean isCellEditable(int row, int column) {
-		        return false;
-		    }
-		};
-	    DateTime now = new DateTime();
-		for (Appointment appointment : appointments) {
-			if (appointment.getTechnicianId() == technician.GetId()) {//filter
-				int timeFilterIndex = appointmentFilter2.getSelectedIndex();
-				if (timeFilterIndex != 0) {
-					int daysApart = now.getDaysApart(appointment.getDate());
-	                boolean isOverdue = appointment.getDate().isBefore(now);
-	                switch (timeFilterIndex) {
-	                    case 1 -> { if (daysApart > 7 || isOverdue) continue; } //skip more than 7 days or is before
-	                    case 2 -> { if (daysApart > 30 || isOverdue) continue; } //30
-	                    case 3 -> { if (!isOverdue) continue; } //is before, already late
-	                }
-				}
-				appointmentFilter1.setEnabled(true);
-				if (timeFilterIndex == 3) {
-					appointmentFilter1.setSelectedIndex(0);
-					appointmentFilter1.setEnabled(false);
-					if (appointment.getStatus().equals("Completed")) {
-						continue;
-					}
-				}
-				if (!appointmentFilter1.getSelectedItem().equals("Any") && !appointmentFilter1.getSelectedItem().equals(appointment.getStatus()) ) {
-					continue;
-				}
-				int ratingScore = FileManager.getCommentByAppointmentId(appointment.getAppointmentId(), 1).getRating();
-				String ratingStars = "☆☆☆☆☆";
-				switch (ratingScore) {
-					case 1 -> { ratingStars = "★☆☆☆☆";}
-					case 2 -> { ratingStars = "★★☆☆☆";}
-					case 3 -> { ratingStars = "★★★☆☆";}
-					case 4 -> { ratingStars = "★★★★☆";}
-					case 5 -> { ratingStars = "★★★★★";}
-				}
-				String feedbackStatus = "No";
-				if (!FileManager.getFeedbackByAppointmentId(appointment.getAppointmentId()).getFeedback().equals("Technician haven't given a feedback yet.")) {
-					feedbackStatus = "Yes";
-				}
-				model.addRow(new Object[] {
-						appointment.getAppointmentId(),
-						appointment.getDate().getDate(),
-						appointment.getDate().getTime(),
-						appointment.getNumberPlate(),
-						appointment.getAppointmentType(),
-						appointment.getStatus(),
-						ratingStars,
-						feedbackStatus,
-						FileManager.readUserById(appointment.getCounterStaffId()).GetName(),
-					});	
-			}
-		}
-		return model;
-	}	
 	
 	private void initializeComponentsComment() {
-		//comment Panel Components
 		CommentPanel = new JPanel();
-		CommentPanel.setLayout(new BorderLayout()); // 可以根据需要调整布局
-		CommentPanel.setBounds(200,20,760,650);
+		CommentPanel.setLocation(200, 150);
+		CommentPanel.setSize(400, 300);
+		CommentPanel.setBackground(PANEL_COLOR);
+		CommentPanel.setLayout(null);
 		CommentPanel.setVisible(false);
-		this.add(CommentPanel);
+		AppointmentPanel.add(CommentPanel);
+		
+		commentTitleLabel = new JLabel("View Comment");
+		commentTitleLabel.setLocation(20,0);
+		commentTitleLabel.setSize(400,50);
+		commentTitleLabel.setFont(TITLE_FONT);
+		commentTitleLabel.setVisible(true);
+		CommentPanel.add(commentTitleLabel);
+		
+		commentNameLabel = new JLabel();
+		commentNameLabel.setLocation(20,30);
+		commentNameLabel.setSize(400,50);
+		commentNameLabel.setFont(DEFAULT_FONT);
+		CommentPanel.add(commentNameLabel);
+		
+		commentRatingLabel = new JLabel("Rating:");
+		commentRatingLabel.setLocation(20, 50);
+		commentRatingLabel.setSize(75, 50);
+		commentRatingLabel.setFont(DEFAULT_FONT);
+		commentRatingLabel.setVisible(true);
+		CommentPanel.add(commentRatingLabel);
+		
+		commentRating = new JLabel();
+		commentRating.setLocation(80, 50);
+		commentRating.setSize(200, 50);
+		commentRating.setFont(RATING_FONT);
+	    commentRating.setForeground(new Color(255, 180, 0)); //gold color
+		commentRating.setVisible(true);
+		CommentPanel.add(commentRating);
+		
+		commentTextLabel = new JLabel("Comment :");
+		commentTextLabel.setLocation(20,70);
+		commentTextLabel.setSize(400,50);
+		commentTextLabel.setFont(DEFAULT_FONT);
+		CommentPanel.add(commentTextLabel);
+		
+		commentText = new JTextArea();
+		commentText.setLocation(20, 110);
+		commentText.setSize(360, 120);
+		commentText.setFont(DEFAULT_FONT);
+		commentText.setEditable(false);
+		commentText.setVisible(true);
+		CommentPanel.add(commentText);
+		
+		commentBackButton = new JButton("Cancel");
+		commentBackButton.setSize(100,50);
+		commentBackButton.setLocation(280, 240);
+		commentBackButton.setFont(DEFAULT_FONT);
+		commentBackButton.setVisible(true);
+		FileManager.addHoverEffect(commentBackButton, BUTTON_COLOR);
+		commentBackButton.addActionListener(e -> {
+		    OverlayPanel.setVisible(false);
+		    CommentPanel.setVisible(false);
+		});
+		CommentPanel.add(commentBackButton);
+		
+		CommentButton = new JButton("<html><center>View Comment</center></html>");
+		CommentButton.setSize(120,60);
+		CommentButton.setLocation(360, 600);
+		CommentButton.setFont(DEFAULT_FONT);
+		CommentButton.setVisible(true);
+		FileManager.addHoverEffect(CommentButton, BUTTON_COLOR	);
+		CommentButton.addActionListener(e ->{
+			selectedAppointmentIndex = appointmentTable.getSelectedRow();
+			if (selectedAppointmentIndex != -1) {
+				selectedAppointmentInfo = FileManager.readAppointmentById((int)appointmentTable.getValueAt(selectedAppointmentIndex, 0));
+				if (FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(),1).getRating() != 0) {
+					CommentPanel.setVisible(true);
+					OverlayPanel.setVisible(true);
+					commentNameLabel.setText("Customer Name :" + FileManager.readUserById(selectedAppointmentInfo.getCustomerId()).GetName());
+					commentRating.setText((String)appointmentTable.getValueAt(selectedAppointmentIndex, 6));
+					AppointmentPanel.setComponentZOrder(OverlayPanel, 1);
+					AppointmentPanel.setComponentZOrder(CommentPanel, 0);
+			        AppointmentPanel.repaint();
+			        if (FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(),1).getCommentText().equals("")){
+			        	commentText.setText("---");
+			        	}
+			        else {
+			        	commentText.setText(FileManager.getCommentByAppointmentId(selectedAppointmentInfo.getAppointmentId(),1).getCommentText());
+			        }
+				}
+				else {
+					JOptionPane.showMessageDialog(null, "Customer haven't left a comment", "Failed!", 2);
+				}
+			}
+			else {
+				JOptionPane.showMessageDialog(null, "You do not have a comment from Customer", "Failed!", 2);
+			}
+		});
+		AppointmentPanel.add(CommentButton);
 	}
 	
 	private void initializeComponentsStatus() {
-		OverlayPanel = new JPanel();
-	    OverlayPanel.setLayout(null);
-	    OverlayPanel.setBounds(0, 0, 760, 650);
-	    OverlayPanel.setBackground(new Color(0, 0, 0, 80));
-	    OverlayPanel.setOpaque(false);
-	    OverlayPanel.setVisible(false);
-	    OverlayPanel.addMouseListener(new MouseAdapter() {});
-	    AppointmentPanel.add(OverlayPanel);
-		
         StatusPanel = new JPanel();
         StatusPanel.setLocation(250, 200);
         StatusPanel.setSize(300, 200);
@@ -629,9 +851,8 @@ public class TechnicianPanel extends JPanel {
 		FileManager.addHoverEffect(statusApplyButton, SKY_BLUE);
 		statusApplyButton.addActionListener(e -> {
 			if (JOptionPane.showConfirmDialog(null, "Are you sure you want to update Status?", "Update Status?", 2) ==0) {
-				selectedAppointmentInfo.setStatus(statusStatusCb.getSelectedItem().toString());
-				FileManager.editAppointment(selectedAppointmentInfo);
-                appointmentTable.setModel(loadAppointmentInfo());
+				technician.editAppointment(selectedAppointmentInfo, statusStatusCb.getSelectedItem().toString());
+				appointmentTable.setModel(technician.loadAppointmentInfo(appointmentFilter2,appointmentFilter1));
     			setAppointmentColumnWidth();
     			OverlayPanel.setVisible(false);
     		    StatusPanel.setVisible(false);
@@ -725,10 +946,8 @@ public class TechnicianPanel extends JPanel {
 		FileManager.addHoverEffect(feedbackSubmitButton, SKY_BLUE);
 		feedbackSubmitButton.addActionListener(e -> {
 			if (JOptionPane.showConfirmDialog(null, "Are you sure you want to give Feedback?", "Give Feedback?", 2) ==0) {
-				Feedback newfeed = FileManager.getFeedbackByAppointmentId(selectedAppointmentInfo.getAppointmentId());
-				newfeed.setFeedback(feedbackText.getText());
-				FileManager.editFeedback(newfeed);
-                appointmentTable.setModel(loadAppointmentInfo());
+				technician.editFeedback(selectedAppointmentInfo.getAppointmentId(), feedbackText.getText());
+				appointmentTable.setModel(technician.loadAppointmentInfo(appointmentFilter2,appointmentFilter1));
     			setAppointmentColumnWidth();
     			OverlayPanel.setVisible(false);
     			FeedbackPanel.setVisible(false);
@@ -752,9 +971,8 @@ public class TechnicianPanel extends JPanel {
 		FeedbackButton.setSize(120,60);
 		FeedbackButton.setLocation(500, 600);
 		FeedbackButton.setFont(DEFAULT_FONT);
-		FeedbackButton.setForeground(Color.white);
 		FeedbackButton.setVisible(true);
-		FileManager.addHoverEffect(FeedbackButton, SKY_BLUE);
+		FileManager.addHoverEffect(FeedbackButton, BUTTON_COLOR);
 		FeedbackButton.addActionListener(e ->{
 			selectedAppointmentIndex = appointmentTable.getSelectedRow();
 			if (selectedAppointmentIndex != -1) {

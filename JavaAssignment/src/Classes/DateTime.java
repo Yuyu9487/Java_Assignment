@@ -74,6 +74,10 @@ public class DateTime implements Serializable {
 		return this.Time.isBefore(other.Time);
 	}
 	
+	public int getHoursApart(DateTime other) {
+	    return (int) Math.abs(ChronoUnit.HOURS.between(this.Time, other.Time));
+	}
+	
 	public int getDaysApart(DateTime other) {
 	    return (int) Math.abs(ChronoUnit.DAYS.between(this.Time, other.Time));
 	}

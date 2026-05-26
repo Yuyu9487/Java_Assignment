@@ -43,12 +43,12 @@ public class HomePanel extends JPanel{
 	
 	//Textboxes
 	private JTextField LoginTbEmail;
-	private JTextField LoginTbPassword;
+	private JPasswordField LoginTbPassword;
 	
 	private JTextField RegisterTbName;
 	private JTextField RegisterTbEmail;
-	private JTextField RegisterTbPassword1;
-	private JTextField RegisterTbPassword2;
+	private JPasswordField RegisterTbPassword1;
+	private JPasswordField RegisterTbPassword2;
 	private JTextField RegisterTbContact;
 	
 	//buttons
@@ -56,7 +56,10 @@ public class HomePanel extends JPanel{
 	private JButton GoToRegisterButton;
 	private JButton GoToLoginButton;
 	private JButton LoginButton;
+	private JButton LoginPasswordButton;
 	private JButton RegisterButton;
+	private JButton RegisterPasswordButton1;
+	private JButton RegisterPasswordButton2;
 	
 	public HomePanel() { //setup the components
 		JFrame window = new JFrame();
@@ -113,10 +116,15 @@ public class HomePanel extends JPanel{
 		LoginLabel4.setLocation(35, 170);
 		LoginLabel4.setFont(DEFAULT_FONT);
 		
-		LoginTbPassword = new JTextField();
-		LoginTbPassword.setSize(430, 30);
+		LoginTbPassword = new JPasswordField();
+		LoginTbPassword.setSize(390, 30);
 		LoginTbPassword.setLocation(35, 200);
 		LoginTbPassword.setFont(DEFAULT_FONT);
+		
+		LoginPasswordButton = new JButton();
+		LoginPasswordButton.setSize(30, 30);
+		LoginPasswordButton.setLocation(435, 200);
+		FileManager.addPasswordToggle(LoginTbPassword, LoginPasswordButton, BUTTON_COLOR);
 		
 		LoginButton = new JButton("Login");
 		LoginButton.setSize(430, 50);
@@ -126,24 +134,23 @@ public class HomePanel extends JPanel{
 		FileManager.addHoverEffect(LoginButton, SKY_BLUE);
 		LoginButton.addActionListener(e ->{
 			if (!FileManager.checkValidEmail(LoginTbEmail.getText())){return;}
-			else if (!FileManager.checkValidPassword(LoginTbPassword.getText())){return;}
+			else if (!FileManager.checkValidPassword(new String(LoginTbPassword.getPassword()))){return;}
 			else {//read user
-				User userLogin = FileManager.login(LoginTbEmail.getText(), LoginTbPassword.getText());
+				User userLogin = FileManager.login(LoginTbEmail.getText(), new String(LoginTbPassword.getPassword()));
 				if (userLogin != null) {//if user exist and password is correct, login to their respective form
 					JOptionPane.showMessageDialog(null, "Welcome!", "Login Success!", 1);
 					switch (userLogin.GetRoleIndex()){ 
-					case 0:
+					case User.Manager:
 						new ManagerPanel();//to be continued
 						break;
-					case 1:
+					case User.CounterStaff:
 						new CounterStaffPanel(userLogin);
 						break;
-					case 2:
-						new TechnicianPanel(userLogin);
+					case User.Technician:
+						new TechnicianPanel((Technician)userLogin);
 						break;
-					case 3:
-						new CustomerPanel(userLogin);
-						break;
+					case User.Customer:
+						new CustomerPanel((Customer)userLogin);
 					}
 					JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this); //to close the home window
 					frame.dispose();
@@ -162,7 +169,7 @@ public class HomePanel extends JPanel{
 		ForgetButton.setFont(DEFAULT_FONT);
 		FileManager.addHoverEffect(ForgetButton, BUTTON_COLOR);
 		ForgetButton.addActionListener(e ->{
-			JOptionPane.showMessageDialog(null, "Please contact any customer staff to reset password.","Forget Password?", 1);
+			JOptionPane.showMessageDialog(null, "Please contact any counter staff to reset password.","Forget Password?", 1);
 		});
 		
 		GoToRegisterButton = new JButton("Register Here"); //switch to register
@@ -192,6 +199,7 @@ public class HomePanel extends JPanel{
 		
 		LoginPanel.add(ForgetButton);
 		LoginPanel.add(LoginButton);
+		LoginPanel.add(LoginPasswordButton);
 		LoginPanel.add(GoToRegisterButton);
 		
 		//Register
@@ -236,20 +244,30 @@ public class HomePanel extends JPanel{
 		RegisterLabel5.setLocation(35, 240);
 		RegisterLabel5.setFont(DEFAULT_FONT);
 		
-		RegisterTbPassword1 = new JTextField();
-		RegisterTbPassword1.setSize(430, 30);
+		RegisterTbPassword1 = new JPasswordField();
+		RegisterTbPassword1.setSize(390, 30);
 		RegisterTbPassword1.setLocation(35, 270);
 		RegisterTbPassword1.setFont(DEFAULT_FONT);
+		
+		RegisterPasswordButton1 = new JButton();
+		RegisterPasswordButton1.setSize(30, 30);
+		RegisterPasswordButton1.setLocation(435, 270);
+		FileManager.addPasswordToggle(RegisterTbPassword1, RegisterPasswordButton1, BUTTON_COLOR);
 		
 		RegisterLabel6 = new JLabel("Confirm password* :");
 		RegisterLabel6.setSize(500, 30);
 		RegisterLabel6.setLocation(35, 310);
 		RegisterLabel6.setFont(DEFAULT_FONT);
 		
-		RegisterTbPassword2 = new JTextField();
-		RegisterTbPassword2.setSize(430, 30);
+		RegisterTbPassword2 = new JPasswordField();
+		RegisterTbPassword2.setSize(390, 30);
 		RegisterTbPassword2.setLocation(35, 340);
 		RegisterTbPassword2.setFont(DEFAULT_FONT);
+		
+		RegisterPasswordButton2 = new JButton();
+		RegisterPasswordButton2.setSize(30, 30);
+		RegisterPasswordButton2.setLocation(435, 340);
+		FileManager.addPasswordToggle(RegisterTbPassword2, RegisterPasswordButton2, BUTTON_COLOR);
 		
 		RegisterLabel7 = new JLabel("Mobile number* :");
 		RegisterLabel7.setSize(500, 30);
@@ -271,10 +289,10 @@ public class HomePanel extends JPanel{
 			if (!FileManager.checkValidName(RegisterTbName.getText())) {return;}
 			else if (!FileManager.checkValidEmail(RegisterTbEmail.getText())){return;}
 			else if (!FileManager.checkRepeatingEmail(RegisterTbEmail.getText())) {return;}
-			else if (!FileManager.checkSamePassword(RegisterTbPassword1.getText(), RegisterTbPassword2.getText())){return;}
+			else if (!FileManager.checkSamePassword(new String(RegisterTbPassword1.getPassword()), new String(RegisterTbPassword1.getPassword()))){return;}
 			else if (!FileManager.checkValidContact(RegisterTbContact.getText())) {return;}
 			else { //passes all checks, go back to login
-				Customer newcustomer = new Customer(FileManager.getUserNextID(),RegisterTbName.getText(),RegisterTbContact.getText(), User.Customer, RegisterTbEmail.getText(),RegisterTbPassword1.getText());
+				Customer newcustomer = new Customer(FileManager.getUserNextID(),RegisterTbName.getText(),RegisterTbContact.getText(), RegisterTbEmail.getText(),new String(RegisterTbPassword1.getPassword()));
 				FileManager.writeUser(newcustomer);
 				JOptionPane.showMessageDialog(null, "You have Registered successfully!", "Register Success!", 1);
 				RegisterTbName.setText(null);
@@ -316,6 +334,8 @@ public class HomePanel extends JPanel{
 		RegisterPanel.add(RegisterTbPassword2);
 		RegisterPanel.add(RegisterTbContact);
 		
+		RegisterPanel.add(RegisterPasswordButton1);
+		RegisterPanel.add(RegisterPasswordButton2);
 		RegisterPanel.add(RegisterButton);
 		RegisterPanel.add(GoToLoginButton);
 		

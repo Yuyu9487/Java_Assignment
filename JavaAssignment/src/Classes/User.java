@@ -1,7 +1,11 @@
 package Classes;
 import java.io.Serializable;
 
+import javax.swing.JOptionPane;
+
 public class User implements Serializable {
+	private static final long serialVersionUID = 1L;
+
 	protected int id;
 	protected String name;
 	protected String contact;
@@ -31,7 +35,33 @@ public class User implements Serializable {
 		this.password = password;
 	}
 	
-	// Get Attribute Method
+	public void editUser(String name, String contact, String email) {
+		if (!FileManager.checkValidName(name)) {return;}
+		else if (!FileManager.checkValidEmail(email)) {return;}
+		else if (!FileManager.checkValidContact(contact)) {return;}
+		else if (!FileManager.checkRepeatingEmailOtherThanUser(this,email)) {return;}
+		else {
+			this.SetName(name);
+			this.SetContact(contact);
+			this.SetEmail(email);
+			FileManager.editUser(this); //update
+			JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", 1);
+		}
+	}
+	
+	public void editPassword(String pass1, String pass2) {
+		if (!FileManager.checkSamePassword(pass1, pass2)){return;}
+		else {
+			if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", 2) ==0) {
+				this.SetPassword(pass1);
+				FileManager.editUser(this);//update
+				JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", 1);
+			}
+			//nothing happens if clicked no in message box
+		}
+	}
+	
+	//Get Attribute Method
 	
 	public int GetId() {
 		return id;
