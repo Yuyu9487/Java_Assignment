@@ -12,6 +12,7 @@ public class TestDataGenerator  implements Serializable{
 		FileManager.initFeedbacksData();
 		FileManager.initCommentsData();
 		FileManager.initServicesData();
+		FileManager.initPricesData(); // add with the other inits
 		
 		// Create Users
 		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", "s@.","123");
@@ -62,6 +63,34 @@ public class TestDataGenerator  implements Serializable{
 	    fora2.setFeedback("Your car engine leaked alot of oil.");
 	    FileManager.editFeedback(fora2);
 
+	 // customer 3 — completed with feedback
+	    Appointment coment_1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
+	    FileManager.writeAppointment(coment_1, FileManager.readLastService().getNormalServicePrice());
+	    coment_1.setStatus("Completed");
+	    FileManager.editAppointment(coment_1);
+
+	    // ADD THESE — set ratings on the comments for a2
+	    Comment CounterStaff_comment = FileManager.getCommentByAppointmentId(a2.getAppointmentId(), Comment.CounterStaff);
+	    CounterStaff_comment.setRating(4);
+	    CounterStaff_comment.setCommentText("Counter staff was helpful.");
+	    FileManager.editComment(CounterStaff_comment);
+
+	    Comment techComment = FileManager.getCommentByAppointmentId(a2.getAppointmentId(), Comment.Technician);
+	    techComment.setRating(5);
+	    techComment.setCommentText("Technician did a great job.");
+	    FileManager.editComment(techComment);
+	    
+	 // mark some payments as paid
+	    Payment p1 = FileManager.getPaymentByAppointmentId(a2.getAppointmentId());
+	    p1.setStatus(true);  // mark as paid
+	    FileManager.editPayment(p1);
+
+	    Payment p2 = FileManager.getPaymentByAppointmentId(a1.getAppointmentId());
+	    p2.setStatus(true);  // mark as paid
+	    FileManager.editPayment(p2);
+	    
+	    
+	    
 		List<User> users = FileManager.readUsers();
 		
 		for(User u : users) {

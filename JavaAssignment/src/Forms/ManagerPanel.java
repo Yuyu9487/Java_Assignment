@@ -58,10 +58,20 @@ public class ManagerPanel extends JPanel{
 	
 	
 	
-	public ManagerPanel(User Manager) {     //mainPanel
-		this.setLayout(null);
-		this.setVisible(true);
-		initializeComponents(Manager);
+	public ManagerPanel(User manager) {     //mainPanel
+		JFrame window = new JFrame();
+	    window.setTitle("Manager");
+	    window.setSize(WIDTH, HEIGHT);
+	    window.setResizable(false);
+	    window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	    window.setLayout(null);
+
+	    this.setLayout(null);
+	    this.setBounds(0, 0, WIDTH, HEIGHT);
+		initializeComponents(manager);
+		
+		 window.add(this);
+		 window.setVisible(true);
 	}
 	
 	private void initializeComponents(User Manager) {
@@ -137,6 +147,22 @@ public class ManagerPanel extends JPanel{
 		btnLogout.setSize(110, 50);
 		btnLogout.setBackground(Color.red);
 		menuPanel.add(btnLogout);
+		
+		// ----------------------------------------- Logout --------------------------------------------------------------------
+		btnLogout.addActionListener(e -> {
+		    int confirm = JOptionPane.showConfirmDialog(null, 
+		        "Are you sure you want to logout?", 
+		        "Logout", 
+		        JOptionPane.YES_NO_OPTION);
+		    
+		    if (confirm == JOptionPane.YES_OPTION) {
+		        // open HomePanel (login screen)
+		        new HomePanel();
+		        // close the Manager window
+		        JFrame window = (JFrame) SwingUtilities.getWindowAncestor(this);
+		        window.dispose();
+		    }
+		});
 		
 		
 		
@@ -352,7 +378,7 @@ public class ManagerPanel extends JPanel{
 		
 		
 		
-	// ---------------------------------------------------------- Staff Panel -------------------------------------------------------------
+	// ---------------------------------------------------------- View Staff Panel -------------------------------------------------------------
 	staffPanel = new JPanel();
 	staffPanel.setLayout(null);
 	staffPanel.setSize(1000, 1000);
@@ -449,6 +475,7 @@ public class ManagerPanel extends JPanel{
 
 	// ── Filter action ──
 	btnFilter.addActionListener(e -> refreshTable.run());
+	btnViewStaff.addActionListener(e -> refreshTable.run()); 
 
 	// ── Add Staff Dialog ──
 	btnAddStaff.addActionListener(e -> {
@@ -518,13 +545,17 @@ public class ManagerPanel extends JPanel{
 	            return;
 	        }
 
-	        int newId = FileManager.getUserNextID();          // ⬅ FileManager
-	        User newUser;
-	        switch (roleIdx) {
-	            case 0:  newUser = new Manager(newId,      name, contact, User.Manager,      email, pass); break;
-	            case 1:  newUser = new CounterStaff(newId, name, contact, User.CounterStaff, email, pass); break;
-	            default: newUser = new Technician(newId,   name, contact, User.Technician,   email, pass); break;
-	        }
+	        int newId = FileManager.getUserNextID();
+	        User newUser = switch (roleIdx) {
+	            case 0  -> new Manager(newId, name, contact, User.Manager, email, pass);
+	            case 1  -> new CounterStaff(newId, name, contact, User.CounterStaff, email, pass);
+	            default -> new Technician(newId, name, contact, User.Technician, email, pass);
+	        };
+	        
+	        
+	        
+	        
+	        
 	        FileManager.writeUser(newUser);                   // ⬅ FileManager
 	        JOptionPane.showMessageDialog(dlg, "Staff added!", "Success", JOptionPane.INFORMATION_MESSAGE);
 	        refreshTable.run();
@@ -838,16 +869,14 @@ public class ManagerPanel extends JPanel{
 	    List<Payment> payments         = FileManager.readPayments();           // ⬅ FileManager
 	    Map<String, Double> prices     = FileManager.readPrices();             // ⬅ FileManager
 
-	    if (users == null) users = new ArrayList<>();
+	    if (users == null) users = new ArrayList<>();                    //
 	    if (appointments == null) appointments = new ArrayList<>();
 	    if (payments == null) payments = new ArrayList<>();
 	    if (prices == null) prices = new HashMap<>();
 
 	    // ── Summary Cards ──
-	    long totalStaff = users.stream()
-	        .filter(u -> u.GetRoleIndex() != User.Customer).count();
-	    long totalCustomers = users.stream()
-	        .filter(u -> u.GetRoleIndex() == User.Customer).count();
+	    long totalStaff = users.stream().filter(u -> u.GetRoleIndex() != User.Customer).count();
+	    long totalCustomers = users.stream().filter(u -> u.GetRoleIndex() == User.Customer).count();
 
 	    lblApptCount.setText(String.valueOf(appointments.size()));
 	    lblStaffCount.setText(String.valueOf(totalStaff));
@@ -1089,6 +1118,7 @@ public class ManagerPanel extends JPanel{
 		contentPanel.add(staffPanel,      "Staff");
 		contentPanel.add(reportsPanel,    "Reports");
 		contentPanel.add(feedbackPanel,   "Feedback");
+		contentLayout.show(contentPanel, "Staff");
 	
 		btnViewStaff.addActionListener(e -> contentLayout.show(contentPanel, "Staff"));
 		btnPrice.addActionListener(e -> contentLayout.show(contentPanel, "Prices"));
@@ -1105,58 +1135,9 @@ public class ManagerPanel extends JPanel{
 	
 	
 	public static void main(String[] args) {
-		JFrame frame = new JFrame("Manager");
-		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		    User testUser = new User(0, "samy", "110", User.Manager, "s@.", "123");
+		    new ManagerPanel(testUser);
 		
-		User testUser = new User(0, "samy", "110", User.Manager, "s@.", "123");
-		ManagerPanel panel1 = new ManagerPanel(testUser);
-		
-		frame.setSize(panel1.WIDTH,panel1.HEIGHT);
-		frame.add(panel1);
-		frame.setVisible(true);
-		
-	
-		//2)
-		CardLayout cardLayout = new CardLayout();   //TV too add how many channel it has 
-		JPanel container = new JPanel(cardLayout);
-		
-	
-		
-		
-		
-		// Create main (Panel 1) from constructor
-		
-		
-		
-		
-		
-	
-		
-		//container back Main menu
-	
-	
-		
-		//add action
-		panel1.btnBackStaff.addActionListener(e -> cardLayout.show(container, "Main"));
-		panel1.btnBackPrices.addActionListener(e -> cardLayout.show(container, "Main")); 
-		panel1.btnBackReports.addActionListener(e -> cardLayout.show(container, "Main")); 
-		panel1.btnBackFeedback.addActionListener(e -> cardLayout.show(container, "Main")); 
-		
-		
-		//add action
-		panel1.btnViewStaff.addActionListener(e -> cardLayout.show(container, "Staff"));
-		panel1.btnPrice.addActionListener(e -> cardLayout.show(container, "Prices"));
-		panel1.btnReports.addActionListener(e -> cardLayout.show(container, "Reports"));
-		panel1.btnFeedback.addActionListener(e -> cardLayout.show(container, "Feedback"));
-		
-
-		
-		//Set Prices action
-
-
-		frame.add(panel1);
-		frame.setVisible(true);
-	
 
 		
 		

@@ -84,7 +84,7 @@ public class User implements Serializable {
 			case 0:
 				return "Manager";
 			case 1:
-				return "CounterStaff";
+				return "Counter Staff";
 			case 2:
 				return "Technician";
 			case 3:
