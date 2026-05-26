@@ -56,6 +56,7 @@ public class CounterStaffPanel extends JPanel {
 	private JPanel appointmentPanel;
 	private JPanel paymentPanel;
 	private CreateAppointmentPanel createAppointmentPanel;
+	private EditAppointmentPanel editAppointmentPanel;
 	
 	// Profile Main Panel
 	private JLabel profileTitleLabel;
@@ -143,7 +144,8 @@ public class CounterStaffPanel extends JPanel {
 		    new Pair<>(5, () -> paymentPanel),
 		    new Pair<>(6, () -> createCustomerPanel),
 		    new Pair<>(7, () -> editCustomerPanel),
-		    new Pair<>(8, () -> createAppointmentPanel)
+		    new Pair<>(8, () -> createAppointmentPanel),
+		    new Pair<>(9, () -> editAppointmentPanel)
 		);
 	
 	public void changePanel(int id) {
@@ -237,6 +239,9 @@ public class CounterStaffPanel extends JPanel {
 		
 		createAppointmentPanel = new CreateAppointmentPanel(this);
 		setfunctionPanel(createAppointmentPanel);
+		
+		editAppointmentPanel = new EditAppointmentPanel(this);
+		setfunctionPanel(editAppointmentPanel);
 		
 		// other initialize panel fuction
 		initializeMenuComponents();
@@ -770,6 +775,7 @@ public class CounterStaffPanel extends JPanel {
 		appointmentCreateButton.addActionListener(e -> {
 			changePanel(8);
 			createAppointmentPanel.loadNameText();
+			createAppointmentPanel.loadPrice();
 		});
 		appointmentPanel.add(appointmentCreateButton);
 		
@@ -784,8 +790,8 @@ public class CounterStaffPanel extends JPanel {
 				selectedAppointmentID = -1;
 				selectedAppointmentID = Integer.parseInt(appointmentTable.getValueAt(rowIndex, 0).toString());
 				if(selectedAppointmentID != -1) {
-//					editCustomerPanel.loadEditCustomer(selectedAppointmentID);
-//					changePanel(7);
+					changePanel(9);
+					editAppointmentPanel.loadAppointment(selectedAppointmentID);
 				}
 			}
 		});
@@ -798,14 +804,18 @@ public class CounterStaffPanel extends JPanel {
 		FileManager.addHoverEffect(appointmentDeleteButton, BUTTON_COLOR);
 		appointmentDeleteButton.addActionListener(e -> {
 			int rowIndex = appointmentTable.getSelectedRow();
-//			if(rowIndex != -1) {
-//				selectedAppointmentID = -1;
-//				selectedAppointmentID = Integer.parseInt(customerTable.getValueAt(rowIndex, 0).toString());
-//				if(selectedAppointmentID != -1) {
-//					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete \'" + customerTable.getValueAt(rowIndex, 1).toString() + "\'", "Delete Customer", 2);
-//					if(confirm == JOptionPane.YES_OPTION) user.deleteCustomer(selectedCustomerID);
-//				}
-//			}
+			if(rowIndex != -1) {
+				selectedAppointmentID = -1;
+				selectedAppointmentID = Integer.parseInt(appointmentTable.getValueAt(rowIndex, 0).toString());
+				if(selectedAppointmentID != -1) {
+					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete appointment:" +
+							"\nDate: " + appointmentTable.getValueAt(rowIndex, 1).toString() +
+							"\nTime" + appointmentTable.getValueAt(rowIndex, 2).toString() +
+							"\nCustomer: " + appointmentTable.getValueAt(rowIndex, 8).toString() +
+							"\nTechnician" + appointmentTable.getValueAt(rowIndex, 9).toString(), "Delete Customer", 2);
+					if(confirm == JOptionPane.YES_OPTION) user.deleteAppointmnet(selectedAppointmentID);
+				}
+			}
 			appointmentSearchButton.doClick();
 		});
 		appointmentPanel.add(appointmentDeleteButton);

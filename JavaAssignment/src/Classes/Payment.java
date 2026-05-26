@@ -58,6 +58,10 @@ public class Payment implements Serializable {
 		return price;
 	}
 	
+	public void setPrice(double price) {
+		this.price = price;
+	}
+	
 	public int getAppointmentId() {
 		return appointment_id;
 	}
