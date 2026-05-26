@@ -32,6 +32,7 @@ public class CounterStaffPanel extends JPanel {
 	private CounterStaff user;
 	
 	private int selectedCustomerID = -1;
+	private int selectedAppointmentID = -1;
 	
 	// Main Panel Components
 	private ImageIcon menuImage;
@@ -54,6 +55,7 @@ public class CounterStaffPanel extends JPanel {
 	private EditCustomerPanel editCustomerPanel;
 	private JPanel appointmentPanel;
 	private JPanel paymentPanel;
+	private CreateAppointmentPanel createAppointmentPanel;
 	
 	// Profile Main Panel
 	private JLabel profileTitleLabel;
@@ -91,9 +93,9 @@ public class CounterStaffPanel extends JPanel {
 	private JTextField customerNameFilterText;
 	
 	private JButton customerSearchButton;
-	private JButton customerCreateCustomerButton;
-	private JButton customerEditCustomerButton;
-	private JButton customerDeleteCustomerButton;
+	private JButton customerCreateButton;
+	private JButton customerEditButton;
+	private JButton customerDeleteButton;
 	private JButton customerAppointmentsButton;
 	private JButton customerPaymentsButton;
 	
@@ -112,6 +114,9 @@ public class CounterStaffPanel extends JPanel {
 	private JComboBox<String> cmbFilterPaymentStatus;
 
 	private JButton appointmentSearchButton;
+	private JButton appointmentCreateButton;
+	private JButton appointmentEditButton;
+	private JButton appointmentDeleteButton;
 	private JButton viewCommentButton;
 	private JButton viewFeedbackButton;
 	
@@ -137,7 +142,8 @@ public class CounterStaffPanel extends JPanel {
 		    new Pair<>(4, () -> appointmentPanel),
 		    new Pair<>(5, () -> paymentPanel),
 		    new Pair<>(6, () -> createCustomerPanel),
-		    new Pair<>(7, () -> editCustomerPanel)
+		    new Pair<>(7, () -> editCustomerPanel),
+		    new Pair<>(8, () -> createAppointmentPanel)
 		);
 	
 	public void changePanel(int id) {
@@ -172,7 +178,7 @@ public class CounterStaffPanel extends JPanel {
 	}
 	
 	public static void main(String[] args) {
-		CounterStaffPanel panel = new CounterStaffPanel(new CounterStaff(1, "yuyu", "110", User.CounterStaff, "y@.","123"));
+		CounterStaffPanel panel = new CounterStaffPanel(new CounterStaff(1, "yuyu", "110", "y@.","123"));
 	}
 	
 	public CounterStaff getCounterStaff() {
@@ -228,6 +234,9 @@ public class CounterStaffPanel extends JPanel {
 		
 		editCustomerPanel = new EditCustomerPanel(this);
 		setfunctionPanel(editCustomerPanel);
+		
+		createAppointmentPanel = new CreateAppointmentPanel(this);
+		setfunctionPanel(createAppointmentPanel);
 		
 		// other initialize panel fuction
 		initializeMenuComponents();
@@ -511,12 +520,12 @@ public class CounterStaffPanel extends JPanel {
 		profilePasswordPanel.add(profileChangePasswordCancelButton);
 	}
 	
-	private void loadCustomerTable(ActionEvent e) { 
+	public void loadCustomerTable(ActionEvent e) { 
         String filterName = customerNameFilterText.getText();
         DefaultTableModel table = null;
         
-        if(filterName == null || filterName.isBlank()) table = user.getCustomrTable();
-        else table = user.getCustomrTable(filterName);
+        if(filterName == null || filterName.isBlank()) table = user.getUserTable(User.Customer);
+        else table = user.getUserTable(User.Customer, filterName);
         
         if(table != null) {
         	customerTable.setModel(table);
@@ -571,22 +580,22 @@ public class CounterStaffPanel extends JPanel {
 		customerTableScroll.getViewport().setBackground(BACKGROUND_COLOR);
 		customerPanel.add(customerTableScroll);
 		
-		customerCreateCustomerButton = new JButton("Create");
-		customerCreateCustomerButton.setFont(DEFAULT_FONT);
-		customerCreateCustomerButton.setLocation(20,590);
-		customerCreateCustomerButton.setSize(120, 40);
-		FileManager.addHoverEffect(customerCreateCustomerButton, BUTTON_COLOR);
-		customerCreateCustomerButton.addActionListener(e -> {
+		customerCreateButton = new JButton("Create");
+		customerCreateButton.setFont(DEFAULT_FONT);
+		customerCreateButton.setLocation(20,590);
+		customerCreateButton.setSize(120, 40);
+		FileManager.addHoverEffect(customerCreateButton, BUTTON_COLOR);
+		customerCreateButton.addActionListener(e -> {
 			changePanel(6);
 		});
-		customerPanel.add(customerCreateCustomerButton);
+		customerPanel.add(customerCreateButton);
 		
-		customerEditCustomerButton = new JButton("Edit");
-		customerEditCustomerButton.setFont(DEFAULT_FONT);
-		customerEditCustomerButton.setLocation(150,590);
-		customerEditCustomerButton.setSize(120, 40);
-		FileManager.addHoverEffect(customerEditCustomerButton, BUTTON_COLOR);
-		customerEditCustomerButton.addActionListener(e -> {
+		customerEditButton = new JButton("Edit");
+		customerEditButton.setFont(DEFAULT_FONT);
+		customerEditButton.setLocation(150,590);
+		customerEditButton.setSize(120, 40);
+		FileManager.addHoverEffect(customerEditButton, BUTTON_COLOR);
+		customerEditButton.addActionListener(e -> {
 			int rowIndex = customerTable.getSelectedRow();
 			if(rowIndex != -1) {
 				selectedCustomerID = -1;
@@ -597,14 +606,14 @@ public class CounterStaffPanel extends JPanel {
 				}
 			}
 		});
-		customerPanel.add(customerEditCustomerButton);
+		customerPanel.add(customerEditButton);
 		
-		customerDeleteCustomerButton = new JButton("Delete");
-		customerDeleteCustomerButton.setFont(DEFAULT_FONT);
-		customerDeleteCustomerButton.setLocation(280,590);
-		customerDeleteCustomerButton.setSize(120, 40);
-		FileManager.addHoverEffect(customerDeleteCustomerButton, BUTTON_COLOR);
-		customerDeleteCustomerButton.addActionListener(e -> {
+		customerDeleteButton = new JButton("Delete");
+		customerDeleteButton.setFont(DEFAULT_FONT);
+		customerDeleteButton.setLocation(280,590);
+		customerDeleteButton.setSize(120, 40);
+		FileManager.addHoverEffect(customerDeleteButton, BUTTON_COLOR);
+		customerDeleteButton.addActionListener(e -> {
 			int rowIndex = customerTable.getSelectedRow();
 			if(rowIndex != -1) {
 				selectedCustomerID = -1;
@@ -616,7 +625,7 @@ public class CounterStaffPanel extends JPanel {
 			}
 			customerSearchButton.doClick();
 		});
-		customerPanel.add(customerDeleteCustomerButton);
+		customerPanel.add(customerDeleteButton);
 		
 		customerAppointmentsButton = new JButton("Appointment");
 		customerAppointmentsButton.setFont(DEFAULT_FONT);
@@ -653,7 +662,7 @@ public class CounterStaffPanel extends JPanel {
 		customerPanel.add(customerPaymentsButton);
 	}
 	
-	private void loadAppointmentTable(ActionEvent e) {
+	public void loadAppointmentTable(ActionEvent e) {
 		String filterName = appointmnetCustomerNameFilterText.getText();
         String appointmentStatus = cmbFilterAppointmentStatus.getSelectedItem().toString();
         String paymentStatus = cmbFilterPaymentStatus.getSelectedItem().toString();
@@ -752,6 +761,54 @@ public class CounterStaffPanel extends JPanel {
 		appointmentScroll.setBounds(20, 180, 740, 425);
 		appointmentScroll.getViewport().setBackground(BACKGROUND_COLOR);
 		appointmentPanel.add(appointmentScroll);
+		
+		appointmentCreateButton = new JButton("Create");
+		appointmentCreateButton.setFont(DEFAULT_FONT);
+		appointmentCreateButton.setLocation(20,615);
+		appointmentCreateButton.setSize(120, 40);
+		FileManager.addHoverEffect(appointmentCreateButton, BUTTON_COLOR);
+		appointmentCreateButton.addActionListener(e -> {
+			changePanel(8);
+			createAppointmentPanel.loadNameText();
+		});
+		appointmentPanel.add(appointmentCreateButton);
+		
+		appointmentEditButton = new JButton("Edit");
+		appointmentEditButton.setFont(DEFAULT_FONT);
+		appointmentEditButton.setLocation(150,615);
+		appointmentEditButton.setSize(120, 40);
+		FileManager.addHoverEffect(appointmentEditButton, BUTTON_COLOR);
+		appointmentEditButton.addActionListener(e -> {
+			int rowIndex = appointmentTable.getSelectedRow();
+			if(rowIndex != -1) {
+				selectedAppointmentID = -1;
+				selectedAppointmentID = Integer.parseInt(appointmentTable.getValueAt(rowIndex, 0).toString());
+				if(selectedAppointmentID != -1) {
+//					editCustomerPanel.loadEditCustomer(selectedAppointmentID);
+//					changePanel(7);
+				}
+			}
+		});
+		appointmentPanel.add(appointmentEditButton);
+		
+		appointmentDeleteButton = new JButton("Delete");
+		appointmentDeleteButton.setFont(DEFAULT_FONT);
+		appointmentDeleteButton.setLocation(280,615);
+		appointmentDeleteButton.setSize(120, 40);
+		FileManager.addHoverEffect(appointmentDeleteButton, BUTTON_COLOR);
+		appointmentDeleteButton.addActionListener(e -> {
+			int rowIndex = appointmentTable.getSelectedRow();
+//			if(rowIndex != -1) {
+//				selectedAppointmentID = -1;
+//				selectedAppointmentID = Integer.parseInt(customerTable.getValueAt(rowIndex, 0).toString());
+//				if(selectedAppointmentID != -1) {
+//					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete \'" + customerTable.getValueAt(rowIndex, 1).toString() + "\'", "Delete Customer", 2);
+//					if(confirm == JOptionPane.YES_OPTION) user.deleteCustomer(selectedCustomerID);
+//				}
+//			}
+			appointmentSearchButton.doClick();
+		});
+		appointmentPanel.add(appointmentDeleteButton);
 		
 		viewCommentButton = new JButton("Comment");
 		viewCommentButton.setFont(DEFAULT_FONT);

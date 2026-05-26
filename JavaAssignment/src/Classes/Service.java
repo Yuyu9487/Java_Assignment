@@ -1,6 +1,8 @@
 package Classes;
 
-public class Service {
+import java.io.Serializable;
+
+public class Service implements Serializable {
 	private int id;
 	private double oilChange;
 	private double wheelAlignment;

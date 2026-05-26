@@ -9,7 +9,7 @@ public class Appointment implements Serializable {
 	protected int counterStaff_id;
 	protected int technician_id;
 	protected String number_plate;
-	protected String appointment_type; //Normal Major
+	protected String appointment_type; //Normal, Major
 	protected String status; //Completed, Ongoing, Pending
 	protected DateTime date;
 	protected boolean checked1 = false; //for notification, initial

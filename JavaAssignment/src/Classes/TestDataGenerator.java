@@ -11,13 +11,16 @@ public class TestDataGenerator  implements Serializable{
 		FileManager.initAppointmentsData();
 		FileManager.initFeedbacksData();
 		FileManager.initCommentsData();
-		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", User.Manager, "s@.","123");
+		FileManager.initServicesData();
+		
+		// Create Users
+		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", "s@.","123");
 		FileManager.writeUser(m1);
 		
-		CounterStaff cs1 = new CounterStaff(FileManager.getUserNextID(), "yuyu", "110", User.CounterStaff, "y@.","123");
+		CounterStaff cs1 = new CounterStaff(FileManager.getUserNextID(), "yuyu", "110", "y@.","123");
 		FileManager.writeUser(cs1);
 		
-		Technician t1 = new Technician(FileManager.getUserNextID(), "guan", "110", User.Technician, "g@.","123");
+		Technician t1 = new Technician(FileManager.getUserNextID(), "guan", "110", "g@.","123");
 		FileManager.writeUser(t1);
 		
 		Customer c1 = new Customer(FileManager.getUserNextID(), "kwx", "110", "k@.","123");
@@ -30,24 +33,28 @@ public class TestDataGenerator  implements Serializable{
 //		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
 //		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
 //		new Appointment(3, 1, 3, new DateTime(2026, 4, 20, 9, 30, 58),  "ABC1234", "Normal",  150.0);
+		
+		// service
+		Service service = new Service(FileManager.getServiceNextID(), 50.0, 20.0, 15.0, 28.0, 70.0, 45.0);
+		FileManager.writeSerives(service);
 
 		// customer 4 appointments — all pending
 	    Appointment a3 = new Appointment(4, 1, 2, new DateTime(2026, 5, 20, 10, 0, 2), "XYZ5678", "Major");
-	    FileManager.writeAppointment(a3, 200.0);
+	    FileManager.writeAppointment(a3, FileManager.readLastService().getMajorServicePrice());
 	    Appointment a4 = new Appointment(4, 1, 2, new DateTime(2026, 5, 21, 11, 0, 7), "DEF9999", "Normal");
-	    FileManager.writeAppointment(a4, 200.0);
+	    FileManager.writeAppointment(a4, FileManager.readLastService().getNormalServicePrice());
 	    Appointment a5 = new Appointment(3, 1, 2, new DateTime(2026, 5, 22, 14, 0, 9), "GHI4321", "Major");
-	    FileManager.writeAppointment(a5, 200.0);
+	    FileManager.writeAppointment(a5, FileManager.readLastService().getMajorServicePrice());
 
 	    // customer 3 — ongoing
 	    Appointment a1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
-	    FileManager.writeAppointment(a1, 150.0);
+	    FileManager.writeAppointment(a1, FileManager.readLastService().getNormalServicePrice());
 	    a1.setStatus("Ongoing");
 	    FileManager.editAppointment(a1);
 
 	    // customer 3 — completed with feedback
 	    Appointment a2 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
-	    FileManager.writeAppointment(a2, 150.0);
+	    FileManager.writeAppointment(a2, FileManager.readLastService().getNormalServicePrice());
 	    a2.setStatus("Completed");
 	    FileManager.editAppointment(a2);
 

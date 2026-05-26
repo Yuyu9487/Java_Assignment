@@ -39,7 +39,8 @@ public class EditCustomerPanel extends CreateCustomerPanel {
 		String email = emailText.getText().trim();
 		String password = passwordText.getText().trim();
 		if(FileManager.checkValidName(name) && FileManager.checkValidContact(contact) &&
-				FileManager.checkValidEmail(email) && FileManager.checkRepeatingEmailOtherThanUser(editingCustomer, email)) {
+				FileManager.checkValidEmail(email) && FileManager.checkRepeatingEmailOtherThanUser(editingCustomer, email) &&
+				FileManager.checkValidPassword(password)) {
 			editingCustomer.SetName(name);
 			editingCustomer.SetContact(contact);
 			editingCustomer.SetEmail(email);

@@ -272,17 +272,10 @@ public abstract class FileManager {
 		users = readUsers();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < users.size(); i++) {
-				if(users.get(i).GetId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < users.size(); i++) {
+			if(users.get(i).GetId() >= id) id = users.get(i).GetId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -302,16 +295,8 @@ public abstract class FileManager {
 		appointments = readAppointments();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < appointments.size(); i++) {
-				if(appointments.get(i).getAppointmentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < appointments.size(); i++) {
+			if(appointments.get(i).getAppointmentId() >= id) id = appointments.get(i).getAppointmentId() + 1;
 		}
 		
 		return id;
@@ -417,17 +402,10 @@ public abstract class FileManager {
 		payments = readPayments();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < payments.size(); i++) {
-				if(payments.get(i).getPaymentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < payments.size(); i++) {
+			if(payments.get(i).getPaymentId() >= id) id = payments.get(i).getPaymentId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -528,17 +506,10 @@ public abstract class FileManager {
 		feedbacks = readFeedbacks();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < feedbacks.size(); i++) {
-				if(feedbacks.get(i).getFeedbackId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < feedbacks.size(); i++) {
+			if(feedbacks.get(i).getFeedbackId() >= id) id = feedbacks.get(i).getFeedbackId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -629,17 +600,10 @@ public abstract class FileManager {
 		comments = readComments();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < comments.size(); i++) {
-				if(comments.get(i).getCommentId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < comments.size(); i++) {
+			if(comments.get(i).getCommentId() >= id) id = comments.get(i).getCommentId() + 1;
 		}
+		
 		return id;
 	}
 	
@@ -772,17 +736,27 @@ public abstract class FileManager {
 		services = readServices();
 		int id = 0;
 		
-		while(id < 100000) {
-			boolean foundID = false;
-			for(int i = 0; i < services.size(); i++) {
-				if(services.get(i).getId() == id) {
-					foundID = true;
-					break;
-				}
-			}
-			if(!foundID) break;
-			id ++;
+		for(int i = 0; i < services.size(); i++) {
+			if(services.get(i).getId() >= id) id = services.get(i).getId() + 1;
 		}
+		
 		return id;
+	}
+	
+	public static Service readLastService(){
+		List<Service> services = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(servicesPath))){
+			Object object = ois.readObject();
+			services = (List<Service>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return services == null ? null : services.getLast();
 	}
 }
