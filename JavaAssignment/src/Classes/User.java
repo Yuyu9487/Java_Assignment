@@ -14,7 +14,7 @@ public class User implements Serializable {
 	public static final int Technician = 2;
 	public static final int Customer = 3;
 	
-	public User(int id, String name, String contact, int role, String email) {
+	public User(int id, String name, String contact, int role, String email) {   //overloaded constructor
 		this.id = id;
 		this.name = name;
 		this.contact = contact;
