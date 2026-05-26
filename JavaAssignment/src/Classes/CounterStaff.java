@@ -1,16 +1,18 @@
 package Classes;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 public class CounterStaff extends User{
-	public CounterStaff(int id, String name, String contact, int role, String email) {
-		super(id, name, contact, role, email);
+	public CounterStaff(int id, String name, String contact, String email) {
+		super(id, name, contact, User.CounterStaff, email);
 	}
 	
-	public CounterStaff(int id, String name, String contact, int role, String email, String password) {
-		super(id, name, contact, role, email, password);
+	public CounterStaff(int id, String name, String contact, String email, String password) {
+		super(id, name, contact, User.CounterStaff, email, password);
 	}
 	
 	@Override
@@ -44,7 +46,50 @@ public class CounterStaff extends User{
 		FileManager.removeAppointment(Id);
 	}
 	
-	public DefaultTableModel getCustomrTable() {
+	private static List<Integer> covertStringToIntegerList(String numbers){
+		List<Integer> integers = new ArrayList<Integer>();
+		StringBuilder temp = new StringBuilder();
+		if(numbers == null || numbers.isBlank()) return integers;
+		for(char c : numbers.toCharArray()) {
+			if(Character.isDigit(c)) temp.append(c);
+			else if(!temp.isEmpty()){
+				integers.add(Integer.parseInt(temp.toString()));
+				temp = new StringBuilder();
+			}
+//			else {
+//				JOptionPane.showMessageDialog(null, "The syntax of data is wrong, please enter again.", "Wrong Date Syntax!", 2);
+//				return null;
+//			}
+		}
+		return integers;
+	}
+	
+	public static DateTime covertStringToDateTime(String date, String time) {
+		List<Integer> covertedDate = covertStringToIntegerList(date);
+		List<Integer> covertedTime = covertStringToIntegerList(date);
+		if(covertedDate.size() != 3) {
+			JOptionPane.showMessageDialog(null, "The syntax of data is wrong, please enter again.", "Wrong Date Syntax!", 2);
+			return null;
+		}
+		if(covertedTime.size() != 2) {
+			JOptionPane.showMessageDialog(null, "The syntax of time is wrong, please enter again.", "Wrong Time Syntax!", 2);
+			return null;
+		}
+		
+		DateTime dateTime = new DateTime(covertedDate.get(0),covertedDate.get(1),covertedDate.get(2),covertedTime.get(0),covertedTime.get(1), 0);
+		if(dateTime.getYear() != covertedDate.get(0) || dateTime.getMonth() != covertedDate.get(1) || dateTime.getMonthDay() != covertedDate.get(2)) {
+			JOptionPane.showMessageDialog(null, "The data is wrong, please enter again.", "Wrong Date!", 2);
+			return null;
+		}
+		if(dateTime.getHour() != covertedTime.get(0) || dateTime.getMinute() != covertedTime.get(1)) {
+			JOptionPane.showMessageDialog(null, "The time is wrong, please enter again.", "Wrong Time!", 2);
+			return null;
+		}
+		
+		return dateTime;
+	}
+	
+	public DefaultTableModel getUserTable(int role) {
 		String[] column = {"ID","Name","Contact","Email"};
 		List<User> users = FileManager.readUsers();
 		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it be cannot select
@@ -55,7 +100,7 @@ public class CounterStaff extends User{
 		};
 		for (User user : users) {
 			// filter users with role index
-			if (user.GetRoleIndex() == User.Customer) {
+			if (user.GetRoleIndex() == role) {
 				model.addRow(new Object[] {
 						user.GetId(),
 						user.GetName(),
@@ -67,7 +112,7 @@ public class CounterStaff extends User{
 		return model;
 	}
 	
-	public DefaultTableModel getCustomrTable(String filterName) {
+	public DefaultTableModel getUserTable(int role, String filterName) {
 		String[] column = {"ID","Name","Contact","Email"};
 		List<User> users = FileManager.readUsers();
 		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it be cannot select
@@ -78,7 +123,7 @@ public class CounterStaff extends User{
 		};
 		for (User user : users) {
 			// filter users with role index
-			if (user.GetRoleIndex() == User.Customer) {
+			if (user.GetRoleIndex() == role) {
 				if(filterName.isBlank() || user.GetName().contains(filterName))
 				{
 					model.addRow(new Object[] {

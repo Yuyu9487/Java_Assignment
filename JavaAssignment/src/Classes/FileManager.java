@@ -742,4 +742,21 @@ public abstract class FileManager {
 		
 		return id;
 	}
+	
+	public static Service readLastService(){
+		List<Service> services = null;
+		
+		try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(servicesPath))){
+			Object object = ois.readObject();
+			services = (List<Service>) object;
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return services == null ? null : services.getLast();
+	}
 }
