@@ -154,9 +154,7 @@ public class CounterStaffPanel extends JPanel {
 	
 	public void changePanel(int id) {
 		for(Pair<Integer, Supplier<JPanel>> pair : panelsWithID) {
-			if(pair.key == id) {
-				pair.value.get().setVisible(true);
-			}
+			if(pair.key == id) pair.value.get().setVisible(true);
 			else pair.value.get().setVisible(false);
 		}
 	}
@@ -918,13 +916,13 @@ public class CounterStaffPanel extends JPanel {
 		generateReceiptButton.setSize(180, 40);
 		FileManager.addHoverEffect(generateReceiptButton, BUTTON_COLOR);
 		generateReceiptButton.addActionListener(e -> {
-			int rowIndex = appointmentTable.getSelectedRow();
+			int rowIndex = paymentTable.getSelectedRow();
 			if(rowIndex != -1) {
 				selectedPaymentID = -1;
 				selectedPaymentID = Integer.parseInt(paymentTable.getValueAt(rowIndex, 0).toString());
 				if(selectedPaymentID != -1) {
-					receiptPanel.loadReceipt(selectedPaymentID);
 					changePanel(11);
+					receiptPanel.loadReceipt(selectedPaymentID);
 				}
 			}
 		});

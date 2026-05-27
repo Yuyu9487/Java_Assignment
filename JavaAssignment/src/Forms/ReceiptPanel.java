@@ -1,6 +1,8 @@
 package Forms;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
 
 import javax.swing.*;
@@ -12,46 +14,38 @@ import Classes.User;
 
 public class ReceiptPanel extends JPanel {
     final Color BACKGROUND_COLOR = new Color(240, 248, 255);
-    final Color PANEL_COLOR      = new Color(210, 228, 245);
-    final Color BUTTON_COLOR     = new Color(220, 255, 255);
-    final Color DIVIDER_COLOR    = new Color(150, 190, 230);
+    final Color RECEIPT_COLOR = new Color(150, 190, 230);
+    final Color BUTTON_COLOR = new Color(220, 255, 255);
 
 	final Font DEFAULT_FONT = new Font("Verdana", Font.PLAIN, 15);
 	final Font DEFAULT_BOLD = new Font("Verdana", Font.BOLD, 16);
 	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 30);
 	final Font SMALL_FONT = new Font("Verdana", Font.PLAIN, 12);
 
-    // ── receipt card bounds (centered in 780-wide panel) ─────────
-    // card: x=90, width=600  →  center = 390
-    private static final int CARD_X      = 90;
-    private static final int CARD_W      = 600;
-    private static final int CARD_CENTER = CARD_X + CARD_W / 2;   // 390
-    private static final int LBL_H       = 30;
+    private static final int RECEIPT_W = 480;
+    private static final int RECEIPT_H = 500;
+    private static final int LABEL_H = 40;
 
-    // ── components ───────────────────────────────────────────────
+    private JPanel receiptPenal;
+    
+    // Header
     private JLabel titleLabel;
     private JLabel shopNameLabel;
-    private JLabel shopTaglineLabel;
-
+    private JLabel thanklabel;
     private JLabel receiptIdLabel;
     private JLabel generatedByLabel;
-
-    // divider panels
-    private JPanel divider1;
-    private JPanel divider2;
-    private JPanel divider3;
-
-    // appointment section
-    private JLabel apptHeaderLabel;
-    private JLabel apptIdLabel;
+    
+    // Appointment
+    private JLabel appointmentHeaderLabel;
+    private JLabel appointmentIdLabel;
     private JLabel customerLabel;
     private JLabel technicianLabel;
     private JLabel numberPlateLabel;
-    private JLabel apptTypeLabel;
-    private JLabel apptStatusLabel;
-    private JLabel apptDateLabel;
-
-    // payment section
+    private JLabel serviceTypeLabel;
+    private JLabel appointmentStatusLabel;
+    private JLabel appointmentDateLabel;
+    
+    // Payment
     private JLabel paymentHeaderLabel;
     private JLabel paymentStatusLabel;
     private JLabel paymentMethodLabel;
@@ -67,150 +61,135 @@ public class ReceiptPanel extends JPanel {
         initializeComponents();
     }
 
-    // ── helper: centered JLabel ──────────────────────────────────
-    private JLabel centeredLabel(String text, Font font, int y, int height) {
-        JLabel label = new JLabel(text, SwingConstants.CENTER);
+    private JLabel centeredLabel(String text, Font font) {
+        JLabel label = new JLabel(text);
         label.setFont(font);
-        label.setBounds(CARD_X, y, CARD_W, height);
+        label.setSize(RECEIPT_W, LABEL_H);
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        label.setAlignmentY(Component.CENTER_ALIGNMENT);
         return label;
-    }
-
-    // ── helper: thin divider bar ─────────────────────────────────
-    private JPanel makeDivider(int y) {
-        JPanel d = new JPanel();
-        d.setBackground(DIVIDER_COLOR);
-        d.setBounds(CARD_X, y, CARD_W, 2);
-        return d;
     }
 
     private void initializeComponents() {
         this.setLayout(null);
-        this.setBackground(PANEL_COLOR);
+        
+        // Header
+        
+        receiptPenal = new JPanel();
+        receiptPenal.setLocation(150, 70);
+        receiptPenal.setSize(RECEIPT_W, RECEIPT_H);
+        receiptPenal.setBackground(RECEIPT_COLOR);
+        receiptPenal.setLayout(new BoxLayout(receiptPenal, BoxLayout.Y_AXIS));
+		this.add(receiptPenal);
 
-        // ── panel title (above card) ──────────────────────────────
-        titleLabel = new JLabel("Receipt", SwingConstants.CENTER);
-        titleLabel.setFont(TITLE_FONT);
-        titleLabel.setBounds(0, 5, 780, 40);
-        this.add(titleLabel);
+        titleLabel = centeredLabel("Receipt", TITLE_FONT);
+        receiptPenal.add(titleLabel);
 
-        // ── shop name / tagline ───────────────────────────────────
-        shopNameLabel = centeredLabel("AutoCare Service Centre", TITLE_FONT, 55, LBL_H);
-        this.add(shopNameLabel);
+        shopNameLabel = centeredLabel("AutoCare Service Centre", TITLE_FONT);
+        receiptPenal.add(shopNameLabel);
 
-        shopTaglineLabel = centeredLabel("Thank you for choosing us!", SMALL_FONT, 80, LBL_H);
-        shopTaglineLabel.setForeground(Color.DARK_GRAY);
-        this.add(shopTaglineLabel);
+        thanklabel = centeredLabel("Thank you for choosing us!", SMALL_FONT);
+        thanklabel.setForeground(Color.DARK_GRAY);
+        receiptPenal.add(thanklabel);
+        
+        receiptIdLabel = centeredLabel("Receipt # -", DEFAULT_BOLD);
+        receiptPenal.add(receiptIdLabel);
 
-        divider1 = makeDivider(115);
-        this.add(divider1);
-
-        // ── receipt meta (ID + generated by) ─────────────────────
-        receiptIdLabel = centeredLabel("Receipt  #—", DEFAULT_BOLD, 123, LBL_H);
-        this.add(receiptIdLabel);
-
-        generatedByLabel = centeredLabel("Generated by : —", DEFAULT_FONT, 153, LBL_H);
+        generatedByLabel = centeredLabel("Generated by : -", DEFAULT_FONT);
         generatedByLabel.setForeground(Color.DARK_GRAY);
-        this.add(generatedByLabel);
+        receiptPenal.add(generatedByLabel);
+        
+        appointmentHeaderLabel = centeredLabel("----------- Appointment Details -----------", DEFAULT_BOLD);
+        receiptPenal.add(appointmentHeaderLabel);
+        
+        // Appointment
 
-        divider2 = makeDivider(188);
-        this.add(divider2);
+        appointmentIdLabel = centeredLabel("Appointment ID : -", DEFAULT_FONT);
+        receiptPenal.add(appointmentIdLabel);
+        
+        customerLabel = centeredLabel("Customer : -", DEFAULT_FONT);
+        receiptPenal.add(customerLabel);
+        
+        technicianLabel = centeredLabel("Technician : -", DEFAULT_FONT);
+        receiptPenal.add(technicianLabel);
+        
+        numberPlateLabel = centeredLabel("Number Plate : -", DEFAULT_FONT);
+        receiptPenal.add(numberPlateLabel);
+        
+        serviceTypeLabel = centeredLabel("Service Type : -", DEFAULT_FONT);
+        receiptPenal.add(serviceTypeLabel);
+        
+        appointmentStatusLabel = centeredLabel("Appointment Status : -", DEFAULT_FONT);
+        receiptPenal.add(appointmentStatusLabel);
+        
+        appointmentDateLabel = centeredLabel("Date & Time : -", DEFAULT_FONT);
+        receiptPenal.add(appointmentDateLabel);
 
-        // ── appointment section ───────────────────────────────────
-        apptHeaderLabel = centeredLabel("— Appointment Details —", DEFAULT_BOLD, 196, LBL_H);
-        this.add(apptHeaderLabel);
+        paymentHeaderLabel = centeredLabel("------------- Payment Details -------------", DEFAULT_BOLD);
+        receiptPenal.add(paymentHeaderLabel);
 
-        apptIdLabel       = centeredLabel("Appointment ID : —", DEFAULT_FONT, 226, LBL_H);
-        customerLabel     = centeredLabel("Customer : —", DEFAULT_FONT, 256, LBL_H);
-        technicianLabel   = centeredLabel("Technician : —", DEFAULT_FONT, 286, LBL_H);
-        numberPlateLabel  = centeredLabel("Number Plate : —", DEFAULT_FONT, 316, LBL_H);
-        apptTypeLabel     = centeredLabel("Service Type : —", DEFAULT_FONT, 346, LBL_H);
-        apptStatusLabel   = centeredLabel("Appointment Status : —", DEFAULT_FONT, 376, LBL_H);
-        apptDateLabel     = centeredLabel("Date & Time : —", DEFAULT_FONT, 406, LBL_H);
+        // Payment
+        
+        paymentStatusLabel = centeredLabel("Payment Status : -", DEFAULT_FONT);
+        receiptPenal.add(paymentStatusLabel);
+        
+        paymentMethodLabel = centeredLabel("Payment Method : -", DEFAULT_FONT);
+        receiptPenal.add(paymentMethodLabel);
+        
+        paymentDateLabel = centeredLabel("Payment Date : -", DEFAULT_FONT);
+        receiptPenal.add(paymentDateLabel);
+        
+        priceLabel = centeredLabel("Total : -", DEFAULT_FONT);
+        receiptPenal.add(priceLabel);
 
-        this.add(apptIdLabel);
-        this.add(customerLabel);
-        this.add(technicianLabel);
-        this.add(numberPlateLabel);
-        this.add(apptTypeLabel);
-        this.add(apptStatusLabel);
-        this.add(apptDateLabel);
-
-        divider3 = makeDivider(443);
-        this.add(divider3);
-
-        // ── payment section ───────────────────────────────────────
-        paymentHeaderLabel = centeredLabel("— Payment Details —", DEFAULT_BOLD, 450, LBL_H);
-        this.add(paymentHeaderLabel);
-
-        paymentStatusLabel = centeredLabel("Payment Status : —", DEFAULT_FONT, 480, LBL_H);
-        paymentMethodLabel = centeredLabel("Payment Method : —", DEFAULT_FONT, 510, LBL_H);
-        paymentDateLabel   = centeredLabel("Payment Date : —", DEFAULT_FONT, 540, LBL_H);
-        priceLabel         = centeredLabel("Total : —", DEFAULT_FONT,   572, LBL_H + 4);
-
-        this.add(paymentStatusLabel);
-        this.add(paymentMethodLabel);
-        this.add(paymentDateLabel);
-        this.add(priceLabel);
-
-        // ── back button ───────────────────────────────────────────
         backButton = new JButton("Back");
         backButton.setFont(DEFAULT_FONT);
-        backButton.setBounds(20, 620, 110, 40);
+        backButton.setBounds(650, 620, 110, 40);
         FileManager.addHoverEffect(backButton, BUTTON_COLOR);
         backButton.addActionListener(e -> parent.changePanel(5));
         this.add(backButton);
     }
 
-    /**
-     * Populate the receipt with data for the given appointment ID.
-     * Call this before making the panel visible.
-     */
     public void loadReceipt(int appointmentId) {
         Appointment appointment = FileManager.readAppointmentById(appointmentId);
         if (appointment == null) {
-            JOptionPane.showMessageDialog(null,
-                "Appointment not found.", "Error", JOptionPane.ERROR_MESSAGE);
             parent.changePanel(5);
+            JOptionPane.showMessageDialog(null, "Appointment not found.", "Appointment Problem", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
+        
         Payment payment = FileManager.getPaymentByAppointmentId(appointmentId);
         if (payment == null) {
-            JOptionPane.showMessageDialog(null,
-                "Payment record not found.", "Error", JOptionPane.ERROR_MESSAGE);
             parent.changePanel(5);
+            JOptionPane.showMessageDialog(null, "Payment record not found.", "Payment Problem", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
-        // receipt meta
-        receiptIdLabel.setText("Receipt  #" + payment.getPaymentId());
+        if (payment.getStatus() == false) {
+            parent.changePanel(5);
+            JOptionPane.showMessageDialog(null, "This payment didn't paid yet.", "Not Paid", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Header
+        receiptIdLabel.setText("Receipt # " + payment.getPaymentId());
         generatedByLabel.setText("Generated by : " + parent.getCounterStaff().GetName());
+        appointmentIdLabel.setText("Appointment ID : " + appointment.getAppointmentId());
 
-        // appointment details
-        apptIdLabel.setText("Appointment ID : " + appointment.getAppointmentId());
-
+        // Appointment
         User customer = FileManager.readUserById(appointment.getCustomerId());
-        customerLabel.setText("Customer : " + (customer == null ? "—" : customer.GetName()));
+        customerLabel.setText("Customer : " + customer == null ? "-" : customer.GetName());
 
         User technician = FileManager.readUserById(appointment.getTechnicianId());
-        technicianLabel.setText("Technician : " + (technician == null ? "—" : technician.GetName()));
+        technicianLabel.setText("Technician : " + technician == null ? "-" : technician.GetName());
 
         numberPlateLabel.setText("Number Plate : " + appointment.getNumberPlate());
-        apptTypeLabel.setText("Service Type : " + appointment.getAppointmentType());
-        apptStatusLabel.setText("Appointment Status : " + appointment.getStatus());
-        apptDateLabel.setText("Date & Time : " + appointment.getDate().getDate()
-                + "   " + appointment.getDate().getTime());
-
-        // payment details
+        serviceTypeLabel.setText("Service Type : " + appointment.getAppointmentType());
+        appointmentStatusLabel.setText("Appointment Status : " + appointment.getStatus());
+        appointmentDateLabel.setText("Date & Time : " + appointment.getDate().getDate() + " | " + appointment.getDate().getTime());
         paymentStatusLabel.setText("Payment Status : " + payment.getStatusAsString());
-        paymentMethodLabel.setText("Payment Method : "
-                + (payment.getPaymentMethod() == null || payment.getPaymentMethod().isBlank()
-                   ? "—" : payment.getPaymentMethod()));
-
-        String payDate = (payment.getPaymentDate() == null)
-                ? "—" : payment.getPaymentDate().getDate();
-        paymentDateLabel.setText("Payment Date : " + payDate);
-
+        paymentMethodLabel.setText("Payment Method : " + payment.getPaymentMethod());
+        paymentDateLabel.setText("Payment Date : " + payment.getPaymentDate().getDate());
         priceLabel.setText("Total : " + FileManager.formatPrice(payment.getPrice()));
     }
 }

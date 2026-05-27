@@ -62,7 +62,7 @@ public class TestDataGenerator  implements Serializable{
 	    fora2.setFeedback("Your car engine leaked alot of oil.");
 	    FileManager.editFeedback(fora2);
 
-	 // customer 3 — completed with feedback
+	    // customer 3 — completed with feedback
 	    Appointment coment_1 = new Appointment(3, 1, 2, new DateTime(2026, 4, 23, 15, 0, 10), "JKL8888", "Normal");
 	    FileManager.writeAppointment(coment_1, FileManager.readLastService().getNormalServicePrice());
 	    coment_1.setStatus("Completed");
@@ -79,12 +79,14 @@ public class TestDataGenerator  implements Serializable{
 	    techComment.setCommentText("Technician did a great job.");
 	    FileManager.editComment(techComment);
 	    
-	 // mark some payments as paid
+	    // mark some payments as paid
 	    Payment p1 = FileManager.getPaymentByAppointmentId(a2.getAppointmentId());
+	    p1.setPaymentDate(new DateTime(2026, 4, 24, 18, 10, 29));
 	    p1.setStatus(true);  // mark as paid
 	    FileManager.editPayment(p1);
 
 	    Payment p2 = FileManager.getPaymentByAppointmentId(a1.getAppointmentId());
+	    p2.setPaymentDate(new DateTime(2026, 4, 23, 16, 0, 0));
 	    p2.setStatus(true);  // mark as paid
 	    FileManager.editPayment(p2);
 	    
