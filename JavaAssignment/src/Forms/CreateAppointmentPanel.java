@@ -109,13 +109,13 @@ public class CreateAppointmentPanel extends JPanel {
 		customerText = new JTextField();
 		customerText.setFont(DEFAULT_FONT);
 		customerText.setLocation(120,60);
-		customerText.setSize(300, 30);
+		customerText.setSize(480, 30);
 		customerText.setEditable(false);
 		mainPanel.add(customerText);
 		
 		customerButton = new JButton("Choose Customer");
 		customerButton.setFont(DEFAULT_FONT);
-		customerButton.setLocation(440, 60);
+		customerButton.setLocation(620, 60);
 		customerButton.setSize(150, 30);
 		FileManager.addHoverEffect(customerButton, BUTTON_COLOR);
 		customerButton.addActionListener(e -> changePanel(1));
@@ -130,13 +130,13 @@ public class CreateAppointmentPanel extends JPanel {
 		technicianText = new JTextField();
 		technicianText.setFont(DEFAULT_FONT);
 		technicianText.setLocation(120,100);
-		technicianText.setSize(300, 30);
+		technicianText.setSize(480, 30);
 		technicianText.setEditable(false);
 		mainPanel.add(technicianText);
 		
 		technicianButton = new JButton("Choose Technician");
 		technicianButton.setFont(DEFAULT_FONT);
-		technicianButton.setLocation(440, 100);
+		technicianButton.setLocation(620, 100);
 		technicianButton.setSize(150, 30);
 		FileManager.addHoverEffect(technicianButton, BUTTON_COLOR);
 		technicianButton.addActionListener(e -> changePanel(2));
@@ -151,7 +151,7 @@ public class CreateAppointmentPanel extends JPanel {
 		carNumberText = new JTextField();
 		carNumberText.setFont(DEFAULT_FONT);
 		carNumberText.setLocation(190,140);
-		carNumberText.setSize(400, 30);
+		carNumberText.setSize(580, 30);
 		mainPanel.add(carNumberText);
 		
 		serviceTypeLabel = new JLabel("Appointment Type :");
@@ -178,31 +178,31 @@ public class CreateAppointmentPanel extends JPanel {
 		priceText = new JTextField();
 		priceText.setFont(DEFAULT_FONT);
 		priceText.setLocation(400,180);
-		priceText.setSize(120, 30);
+		priceText.setSize(300, 30);
 		priceText.setEditable(false);
 		mainPanel.add(priceText);
 		
 		dateLabel = new JLabel("Date (d/m/y):");
 		dateLabel.setFont(DEFAULT_FONT);
 		dateLabel.setLocation(20,220);
-		dateLabel.setSize(150, 30);
+		dateLabel.setSize(130, 30);
 		mainPanel.add(dateLabel);
 		
 		dateText = new JTextField();
 		dateText.setFont(DEFAULT_FONT);
-		dateText.setLocation(190,220);
+		dateText.setLocation(160,220);
 		dateText.setSize(200, 30);
 		mainPanel.add(dateText);
 		
 		timeLabel = new JLabel("Time (h/m):");
 		timeLabel.setFont(DEFAULT_FONT);
-		timeLabel.setLocation(20,260);
-		timeLabel.setSize(150, 30);
+		timeLabel.setLocation(410,220);
+		timeLabel.setSize(130, 30);
 		mainPanel.add(timeLabel);
 		
 		timeText = new JTextField();
 		timeText.setFont(DEFAULT_FONT);
-		timeText.setLocation(190,260);
+		timeText.setLocation(550,220);
 		timeText.setSize(200, 30);
 		mainPanel.add(timeText);
 		
@@ -224,7 +224,7 @@ public class CreateAppointmentPanel extends JPanel {
 		
 		cancelButton = new JButton("Cancel");
 		cancelButton.setFont(DEFAULT_FONT);
-		cancelButton.setLocation(520, 590);
+		cancelButton.setLocation(650, 590);
 		cancelButton.setSize(110, 50);
 		FileManager.addHoverEffect(cancelButton, BUTTON_COLOR);
 		cancelButton.addActionListener(e -> parent.changePanel(4));
@@ -269,7 +269,7 @@ public class CreateAppointmentPanel extends JPanel {
 	public void createAppointment() {
 		String carNumber = carNumberText.getText();
 		if(carNumber.isBlank() || carNumber == null) {
-			JOptionPane.showMessageDialog(null, "Please enter car number.", "Enter Car Number!", 2);
+			JOptionPane.showMessageDialog(null, "Please enter car number.", "Enter Car Number!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		
@@ -277,17 +277,17 @@ public class CreateAppointmentPanel extends JPanel {
 		if(dateTime == null) return;
 		
 		if(selectedCustomer == null) {
-			JOptionPane.showMessageDialog(null, "Please select a customer again.", "Choose Customer!", 2);
+			JOptionPane.showMessageDialog(null, "Please select a customer again.", "Choose Customer!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		if(selectedTechnician == null) {
-			JOptionPane.showMessageDialog(null, "Please select a technician again.", "Choose Technician!", 2);
+			JOptionPane.showMessageDialog(null, "Please select a technician again.", "Choose Technician!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		
 		Appointment newAppointment = new Appointment(selectedCustomer.GetId(), parent.getCounterStaff().GetId(), selectedTechnician.GetId(), dateTime, carNumber, cmbServiceType.getSelectedItem().toString());
 		if(newAppointment.checkCollision()) {
-			JOptionPane.showMessageDialog(null, "The Date is collision to other appointment.", "Date Collision!", 2);
+			JOptionPane.showMessageDialog(null, "The Date is collision to other appointment.", "Date Collision!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		

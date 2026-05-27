@@ -189,8 +189,8 @@ public class CounterStaff extends User{
 		return model;
 	}
 	
-	public DefaultTableModel getAppointmentTable(int customerId, String paymentStatus){
-		String[] column = {"Appointment ID","Date","Status","Price","Payment Method"};
+	public DefaultTableModel getPaymentTable(int customerId, String paymentStatus){
+		String[] column = {"payment ID", "Appointment ID","Date","Status","Price","Payment Method"};
 		List<Payment> payments = FileManager.readPayments();
 		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
 			@Override
@@ -208,6 +208,7 @@ public class CounterStaff extends User{
 				if(payment.getPaymentDate() != null) paymentDate = payment.getPaymentDate().getDate();
 				
 				model.addRow(new Object[] {
+						payment.getPaymentId(),
 						payment.getAppointmentId(),
 						paymentDate,
 						payment.getStatusAsString(),

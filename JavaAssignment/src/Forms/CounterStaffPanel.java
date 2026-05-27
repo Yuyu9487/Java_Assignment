@@ -27,12 +27,12 @@ public class CounterStaffPanel extends JPanel {
 	final Font DEFAULT_FONT = new Font("Verdana", Font.PLAIN, 15);
 	final Font DEFAULT_BOLD = new Font("Verdana", Font.BOLD, 16);
 	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 30);
-	final Font SMALL_FONT = new Font("Verdana", Font.PLAIN, 12);
 	
 	private CounterStaff user;
 	
 	private int selectedCustomerID = -1;
 	private int selectedAppointmentID = -1;
+	private int selectedPaymentID = -1;
 	
 	// Main Panel Components
 	private ImageIcon menuImage;
@@ -57,6 +57,8 @@ public class CounterStaffPanel extends JPanel {
 	private JPanel paymentPanel;
 	private CreateAppointmentPanel createAppointmentPanel;
 	private EditAppointmentPanel editAppointmentPanel;
+	private ViewCustomerCommentPanel viewCustomerCommentPanel;
+	private ReceiptPanel receiptPanel;
 	
 	// Profile Main Panel
 	private JLabel profileTitleLabel;
@@ -119,7 +121,6 @@ public class CounterStaffPanel extends JPanel {
 	private JButton appointmentEditButton;
 	private JButton appointmentDeleteButton;
 	private JButton viewCommentButton;
-	private JButton viewFeedbackButton;
 	
 	private JTable appointmentTable;
 	private JScrollPane appointmentScroll;
@@ -129,6 +130,7 @@ public class CounterStaffPanel extends JPanel {
 	private JLabel paymentCustomerLabel;
 	private JLabel paymentFilterStatusLabel;
 	private JComboBox<String> cmbPaymentFilterStatus;
+	private JButton generateReceiptButton;
 
 	private JTable paymentTable;	
 	private JScrollPane paymentScroll;
@@ -145,18 +147,15 @@ public class CounterStaffPanel extends JPanel {
 		    new Pair<>(6, () -> createCustomerPanel),
 		    new Pair<>(7, () -> editCustomerPanel),
 		    new Pair<>(8, () -> createAppointmentPanel),
-		    new Pair<>(9, () -> editAppointmentPanel)
+		    new Pair<>(9, () -> editAppointmentPanel),
+		    new Pair<>(10, () -> viewCustomerCommentPanel),
+		    new Pair<>(11, () -> receiptPanel)
 		);
 	
 	public void changePanel(int id) {
 		for(Pair<Integer, Supplier<JPanel>> pair : panelsWithID) {
-			if(pair.value.get() == null) {
-				System.out.println("null: " + pair.key());
-				return;
-			}
 			if(pair.key == id) {
 				pair.value.get().setVisible(true);
-				System.out.println("panel: " + pair.key());
 			}
 			else pair.value.get().setVisible(false);
 		}
@@ -242,6 +241,12 @@ public class CounterStaffPanel extends JPanel {
 		
 		editAppointmentPanel = new EditAppointmentPanel(this);
 		setfunctionPanel(editAppointmentPanel);
+		
+		viewCustomerCommentPanel = new ViewCustomerCommentPanel(this);
+		setfunctionPanel(viewCustomerCommentPanel);
+		
+		receiptPanel = new ReceiptPanel(this);
+		setfunctionPanel(receiptPanel);
 		
 		// other initialize panel fuction
 		initializeMenuComponents();
@@ -411,7 +416,7 @@ public class CounterStaffPanel extends JPanel {
 				user.SetContact(profileTbContact.getText());
 				user.SetEmail(profileTbEmail.getText());
 				FileManager.editUser(user); //update
-				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", 1);
+				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", JOptionPane.INFORMATION_MESSAGE);
 				changeVisibilityForProfile();
 			}
 		});
@@ -497,10 +502,10 @@ public class CounterStaffPanel extends JPanel {
 		profileChangePasswordSaveButton.addActionListener(e ->{
 			if (!FileManager.checkSamePassword(profileTbPassword1.getText(), profileTbPassword2.getText())){return;}
 			else {
-				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", 2) ==0) {
+				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", JOptionPane.YES_NO_OPTION) == 0) {
 					user.SetPassword(profileTbPassword1.getText());
 					FileManager.editUser(user);//update
-					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", 1);
+					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", JOptionPane.INFORMATION_MESSAGE);
 					changePanel(0);;
 					profileTbPassword1.setText(null);//resets
 					profileTbPassword2.setText(null);
@@ -624,7 +629,7 @@ public class CounterStaffPanel extends JPanel {
 				selectedCustomerID = -1;
 				selectedCustomerID = Integer.parseInt(customerTable.getValueAt(rowIndex, 0).toString());
 				if(selectedCustomerID != -1) {
-					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete \'" + customerTable.getValueAt(rowIndex, 1).toString() + "\'", "Delete Customer", 2);
+					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete \'" + customerTable.getValueAt(rowIndex, 1).toString() + "\'", "Delete Customer", JOptionPane.YES_NO_OPTION);
 					if(confirm == JOptionPane.YES_OPTION) user.deleteCustomer(selectedCustomerID);
 				}
 			}
@@ -812,7 +817,7 @@ public class CounterStaffPanel extends JPanel {
 							"\nDate: " + appointmentTable.getValueAt(rowIndex, 1).toString() +
 							"\nTime" + appointmentTable.getValueAt(rowIndex, 2).toString() +
 							"\nCustomer: " + appointmentTable.getValueAt(rowIndex, 8).toString() +
-							"\nTechnician" + appointmentTable.getValueAt(rowIndex, 9).toString(), "Delete Customer", 2);
+							"\nTechnician" + appointmentTable.getValueAt(rowIndex, 9).toString(), "Delete Customer", JOptionPane.YES_NO_OPTION);
 					if(confirm == JOptionPane.YES_OPTION) user.deleteAppointmnet(selectedAppointmentID);
 				}
 			}
@@ -822,26 +827,28 @@ public class CounterStaffPanel extends JPanel {
 		
 		viewCommentButton = new JButton("Comment");
 		viewCommentButton.setFont(DEFAULT_FONT);
-		viewCommentButton.setLocation(520,615);
+		viewCommentButton.setLocation(640,615);
 		viewCommentButton.setSize(120, 40);
 		FileManager.addHoverEffect(viewCommentButton, BUTTON_COLOR);
-		viewCommentButton.addActionListener(e -> {});
+		viewCommentButton.addActionListener(e -> {
+			int rowIndex = appointmentTable.getSelectedRow();
+			if(rowIndex != -1) {
+				selectedAppointmentID = -1;
+				selectedAppointmentID = Integer.parseInt(appointmentTable.getValueAt(rowIndex, 0).toString());
+				if(selectedAppointmentID != -1) {
+					changePanel(10);
+					viewCustomerCommentPanel.loadComment(selectedAppointmentID);
+				}
+			}
+		});
 		appointmentPanel.add(viewCommentButton);
-		
-		viewFeedbackButton = new JButton("Feedback");
-		viewFeedbackButton.setFont(DEFAULT_FONT);
-		viewFeedbackButton.setLocation(660,615);
-		viewFeedbackButton.setSize(100, 40);
-		FileManager.addHoverEffect(viewFeedbackButton, BUTTON_COLOR);
-		viewFeedbackButton.addActionListener(e -> {});
-		appointmentPanel.add(viewFeedbackButton);
 	}
 	
 	private void loadPaymentTable() {
         String paymentStatus = cmbPaymentFilterStatus.getSelectedItem().toString();
         DefaultTableModel table = null;
         
-        table = user.getAppointmentTable(selectedCustomerID, paymentStatus);
+        table = user.getPaymentTable(selectedCustomerID, paymentStatus);
         
         if(table != null) {
         	paymentTable.setModel(table);
@@ -849,7 +856,8 @@ public class CounterStaffPanel extends JPanel {
         	paymentTable.getColumnModel().getColumn(1).setPreferredWidth(100);
         	paymentTable.getColumnModel().getColumn(2).setPreferredWidth(100);
         	paymentTable.getColumnModel().getColumn(3).setPreferredWidth(100);
-        	paymentTable.getColumnModel().getColumn(4).setPreferredWidth(200);
+        	paymentTable.getColumnModel().getColumn(4).setPreferredWidth(100);
+        	paymentTable.getColumnModel().getColumn(5).setPreferredWidth(200);
         } else {
         	System.out.println("Payment Table read action ERROR !!!");
         }
@@ -864,26 +872,26 @@ public class CounterStaffPanel extends JPanel {
 	private void initializeComponentsPayment() {
 		paymentTitleLabel = new JLabel("Payments");
 		paymentTitleLabel.setLocation(20,0);
-		paymentTitleLabel.setSize(400,50);
+		paymentTitleLabel.setSize(400,30);
 		paymentTitleLabel.setFont(TITLE_FONT);
 		paymentPanel.add(paymentTitleLabel);
 
 		paymentCustomerLabel = new JLabel("Customer : None");
 		paymentCustomerLabel.setFont(DEFAULT_FONT);
-		paymentCustomerLabel.setLocation(20,60);
-		paymentCustomerLabel.setSize(300, 30);
+		paymentCustomerLabel.setLocation(20,40);
+		paymentCustomerLabel.setSize(400, 30);
 		paymentPanel.add(paymentCustomerLabel);
 
 		// appointment status filter
 		paymentFilterStatusLabel = new JLabel("Payment Status :");
-		paymentFilterStatusLabel.setLocation(20, 100);
-		paymentFilterStatusLabel.setSize(400, 30);
+		paymentFilterStatusLabel.setLocation(20, 80);
+		paymentFilterStatusLabel.setSize(140, 30);
 		paymentFilterStatusLabel.setFont(DEFAULT_FONT);
 		paymentPanel.add(paymentFilterStatusLabel);
 		
 		String[] paymentStatusFilter = {"Any","Paid in full","Outstanding"};
 		cmbPaymentFilterStatus = new JComboBox<>(paymentStatusFilter);
-		cmbPaymentFilterStatus.setLocation(200, 100);
+		cmbPaymentFilterStatus.setLocation(160, 80);
 		cmbPaymentFilterStatus.setSize(150, 30);
 		cmbPaymentFilterStatus.setFont(DEFAULT_FONT);
 		cmbPaymentFilterStatus.setBackground(BACKGROUND_COLOR);
@@ -900,8 +908,26 @@ public class CounterStaffPanel extends JPanel {
 		paymentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION); //prevent multiple selection
 		
 		paymentScroll = new JScrollPane(paymentTable);
-		paymentScroll.setBounds(20, 180, 740, 425);
+		paymentScroll.setBounds(20, 120, 740, 450);
 		paymentScroll.getViewport().setBackground(BACKGROUND_COLOR);
 		paymentPanel.add(paymentScroll);
+		
+		generateReceiptButton = new JButton("Generate Receipt");
+		generateReceiptButton.setFont(DEFAULT_FONT);
+		generateReceiptButton.setLocation(580,580);
+		generateReceiptButton.setSize(180, 40);
+		FileManager.addHoverEffect(generateReceiptButton, BUTTON_COLOR);
+		generateReceiptButton.addActionListener(e -> {
+			int rowIndex = appointmentTable.getSelectedRow();
+			if(rowIndex != -1) {
+				selectedPaymentID = -1;
+				selectedPaymentID = Integer.parseInt(paymentTable.getValueAt(rowIndex, 0).toString());
+				if(selectedPaymentID != -1) {
+					receiptPanel.loadReceipt(selectedPaymentID);
+					changePanel(11);
+				}
+			}
+		});
+		paymentPanel.add(generateReceiptButton);
 	}
 }

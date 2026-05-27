@@ -59,7 +59,7 @@ public class CreateCustomerPanel extends JPanel {
 		nameText = new JTextField();
 		nameText.setFont(DEFAULT_FONT);
 		nameText.setLocation(120,60);
-		nameText.setSize(400, 30);
+		nameText.setSize(640, 30);
 		this.add(nameText);
 		
 		contactLabel = new JLabel("Contact :");
@@ -71,7 +71,7 @@ public class CreateCustomerPanel extends JPanel {
 		contactText = new JTextField();
 		contactText.setFont(DEFAULT_FONT);
 		contactText.setLocation(120,100);
-		contactText.setSize(400, 30);
+		contactText.setSize(640, 30);
 		this.add(contactText);
 		
 		emailLabel = new JLabel("Email :");
@@ -83,7 +83,7 @@ public class CreateCustomerPanel extends JPanel {
 		emailText = new JTextField();
 		emailText.setFont(DEFAULT_FONT);
 		emailText.setLocation(120,140);
-		emailText.setSize(400, 30);
+		emailText.setSize(640, 30);
 		this.add(emailText);
 		
 		passwordLabel = new JLabel("Password :");
@@ -95,7 +95,7 @@ public class CreateCustomerPanel extends JPanel {
 		passwordText = new JTextField();
 		passwordText.setFont(DEFAULT_FONT);
 		passwordText.setLocation(120,180);
-		passwordText.setSize(400, 30);
+		passwordText.setSize(640, 30);
 		this.add(passwordText);
 		
 		customerConfirmButton = new JButton("Confirm");
@@ -116,7 +116,7 @@ public class CreateCustomerPanel extends JPanel {
 		
 		customerCancelButton = new JButton("Cancel");
 		customerCancelButton.setFont(DEFAULT_FONT);
-		customerCancelButton.setLocation(520, 590);
+		customerCancelButton.setLocation(650, 590);
 		customerCancelButton.setSize(110, 50);
 		FileManager.addHoverEffect(customerCancelButton, BUTTON_COLOR);
 		customerCancelButton.addActionListener(e -> parent.changePanel(3));

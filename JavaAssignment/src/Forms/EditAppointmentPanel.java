@@ -42,12 +42,12 @@ public class EditAppointmentPanel extends CreateAppointmentPanel {
 	public void loadAppointment(int appointmentId) {
 		editingAppointment = FileManager.readAppointmentById(appointmentId);
 		if(editingAppointment == null) {
-			JOptionPane.showMessageDialog(null, "Can't open appointment.", "Appointment Problem!", 2);
+			JOptionPane.showMessageDialog(null, "Can't open appointment.", "Appointment Problem!", JOptionPane.ERROR_MESSAGE);
 			parent.changePanel(4);
 			return;
 		}
 		if(!editingAppointment.getStatus().equals("Pending")) {
-			JOptionPane.showMessageDialog(null, "This appointment is not pending, can't edit it", "Appointment Past!", 2);
+			JOptionPane.showMessageDialog(null, "This appointment is not pending, can't edit it", "Appointment Past!", JOptionPane.ERROR_MESSAGE);
 			parent.changePanel(4);
 			return;
 		}
@@ -83,7 +83,7 @@ public class EditAppointmentPanel extends CreateAppointmentPanel {
 	public void editAppointment() {
 		String carNumber = carNumberText.getText();
 		if(carNumber.isBlank() || carNumber == null) {
-			JOptionPane.showMessageDialog(null, "Please enter car number.", "Enter Car Number!", 2);
+			JOptionPane.showMessageDialog(null, "Please enter car number.", "Enter Car Number!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		
@@ -91,17 +91,17 @@ public class EditAppointmentPanel extends CreateAppointmentPanel {
 		if(dateTime == null) return;
 		
 		if(selectedCustomer == null) {
-			JOptionPane.showMessageDialog(null, "Please select a customer again.", "Choose Customer!", 2);
+			JOptionPane.showMessageDialog(null, "Please select a customer again.", "Choose Customer!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		if(selectedTechnician == null) {
-			JOptionPane.showMessageDialog(null, "Please select a technician again.", "Choose Technician!", 2);
+			JOptionPane.showMessageDialog(null, "Please select a technician again.", "Choose Technician!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		
 		Appointment newAppointment = new Appointment(editingAppointment.getAppointmentId(), selectedCustomer.GetId(), parent.getCounterStaff().GetId(), selectedTechnician.GetId(), dateTime, carNumber, cmbServiceType.getSelectedItem().toString(), editingAppointment.getStatus());
 		if(newAppointment.checkCollision()) {
-			JOptionPane.showMessageDialog(null, "The Date is collision to other appointment.", "Date Collision!", 2);
+			JOptionPane.showMessageDialog(null, "The Date is collision to other appointment.", "Date Collision!", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		
