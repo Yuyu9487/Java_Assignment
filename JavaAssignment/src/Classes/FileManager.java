@@ -16,15 +16,13 @@ public abstract class FileManager {
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
 	private static final String servicesPath = "datas/services.dat";
-	private static final String pricesPath = "datas/prices.dat";
 	
 // ----------------------- Form Function ----------------------- //
 	
-	public static Color changeColor(Color color, double factor) {
-	    int r = Math.min(255, Math.max(0, (int) (color.getRed()   * factor)));
-	    int g = Math.min(255, Math.max(0, (int) (color.getGreen() * factor)));
-	    int b = Math.min(255, Math.max(0, (int) (color.getBlue()  * factor)));
-	    return new Color(r, g, b);
+	public static Color changeColor(Color color, double factor) { //0.## for darker, 1.## for brighter
+	    int r = (int) (color.getRed()   * factor);
+	    int g = (int) (color.getGreen() * factor);
+	    int b = (int) (color.getBlue()  * factor);
 	}
 
 	public static String formatPrice(double price) {
