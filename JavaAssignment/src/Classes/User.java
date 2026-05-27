@@ -4,8 +4,6 @@ import java.io.Serializable;
 import javax.swing.JOptionPane;
 
 public class User implements Serializable {
-	private static final long serialVersionUID = 1L;
-
 	protected int id;
 	protected String name;
 	protected String contact;
