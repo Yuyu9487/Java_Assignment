@@ -7,7 +7,6 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 public class CounterStaff extends User{
-	private static final long serialVersionUID = 1L;
 	public CounterStaff(int id, String name, String contact, String email) {
 		super(id, name, contact, User.CounterStaff, email);
 	}
