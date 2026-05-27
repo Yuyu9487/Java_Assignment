@@ -12,7 +12,6 @@ public class TestDataGenerator  implements Serializable{
 		FileManager.initFeedbacksData();
 		FileManager.initCommentsData();
 		FileManager.initServicesData();
-		FileManager.initPricesData(); // add with the other inits
 		
 		// Create Users
 		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", "s@.","123");
