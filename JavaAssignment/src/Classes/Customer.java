@@ -5,8 +5,6 @@ import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
 public class Customer extends User {
-	private static final long serialVersionUID = 1L;
-
 	public Customer(int id, String name, String contact, String email) {
 		super(id, name, contact, Customer, email);
 	}
