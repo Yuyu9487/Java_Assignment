@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 
 public class ManagerPanel extends JPanel{
-	private static final int WIDTH = 2000;     //static = to avoid multiple copies, private = avoid other accidentally use  
+	private static final int WIDTH = 1500;     //static = to avoid multiple copies, private = avoid other accidentally use  
 	private static final int HEIGHT = 750;
 	private static final Font Tittle_Font = new Font("Serif", Font.PLAIN, 24);
 	private static final Color colour = Color.lightGray;
@@ -176,13 +176,13 @@ public class ManagerPanel extends JPanel{
 		
 		JPanel normalContent = new JPanel();
 		normalContent.setLayout(null);
-		normalContent.setBounds(20, 170, 600, 400);  // below the tabs
+		normalContent.setBounds(20, 170,370, 150);  // below the tabs
 		normalContent.setBackground(BACKGROUND_COLOR);
 		setPrices_panel.add(normalContent);
 
 		JPanel majorContent = new JPanel();
 		majorContent.setLayout(null);
-		majorContent.setBounds(20, 170, 600, 400);  // same position
+		majorContent.setBounds(20, 170, 370, 150);  // same position
 		majorContent.setBackground(BACKGROUND_COLOR);
 		majorContent.setVisible(false);  // hidden by default
 		setPrices_panel.add(majorContent);
@@ -286,35 +286,38 @@ public class ManagerPanel extends JPanel{
 		majorContent.add(tfAirConditioning);
 		
 	                                             //Save and Load Button
+		
+		Runnable loadPrices = () -> {
+		    try {
+		        Service service = FileManager.readLastService();
+		        if (service == null) return;
+
+		        tfOilChange.setText(String.valueOf(service.getOilChange()));
+		        tfWheelAlignment.setText(String.valueOf(service.getWheelAlignment()));
+		        tfBrakeService.setText(String.valueOf(service.getBrakeService()));
+		        tfEngine.setText(String.valueOf(service.getengineRepair()));
+		        tfSuspension.setText(String.valueOf(service.getSuspensionAdjustment()));
+		        tfAirConditioning.setText(String.valueOf(service.getAirConditioning()));
+		    } catch (Exception ex) {
+		        JOptionPane.showMessageDialog(null, "Failed to reload prices.", "Error", JOptionPane.ERROR_MESSAGE);
+		    }
+		};
+		
 	//Save		
 	JButton btnSaveNormal = new JButton("Save Prices");   
 	btnSaveNormal.addActionListener(e -> {
 	    try {
-	        Map<String, Double> existing = FileManager.readPrices();
-	        if (existing == null) existing = new HashMap<>();
-	        existing.put("Oil Change", Double.parseDouble(tfOilChange.getText()));
-	        existing.put("Wheel Alignment", Double.parseDouble(tfWheelAlignment.getText()));
-	        existing.put("Brake Service", Double.parseDouble(tfBrakeService.getText()));
-	        FileManager.writePrices(existing);
-	        pricesMap = existing;
+	        Service service = FileManager.readLastService();
+	        service.setOilChange(Double.parseDouble(tfOilChange.getText()));
+	        service.setWheelAlignment( Double.parseDouble(tfWheelAlignment.getText()));
+	        service.setBrakeService(Double.parseDouble(tfBrakeService.getText()));
+	        service.setengineRepair(Double.parseDouble(tfEngine.getText()));
+	        service.setSuspensionAdjustment(Double.parseDouble(tfSuspension.getText()));
+	        service.setAirConditioning(Double.parseDouble(tfAirConditioning.getText()));
+	        FileManager.writeSerives(service);
 	        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
-	    }
-	    catch (Exception ex) {
-	        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	    }
-	});
-	
-	JButton btnSaveMajor = new JButton("Save Prices");   
-	btnSaveMajor.addActionListener(e -> {
-	    try {
-	        Map<String, Double> existing = FileManager.readPrices();
-	        if (existing == null) existing = new HashMap<>();
-	        existing.put("Engine Repair", Double.parseDouble(tfEngine.getText()));
-	        existing.put("Suspension Adjustment", Double.parseDouble(tfSuspension.getText()));
-	        existing.put("Air Conditioning", Double.parseDouble(tfAirConditioning.getText()));
-	        FileManager.writePrices(existing);
-	        pricesMap = existing;
-	        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
+	        loadPrices.run();
+	        
 	    }
 	    catch (Exception ex) {
 	        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -323,51 +326,37 @@ public class ManagerPanel extends JPanel{
 	
 	
 	//Load 
+	// Load Normal
 	JButton btnLoadNormal = new JButton("Load Prices");
 	btnLoadNormal.addActionListener(e -> {
-	pricesMap = FileManager.readPrices(); //loads from file
-	if (pricesMap == null) pricesMap = new HashMap<>(); 
-	try {
-	tfOilChange.setText(String.valueOf(pricesMap.getOrDefault("Oil Change", 0.0)));
-	tfWheelAlignment.setText(String.valueOf(pricesMap.getOrDefault("Wheel Alignment", 0.0)));
-	tfBrakeService.setText(String.valueOf(pricesMap.getOrDefault("Brake Service", 0.0)));
-	JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
-	}
-	catch (Exception ex) 
-	{
-	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	}
-	});
-	
-	JButton btnLoadMajor = new JButton("Load Prices");
-	btnLoadMajor.addActionListener(e -> {
-	pricesMap = FileManager.readPrices(); //loads from file
-	if (pricesMap == null) pricesMap = new HashMap<>(); 
-	try {
-	tfEngine.setText(String.valueOf(pricesMap.getOrDefault("Engine Repair", 0.0)));
-	tfSuspension.setText(String.valueOf(pricesMap.getOrDefault("Suspension Adjustment", 0.0)));
-	tfAirConditioning.setText(String.valueOf(pricesMap.getOrDefault("Air Conditioning", 0.0)));
-	JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
-	}
-	catch (Exception ex) 
-	{
-	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	}
-	});
-	
-	
-	
-	btnSaveNormal.setBounds(20, 220, 130, 40);
-	btnLoadNormal.setBounds(170, 220, 130, 40);
-	
-	btnSaveMajor.setBounds(20, 220, 130, 40);
-	btnLoadMajor.setBounds(170, 220, 130, 40);
-	
-	normalContent.add(btnSaveNormal);
-	normalContent.add(btnLoadNormal);
+	    try {
+	        Service service = FileManager.readLastService();
+	        if (service == null) JOptionPane.showMessageDialog(null,"No data found");
 
-	majorContent.add(btnSaveMajor);
-	majorContent.add(btnLoadMajor);
+	        tfOilChange.setText(String.valueOf(service.getOilChange()));
+	        tfWheelAlignment.setText(String.valueOf(service.getWheelAlignment()));
+	        tfBrakeService.setText(String.valueOf(service.getBrakeService()));
+	        tfEngine.setText(String.valueOf(service.getengineRepair()));
+	        tfSuspension.setText(String.valueOf(service.getSuspensionAdjustment()));
+	        tfAirConditioning.setText(String.valueOf(service.getAirConditioning()));
+	        JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
+	    } catch (Exception ex) {
+	        JOptionPane.showMessageDialog(null, "Failed to load prices.", "Error", JOptionPane.ERROR_MESSAGE);
+	    }
+	});
+
+	
+	
+	
+	btnSaveNormal.setBounds(20, 330, 130, 40);
+	btnLoadNormal.setBounds(160, 330, 130, 40);
+
+	
+	setPrices_panel.add(btnSaveNormal);
+	setPrices_panel.add(btnLoadNormal);
+
+	
+
 		
 	
 	
@@ -934,8 +923,12 @@ public class ManagerPanel extends JPanel{
 	};
 
 	refreshReports.run(); // load on start
-	btnRefresh.addActionListener(e -> refreshReports.run());
+	btnRefresh.addActionListener(e -> {
+		refreshReports.run();
+		JOptionPane.showMessageDialog(null, "Refresh Successfully!", "SUCCESS",  JOptionPane.INFORMATION_MESSAGE);
 	
+		
+	}); 
 	
 	
 	
@@ -1121,7 +1114,11 @@ public class ManagerPanel extends JPanel{
 		contentLayout.show(contentPanel, "Staff");
 	
 		btnViewStaff.addActionListener(e -> contentLayout.show(contentPanel, "Staff"));
-		btnPrice.addActionListener(e -> contentLayout.show(contentPanel, "Prices"));
+		btnPrice.addActionListener(e -> {
+			contentLayout.show(contentPanel, "Prices");
+			loadPrices.run();
+		
+		});
 		btnReports.addActionListener(e -> contentLayout.show(contentPanel, "Reports"));
 		btnFeedback.addActionListener(e -> contentLayout.show(contentPanel, "Feedback"));
 		// etc.
