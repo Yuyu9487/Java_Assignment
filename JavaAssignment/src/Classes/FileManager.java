@@ -23,7 +23,7 @@ public abstract class FileManager {
 	    int r = (int) (color.getRed()   * factor);
 	    int g = (int) (color.getGreen() * factor);
 	    int b = (int) (color.getBlue()  * factor);
-	    return new Color(r, g, b);
+		return new Color(r, g, b);
 	}
 
 	public static String formatPrice(double price) {

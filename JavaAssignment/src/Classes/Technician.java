@@ -6,7 +6,6 @@ import javax.swing.JComboBox;
 import javax.swing.table.DefaultTableModel;
 
 public class Technician extends User {
-
 	public Technician(int id, String name, String contact, String email) {
 		super(id, name, contact, User.Technician, email);
 	}

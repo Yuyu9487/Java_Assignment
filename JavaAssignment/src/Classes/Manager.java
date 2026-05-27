@@ -14,7 +14,4 @@ public class Manager extends User{
 		return "Manager" + ", id: " + id + ", name: " + name + ", contact: " + contact +
 				", role: " + GetRole() + ", email: " + email;
 	}
-	
-	
-	
 }

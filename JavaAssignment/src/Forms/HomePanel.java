@@ -141,7 +141,7 @@ public class HomePanel extends JPanel{
 					JOptionPane.showMessageDialog(null, "Welcome!", "Login Success!", 1);
 					switch (userLogin.GetRoleIndex()){ 
 					case User.Manager:
-						new ManagerPanel();//to be continued
+						new ManagerPanel(userLogin);//to be continued
 						break;
 					case User.CounterStaff:
 						new CounterStaffPanel(userLogin);

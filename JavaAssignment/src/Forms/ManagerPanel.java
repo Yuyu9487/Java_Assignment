@@ -15,10 +15,14 @@ import java.util.ArrayList;
 
 
 public class ManagerPanel extends JPanel{
-	private static final int WIDTH = 1000;     //static = to avoid multiple copies, private = avoid other accidentally use  
+	private static final int WIDTH = 2000;     //static = to avoid multiple copies, private = avoid other accidentally use  
 	private static final int HEIGHT = 750;
 	private static final Font Tittle_Font = new Font("Serif", Font.PLAIN, 24);
 	private static final Color colour = Color.lightGray;
+	private static final Color BACKGROUND_COLOR = new Color(240, 248, 255); // light blue
+	private static final Color MENUPANEL_COLOR = new Color(210, 228, 245);      // darker blue for panels
+	private static final Color SKY_BLUE = new Color(135, 206, 235);         // buttons
+	private static final Color BUTTON_COLOR = new Color(220, 255, 255);     // general buttons
 	
 	
 	//Instances Variable 
@@ -32,7 +36,8 @@ public class ManagerPanel extends JPanel{
 	private JPanel staffPanel;
 	private JPanel reportsPanel;
 	private JPanel feedbackPanel;
-
+	private JPanel contentPanel;
+	
 	//backButton (for each panel)
 	private JButton btnBackStaff;
 	private JButton btnBackPrices;
@@ -46,18 +51,47 @@ public class ManagerPanel extends JPanel{
 	private JButton btnFeedback;
 	private JButton btnLogout;
 	
+	private ImageIcon menuImage;
+	private JLabel menuImageLabel;
 	
 	
 	
 	
-	public ManagerPanel() {     //mainPanel
-		this.setLayout(null);
-		this.setVisible(true);
-		initializeComponents();
+	
+	public ManagerPanel(User manager) {     //mainPanel
+		JFrame window = new JFrame();
+	    window.setTitle("Manager");
+	    window.setSize(WIDTH, HEIGHT);
+	    window.setResizable(false);
+	    window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	    window.setLayout(null);
+
+	    this.setLayout(null);
+	    this.setBounds(0, 0, WIDTH, HEIGHT);
+		initializeComponents(manager);
+		
+		 window.add(this);
+		 window.setVisible(true);
 	}
 	
-	private void initializeComponents() {
+	private void initializeComponents(User Manager) {
 		pricesMap = new HashMap<>();
+		
+		CardLayout contentLayout = new CardLayout(); 
+		contentPanel = new JPanel(contentLayout);
+		contentPanel.setBounds(190, 0, WIDTH - 190, HEIGHT);
+		this.add(contentPanel);
+				
+		
+				
+		menuImage = new ImageIcon();
+		menuImageLabel = new JLabel();
+		menuImageLabel.setBounds(20, 20, 150, 150);
+		FileManager.loadLabelImages("src/Images/logo.png", menuImage, menuImageLabel);
+		this.add(menuImageLabel);
+		
+		this.setBackground(BACKGROUND_COLOR);
+		
 		
 		JLabel profileTitle  = new JLabel("Manager");
 		profileTitle.setLocation(20, 20);
@@ -76,7 +110,12 @@ public class ManagerPanel extends JPanel{
 		menuPanel.setSize(150, 500);    //or setBounds(20 x,190 y,150 width,500 height)
 		menuPanel.setBackground(Color.lightGray);
 		menuPanel.setLayout(null);
+		menuPanel.setBackground(MENUPANEL_COLOR);
 		this.add(menuPanel);
+		
+		
+		
+		
 		
 		btnViewStaff = new JButton("View Staff");
 		btnViewStaff.setLocation(20, 20);
@@ -108,27 +147,43 @@ public class ManagerPanel extends JPanel{
 		btnLogout.setSize(110, 50);
 		btnLogout.setBackground(Color.red);
 		menuPanel.add(btnLogout);
-	
+		
+		// ----------------------------------------- Logout --------------------------------------------------------------------
+		btnLogout.addActionListener(e -> {
+		    int confirm = JOptionPane.showConfirmDialog(null, 
+		        "Are you sure you want to logout?", 
+		        "Logout", 
+		        JOptionPane.YES_NO_OPTION);
+		    
+		    if (confirm == JOptionPane.YES_OPTION) {
+		        // open HomePanel (login screen)
+		        new HomePanel();
+		        // close the Manager window
+		        JFrame window = (JFrame) SwingUtilities.getWindowAncestor(this);
+		        window.dispose();
+		    }
+		});
 		
 		
 		
 		// -----------------------------------------Set Prices Panel--------------------------------------------------------------------
 		setPrices_panel = new JPanel();               //Panel
 		setPrices_panel.setLayout(null);
-		setPrices_panel.setLocation(20, 190);
-		setPrices_panel.setSize(WIDTH, HEIGHT);
-		setPrices_panel.setName("Set Prices Panel");
+		setPrices_panel.setLocation(400, 190);
+		setPrices_panel.setSize(400, 1000 );
+		setPrices_panel.setName("Set Price Panel");
+		setPrices_panel.setBackground(BACKGROUND_COLOR);
 		
 		JPanel normalContent = new JPanel();
 		normalContent.setLayout(null);
-		normalContent.setBounds(20, 170, 600, 700);  // below the tabs
-		normalContent.setBackground(Color.WHITE);
+		normalContent.setBounds(20, 170, 600, 400);  // below the tabs
+		normalContent.setBackground(BACKGROUND_COLOR);
 		setPrices_panel.add(normalContent);
 
 		JPanel majorContent = new JPanel();
 		majorContent.setLayout(null);
 		majorContent.setBounds(20, 170, 600, 400);  // same position
-		majorContent.setBackground(Color.WHITE);
+		majorContent.setBackground(BACKGROUND_COLOR);
 		majorContent.setVisible(false);  // hidden by default
 		setPrices_panel.add(majorContent);
 		
@@ -195,7 +250,7 @@ public class ManagerPanel extends JPanel{
 		
 		tfOilChange.setBounds(220, 20, 120, 30);
 		tfWheelAlignment.setBounds(220, 60, 120, 30);
-		tfBrakeService.setBounds(220, 100, 100, 30);
+		tfBrakeService.setBounds(220, 100, 120, 30);
 		
 		normalContent.add(tfOilChange);
 		normalContent.add(tfWheelAlignment);
@@ -233,41 +288,37 @@ public class ManagerPanel extends JPanel{
 	                                             //Save and Load Button
 	//Save		
 	JButton btnSaveNormal = new JButton("Save Prices");   
-	btnSaveNormal.addActionListener(e ->{
-	try 
-	{
-	pricesMap.clear(); //clear old prices
-	pricesMap.put("Oil Change", Double.parseDouble(tfOilChange.getText()));
-	pricesMap.put("Wheel Alignment",Double.parseDouble(tfWheelAlignment.getText()));  //side notes: tf = JTextField only return string so convert string("25.99") -> double number (25.99)
-	pricesMap.put("Brake Service",Double.parseDouble(tfBrakeService.getText())); 
-	
-	FileManager.writePrices(pricesMap);
-	JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1); //pre-build pop-up from javax.swing.*
-	}
-	catch (Exception ex) 
-	{
-	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	}
-	
+	btnSaveNormal.addActionListener(e -> {
+	    try {
+	        Map<String, Double> existing = FileManager.readPrices();
+	        if (existing == null) existing = new HashMap<>();
+	        existing.put("Oil Change", Double.parseDouble(tfOilChange.getText()));
+	        existing.put("Wheel Alignment", Double.parseDouble(tfWheelAlignment.getText()));
+	        existing.put("Brake Service", Double.parseDouble(tfBrakeService.getText()));
+	        FileManager.writePrices(existing);
+	        pricesMap = existing;
+	        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
+	    }
+	    catch (Exception ex) {
+	        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+	    }
 	});
 	
 	JButton btnSaveMajor = new JButton("Save Prices");   
-	btnSaveMajor.addActionListener(e ->{
-	try 
-	{
-	pricesMap.clear(); //clear old prices
-	pricesMap.put("Engine Repair", Double.parseDouble(tfEngine.getText()));
-	pricesMap.put("Suspension Adjustment", Double.parseDouble(tfSuspension.getText()));
-	pricesMap.put("Air Conditioning", Double.parseDouble(tfAirConditioning.getText()));
-	
-	FileManager.writePrices(pricesMap);
-	JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1); //pre-build pop-up from javax.swing.*
-	}
-	catch (Exception ex) 
-	{
-	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	}
-	
+	btnSaveMajor.addActionListener(e -> {
+	    try {
+	        Map<String, Double> existing = FileManager.readPrices();
+	        if (existing == null) existing = new HashMap<>();
+	        existing.put("Engine Repair", Double.parseDouble(tfEngine.getText()));
+	        existing.put("Suspension Adjustment", Double.parseDouble(tfSuspension.getText()));
+	        existing.put("Air Conditioning", Double.parseDouble(tfAirConditioning.getText()));
+	        FileManager.writePrices(existing);
+	        pricesMap = existing;
+	        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
+	    }
+	    catch (Exception ex) {
+	        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+	    }
 	});
 	
 	
@@ -318,6 +369,8 @@ public class ManagerPanel extends JPanel{
 	majorContent.add(btnSaveMajor);
 	majorContent.add(btnLoadMajor);
 		
+	
+	
 		
 		
 		
@@ -325,11 +378,12 @@ public class ManagerPanel extends JPanel{
 		
 		
 		
-	// ---------------------------------------------------------- Staff Panel -------------------------------------------------------------
+	// ---------------------------------------------------------- View Staff Panel -------------------------------------------------------------
 	staffPanel = new JPanel();
 	staffPanel.setLayout(null);
-	staffPanel.setSize(WIDTH, HEIGHT);
+	staffPanel.setSize(1000, 1000);
 	staffPanel.setBackground(new Color(240, 248, 255));
+	staffPanel.setBackground(BACKGROUND_COLOR);
 
 	// Title
 	JLabel staffTitle = new JLabel("Staff Management");
@@ -372,12 +426,13 @@ public class ManagerPanel extends JPanel{
 	JTable staffTable = new JTable(staffTableModel);
 	staffTable.setFont(new Font("Serif", Font.PLAIN, 14));
 	staffTable.setRowHeight(28);
-	staffTable.getTableHeader().setFont(new Font("Serif", Font.BOLD, 14));
+	staffTable.getTableHeader().setFont(new Font("Trebuchet MS", Font.BOLD, 14));
 	staffTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 	staffTable.getColumnModel().getColumn(0).setMaxWidth(50);
 	staffTable.setBackground(Color.WHITE);
 	staffTable.setGridColor(new Color(200, 220, 240));
 
+	
 	JScrollPane scroll = new JScrollPane(staffTable);
 	scroll.setBounds(20, 110, 950, 450);
 	staffPanel.add(scroll);
@@ -397,10 +452,10 @@ public class ManagerPanel extends JPanel{
 
 	// ── Helper: load table ──
 	Runnable refreshTable = () -> {
-	    staffTableModel.setRowCount(0);
+	    staffTableModel.setRowCount(0); //avoid duplication, clear all row before adding
 	    List<User> users = FileManager.readUsers();       // ⬅ FileManager
 	    if (users == null) return;
-	    String selected = (String) roleFilter.getSelectedItem();
+	    String selected = (String) roleFilter.getSelectedItem(); // we put (String here cause 'getSelectedItem()' is a old 
 	    for (User u : users) {
 	        int role = u.GetRoleIndex();
 	        if (role == User.Customer) continue;
@@ -420,6 +475,7 @@ public class ManagerPanel extends JPanel{
 
 	// ── Filter action ──
 	btnFilter.addActionListener(e -> refreshTable.run());
+	btnViewStaff.addActionListener(e -> refreshTable.run()); 
 
 	// ── Add Staff Dialog ──
 	btnAddStaff.addActionListener(e -> {
@@ -458,14 +514,15 @@ public class ManagerPanel extends JPanel{
 	    JLabel l5 = new JLabel("Role:");
 	    l5.setBounds(20, 200, 100, 28); dlg.add(l5);
 	    JComboBox<String> cbRole = new JComboBox<>(new String[]{"Manager", "Counter Staff", "Technician"});
-	    cbRole.setBounds(130, 200, 250, 28); dlg.add(cbRole);
+	    cbRole.setBounds(100, 200, 160, 28);
+	    dlg.add(cbRole);	   
 
-	    // Save button
-	    JButton btnSave = new JButton("Add Staff");
-	    btnSave.setBounds(130, 270, 120, 38);
-	    btnSave.setForeground(Color.WHITE);
-	    FileManager.addHoverEffect(btnSave, new Color(40, 167, 69));
-	    dlg.add(btnSave);
+	    // Save button 
+	    JButton btnAddNewStaff = new JButton("Add New Staff");
+	    btnAddNewStaff.setBounds(130, 270, 120, 38);
+	    btnAddNewStaff.setForeground(Color.WHITE);
+	    FileManager.addHoverEffect(btnAddNewStaff, new Color(40, 167, 69));
+	    dlg.add(btnAddNewStaff);
 
 	    // Cancel button
 	    JButton btnCancel = new JButton("Cancel");
@@ -473,26 +530,32 @@ public class ManagerPanel extends JPanel{
 	    FileManager.addHoverEffect(btnCancel, Color.LIGHT_GRAY);
 	    dlg.add(btnCancel);
 
-	    btnSave.addActionListener(ev -> {
+	    btnAddNewStaff.addActionListener(ev -> {
 	        String name    = tfName.getText().trim();
 	        String email   = tfEmail.getText().trim();
 	        String pass    = new String(tfPass.getPassword()).trim();
 	        String contact = tfContact.getText().trim();
 	        int roleIdx    = cbRole.getSelectedIndex();
 
+	        
+	       
 	        // Basic validation
 	        if (name.isEmpty() || email.isEmpty() || pass.isEmpty() || contact.isEmpty()) {
 	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
 	            return;
 	        }
 
-	        int newId = FileManager.getUserNextID();          // ⬅ FileManager
-	        User newUser;
-	        switch (roleIdx) {
-	            case 0:  newUser = new Manager(newId,      name, contact, User.Manager,      email, pass); break;
-	            case 1:  newUser = new CounterStaff(newId, name, contact, User.CounterStaff, email, pass); break;
-	            default: newUser = new Technician(newId,   name, contact, User.Technician,   email, pass); break;
-	        }
+	        int newId = FileManager.getUserNextID();
+	        User newUser = switch (roleIdx) {
+	            case 0  -> new Manager(newId, name, contact, User.Manager, email, pass);
+	            case 1  -> new CounterStaff(newId, name, contact, User.CounterStaff, email, pass);
+	            default -> new Technician(newId, name, contact, User.Technician, email, pass);
+	        };
+	        
+	        
+	        
+	        
+	        
 	        FileManager.writeUser(newUser);                   // ⬅ FileManager
 	        JOptionPane.showMessageDialog(dlg, "Staff added!", "Success", JOptionPane.INFORMATION_MESSAGE);
 	        refreshTable.run();
@@ -620,8 +683,8 @@ public class ManagerPanel extends JPanel{
 	// ── Summary Cards Row ──────────────────────────────────────────────
 
 	// Card helper background color
-	Color cardColor = new Color(255, 255, 255);
-	Color cardBorder = new Color(180, 210, 240);
+	Color cardColor = new Color(255, 255, 255); // top 4 boxes colour 
+	Color cardBorder = new Color(180, 210, 240); //outline
 
 	// Total Appointments Card
 	JPanel cardAppt = new JPanel(null);
@@ -806,16 +869,14 @@ public class ManagerPanel extends JPanel{
 	    List<Payment> payments         = FileManager.readPayments();           // ⬅ FileManager
 	    Map<String, Double> prices     = FileManager.readPrices();             // ⬅ FileManager
 
-	    if (users == null) users = new ArrayList<>();
+	    if (users == null) users = new ArrayList<>();                    //
 	    if (appointments == null) appointments = new ArrayList<>();
 	    if (payments == null) payments = new ArrayList<>();
 	    if (prices == null) prices = new HashMap<>();
 
 	    // ── Summary Cards ──
-	    long totalStaff = users.stream()
-	        .filter(u -> u.GetRoleIndex() != User.Customer).count();
-	    long totalCustomers = users.stream()
-	        .filter(u -> u.GetRoleIndex() == User.Customer).count();
+	    long totalStaff = users.stream().filter(u -> u.GetRoleIndex() != User.Customer).count();
+	    long totalCustomers = users.stream().filter(u -> u.GetRoleIndex() == User.Customer).count();
 
 	    lblApptCount.setText(String.valueOf(appointments.size()));
 	    lblStaffCount.setText(String.valueOf(totalStaff));
@@ -877,87 +938,206 @@ public class ManagerPanel extends JPanel{
 	
 	
 	
-		
-		// ----------------------------------------- back to main btn-----------------------------------------
-		
-		btnBackPrices = new JButton("Back to Main Menu");    
-		btnBackPrices.setBounds(790, 660, 180, 40);
-		setPrices_panel.add(btnBackPrices);
-		
-		btnBackStaff = new JButton("Back to Main Menu");     
-		btnBackStaff.setBounds(790,660,180,40);
-		staffPanel.add(btnBackStaff);
-		
+	
+
+	// ----------------------------------------- Feedback Panel -----------------------------------------
+	feedbackPanel = new JPanel();
+	feedbackPanel.setLayout(null);
+	feedbackPanel.setSize(WIDTH,HEIGHT);
+	feedbackPanel.setBackground(BACKGROUND_COLOR);
+	
+	JLabel feedbackTitle = new JLabel("Feedback & Comments");
+	feedbackTitle.setFont(Tittle_Font);
+	feedbackTitle.setBounds(20, 20, 350, 35);
+	feedbackPanel.add(feedbackTitle);
+	
+	// ── Filter Row ──
+	JLabel lblFeedbackFilter = new JLabel("Filter by:");
+	lblFeedbackFilter.setFont(new Font("Serif", Font.PLAIN, 14));
+	lblFeedbackFilter.setBounds(20, 70, 70, 28);
+	feedbackPanel.add(lblFeedbackFilter);
+
+	String[] staffTypeOptions = {"All", "Counter Staff", "Technician"};
+	JComboBox<String> feedbackRoleFilter = new JComboBox<>(staffTypeOptions);
+	feedbackRoleFilter.setFont(new Font("Serif", Font.PLAIN, 14));
+	feedbackRoleFilter.setBounds(95, 70, 160, 28);
+	feedbackPanel.add(feedbackRoleFilter);
+
+	// ── ALL COMMENTS TABLE (top) ──
+	JLabel lblAllComments = new JLabel("All Comments");
+	lblAllComments.setFont(new Font("Serif", Font.BOLD, 16));
+	lblAllComments.setBounds(20, 108, 200, 26);
+	feedbackPanel.add(lblAllComments);
+
+	String[] feedbackCols = {"Staff Name", "Role", "Customer", "Rating", "Comment"};
+	DefaultTableModel feedbackTableModel = new DefaultTableModel(feedbackCols, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+
+	JTable feedbackTable = new JTable(feedbackTableModel);
+	feedbackTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	feedbackTable.setRowHeight(28);
+	feedbackTable.getTableHeader().setFont(new Font("Trebuchet MS", Font.BOLD, 14));
+	feedbackTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+	feedbackTable.setBackground(Color.WHITE);
+	feedbackTable.setGridColor(new Color(200, 220, 240));
+	feedbackTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+	feedbackTable.getColumnModel().getColumn(0).setPreferredWidth(130);
+	feedbackTable.getColumnModel().getColumn(1).setPreferredWidth(110);
+	feedbackTable.getColumnModel().getColumn(2).setPreferredWidth(110);
+	feedbackTable.getColumnModel().getColumn(3).setPreferredWidth(70);
+	feedbackTable.getColumnModel().getColumn(4).setPreferredWidth(390);
+
+	JScrollPane feedbackScroll = new JScrollPane(feedbackTable);
+	feedbackScroll.setBounds(20, 138, 950, 220);
+	feedbackPanel.add(feedbackScroll);
+
+	// ── PER-STAFF SUMMARY TABLE (bottom) ──
+	JLabel lblStaffSummary = new JLabel("Per-Staff Rating Summary");
+	lblStaffSummary.setFont(new Font("Serif", Font.BOLD, 16));
+	lblStaffSummary.setBounds(20, 370, 260, 26);
+	feedbackPanel.add(lblStaffSummary);
+
+	String[] summaryCols = {"Staff Name", "Role", "Total Reviews", "Average Rating", "Highest", "Lowest"};
+	DefaultTableModel summaryTableModel = new DefaultTableModel(summaryCols, 0) {
+	    public boolean isCellEditable(int r, int c) { return false; }
+	};
+
+	JTable summaryTable = new JTable(summaryTableModel);
+	summaryTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	summaryTable.setRowHeight(28);
+	summaryTable.getTableHeader().setFont(new Font("Trebuchet MS", Font.BOLD, 14));
+	summaryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+	summaryTable.setBackground(Color.WHITE);
+	summaryTable.setGridColor(new Color(200, 220, 240));
+	summaryTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+	summaryTable.getColumnModel().getColumn(0).setPreferredWidth(160);
+	summaryTable.getColumnModel().getColumn(1).setPreferredWidth(130);
+	summaryTable.getColumnModel().getColumn(2).setPreferredWidth(110);
+	summaryTable.getColumnModel().getColumn(3).setPreferredWidth(170);
+	summaryTable.getColumnModel().getColumn(4).setPreferredWidth(80);
+	summaryTable.getColumnModel().getColumn(5).setPreferredWidth(80);
+
+	JScrollPane summaryScroll = new JScrollPane(summaryTable);
+	summaryScroll.setBounds(20, 400, 950, 200);
+	feedbackPanel.add(summaryScroll);
+
+	// ── Refresh Button ──
+	JButton btnFeedbackRefresh = new JButton("Refresh");
+	btnFeedbackRefresh.setBounds(20, 615, 120, 35);
+	btnFeedbackRefresh.setForeground(Color.WHITE);
+	FileManager.addHoverEffect(btnFeedbackRefresh, new Color(52, 100, 160));
+	feedbackPanel.add(btnFeedbackRefresh);
+
+	// ── Load Data Helper ──
+	Runnable refreshFeedback = () -> {
+	    feedbackTableModel.setRowCount(0);
+	    summaryTableModel.setRowCount(0);
+
+	    List<Appointment> appointments = FileManager.readAppointments();
+	    List<User> users = FileManager.readUsers();
+	    if (appointments == null) appointments = new ArrayList<>();
+	    if (users == null) users = new ArrayList<>();
+
+	    String roleSelected = (String) feedbackRoleFilter.getSelectedItem();
+
+	    // staffKey -> [totalRating, count, highest, lowest]
+	    // staffKey = staffId + "_" + roleIndex  (0=CS, 1=Tech)
+	    Map<String, int[]>  summaryMap      = new java.util.LinkedHashMap<>();
+	    Map<String, String> summaryNameMap  = new java.util.LinkedHashMap<>(); // staffKey -> "Name|Role"
+
+	    for (Appointment a : appointments) {
+	        if (!a.getStatus().equals("Completed")) continue;
+
+	        // index 0 = Counter Staff, index 1 = Technician
+	        int[] roleIndices   = {0, 1};
+	        String[] roleLabels = {"Counter Staff", "Technician"};
+	        int[] staffIds      = {a.getCounterStaffId(), a.getTechnicianId()};
+
+	        for (int ri = 0; ri < 2; ri++) {
+	            // apply role filter
+	            if (roleSelected.equals("Counter Staff") && ri == 1) continue;
+	            if (roleSelected.equals("Technician")    && ri == 0) continue;
+
+	            Comment c = FileManager.getCommentByAppointmentId(a.getAppointmentId(), ri);
+	            if (c == null || c.getRating() <= 0) continue;
+
+	            User staff = FileManager.readUserById(staffIds[ri]);
+	            User cust  = FileManager.readUserById(a.getCustomerId());
+	            String staffName = staff != null ? staff.GetName() : "Unknown";
+	            String custName  = cust  != null ? cust.GetName()  : "Unknown";
+
+	            // ── All Comments table row ──
+	            feedbackTableModel.addRow(new Object[]{
+	                staffName,
+	                roleLabels[ri],
+	                custName,
+	                c.getRating() + " / 5",
+	                c.getCommentText()
+	            });
+
+	            // ── Per-Staff summary accumulation ──
+	            String key = staffIds[ri] + "_" + ri;
+	            summaryMap.putIfAbsent(key, new int[]{0, 0, 0, 6}); // {total, count, highest, lowest}
+	            int[] stats = summaryMap.get(key);
+	            stats[0] += c.getRating();
+	            stats[1]++;
+	            if (c.getRating() > stats[2]) stats[2] = c.getRating();
+	            if (c.getRating() < stats[3]) stats[3] = c.getRating();
+	            summaryNameMap.put(key, staffName + "|" + roleLabels[ri]);
+	        }
+	    }
+
+	    // ── Build Per-Staff Summary table rows ──
+	    for (Map.Entry<String, int[]> entry : summaryMap.entrySet()) {
+	        int[]  stats    = entry.getValue();
+	        String nameRole = summaryNameMap.get(entry.getKey());
+	        String[] parts  = nameRole.split("\\|");
+	        double avg      = (double) stats[0] / stats[1];
+	        summaryTableModel.addRow(new Object[]{
+	            parts[0],                          // Staff Name
+	            parts[1],                          // Role
+	            stats[1],                          // Total Reviews
+	            String.format("%.1f / 5", avg),    // Average Rating
+	            stats[2] + " / 5",                 // Highest
+	            stats[3] + " / 5"                  // Lowest
+	        });
+	    }
+	};
+
+	refreshFeedback.run();
+	feedbackRoleFilter.addActionListener(e -> refreshFeedback.run());
+	btnFeedbackRefresh.addActionListener(e -> refreshFeedback.run());
+	
 	
 		
-		btnBackReports = new JButton("Back to Main Menu");    
-		btnBackReports.setBounds(790, 660, 180, 40);
-		reportsPanel.add(btnBackReports);
-
-		//feedback Panel
-		feedbackPanel = new JPanel();
-		feedbackPanel.setLayout(null);
 		
-		btnBackFeedback = new JButton("Back to Main Menu");     
-		btnBackFeedback.setBounds(20, 20, 180, 40);
-		feedbackPanel.add(btnBackFeedback);
+		
+		
+		contentPanel.add(setPrices_panel, "Prices");
+		contentPanel.add(staffPanel,      "Staff");
+		contentPanel.add(reportsPanel,    "Reports");
+		contentPanel.add(feedbackPanel,   "Feedback");
+		contentLayout.show(contentPanel, "Staff");
+	
+		btnViewStaff.addActionListener(e -> contentLayout.show(contentPanel, "Staff"));
+		btnPrice.addActionListener(e -> contentLayout.show(contentPanel, "Prices"));
+		btnReports.addActionListener(e -> contentLayout.show(contentPanel, "Reports"));
+		btnFeedback.addActionListener(e -> contentLayout.show(contentPanel, "Feedback"));
+		// etc.
 		
 		
 	}
 
 	
+	
+	
+	
+	
 	public static void main(String[] args) {
-		JFrame frame = new JFrame("Manager");
-		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		    User testUser = new User(0, "samy", "110", User.Manager, "s@.", "123");
+		    new ManagerPanel(testUser);
 		
-		ManagerPanel panel1 = new ManagerPanel();   //ManagerPanel() is the constructor
-		frame.setSize(panel1.WIDTH,panel1.HEIGHT);
-		
-		
-	
-		//2)
-		CardLayout cardLayout = new CardLayout();   //TV too add how many channel it has 
-		JPanel container = new JPanel(cardLayout);
-		
-	
-		
-		
-		
-		// Create main (Panel 1) from constructor
-		
-		
-		
-		container.add(panel1, "Main"); 
-		container.add(panel1.staffPanel, "Staff");
-		container.add(panel1.setPrices_panel, "Prices");
-		container.add(panel1.reportsPanel, "Reports");
-		container.add(panel1.feedbackPanel, "Feedback");
-		
-		//container back Main menu
-	
-	
-		
-		//add action
-		panel1.btnBackStaff.addActionListener(e -> cardLayout.show(container, "Main"));
-		panel1.btnBackPrices.addActionListener(e -> cardLayout.show(container, "Main")); 
-		panel1.btnBackReports.addActionListener(e -> cardLayout.show(container, "Main")); 
-		panel1.btnBackFeedback.addActionListener(e -> cardLayout.show(container, "Main")); 
-		
-		
-		//add action
-		panel1.btnViewStaff.addActionListener(e -> cardLayout.show(container, "Staff"));
-		panel1.btnPrice.addActionListener(e -> cardLayout.show(container, "Prices"));
-		panel1.btnReports.addActionListener(e -> cardLayout.show(container, "Reports"));
-		panel1.btnFeedback.addActionListener(e -> cardLayout.show(container, "Feedback"));
-		
-
-		
-		//Set Prices action
-
-
-		frame.add(container);
-		frame.setVisible(true);
-	
 
 		
 		
