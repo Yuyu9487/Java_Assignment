@@ -661,6 +661,19 @@ public abstract class FileManager {
 		return comments;
 	}
 	
+	public static Comment readCommentByAppointmentId(int id) {
+		List<Comment> comments = null;
+		comments = readComments();
+		if(comments != null) {
+			for (Comment c : comments) {
+				if(c.getAppointmentId() == id) {
+					return c;
+				}
+			}
+		}
+		return null;
+	}
+	
 	public static void writeComment(Comment comment) {
 		List<Comment> comments = null;
 		comments = readComments();

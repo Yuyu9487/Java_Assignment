@@ -82,13 +82,26 @@ public class CounterStaffPanel extends JPanel {
 	private JLabel profilePasswordLabel1;
 	private JLabel profilePasswordLabel2;
 	
-	private JTextField profileTbPassword1;
-	private JTextField profileTbPassword2;
-	
+	private JPasswordField profileTbPassword1;
+	private JPasswordField profileTbPassword2;
+
+	private JButton profileShowPasswordButton1;
+	private JButton profileShowPasswordButton2;
 	private JButton profileChangePasswordSaveButton;
 	private JButton profileChangePasswordCancelButton;
 	
 	// Notification
+	private JPanel notificationContainer;
+	private JLabel notificationTitleLabel;
+	private ImageIcon notificationTypeImage;
+	private JLabel notificationTypeLabel;
+	private JLabel notificationHeaderLabel;
+	private JLabel notificationDetailsLabel;
+
+	private ImageIcon notificationRefreshImage;
+	private JButton notificationRefreshButton;
+	
+	private JScrollPane notificationScroll;
 	
 	// Customer Panel
 	private JLabel customerTitleLabel;
@@ -177,7 +190,6 @@ public class CounterStaffPanel extends JPanel {
 	}
 	
 	public static void main(String[] args) {
-		CounterStaffPanel panel = new CounterStaffPanel(new CounterStaff(1, "yuyu", "110", "y@.","123"));
 	}
 	
 	public CounterStaff getCounterStaff() {
@@ -250,6 +262,7 @@ public class CounterStaffPanel extends JPanel {
 		initializeMenuComponents();
 		initializeComponentsProfile();
 		initializeComponentsProfilePassword();
+		initializeNotification();
 		initializeComponentsCustomer();
 		initializeComponentsAppointment();
 		initializeComponentsPayment();
@@ -258,8 +271,8 @@ public class CounterStaffPanel extends JPanel {
 	private void initializeMenuComponents() {
 		profilePanelButton = new JButton("Profile");
 		profilePanelButton.setFont(DEFAULT_FONT);
-		profilePanelButton.setLocation(20, 20);
-		profilePanelButton.setSize(110, 50);
+		profilePanelButton.setLocation(10, 20);
+		profilePanelButton.setSize(130, 50);
 		FileManager.addHoverEffect(profilePanelButton, BUTTON_COLOR);
 		profilePanelButton.addActionListener(e -> {
 			changePanel(0);
@@ -268,8 +281,8 @@ public class CounterStaffPanel extends JPanel {
 		
 		notificationPanelButton = new JButton("Notification");
 		notificationPanelButton.setFont(DEFAULT_FONT);
-		notificationPanelButton.setLocation(20, 90);
-		notificationPanelButton.setSize(110, 50);
+		notificationPanelButton.setLocation(10, 90);
+		notificationPanelButton.setSize(130, 50);
 		FileManager.addHoverEffect(notificationPanelButton, BUTTON_COLOR);
 		notificationPanelButton.addActionListener(e -> {
 			changePanel(2);
@@ -278,8 +291,8 @@ public class CounterStaffPanel extends JPanel {
 		
 		customerPanelButton = new JButton("Customer");
 		customerPanelButton.setFont(DEFAULT_FONT);
-		customerPanelButton.setLocation(20, 160);
-		customerPanelButton.setSize(110, 50);
+		customerPanelButton.setLocation(10, 160);
+		customerPanelButton.setSize(130, 50);
 		FileManager.addHoverEffect(customerPanelButton, BUTTON_COLOR);
 		customerPanelButton.addActionListener(e -> {
 			changePanel(3);
@@ -289,8 +302,8 @@ public class CounterStaffPanel extends JPanel {
 		
 		appointmentPanelButton = new JButton("Appointments");
 		appointmentPanelButton.setFont(DEFAULT_FONT);
-		appointmentPanelButton.setLocation(20, 230);
-		appointmentPanelButton.setSize(110, 50);
+		appointmentPanelButton.setLocation(10, 230);
+		appointmentPanelButton.setSize(130, 50);
 		FileManager.addHoverEffect(appointmentPanelButton, BUTTON_COLOR);
 		appointmentPanelButton.addActionListener(e -> {
 			changePanel(4);
@@ -300,10 +313,16 @@ public class CounterStaffPanel extends JPanel {
 		
 		logoutButton = new JButton("Logout");
 		logoutButton.setFont(DEFAULT_FONT);
-		logoutButton.setLocation(20, 420);
-		logoutButton.setSize(110, 50);
+		logoutButton.setLocation(10, 420);
+		logoutButton.setSize(130, 50);
 		FileManager.addHoverEffect(logoutButton, BUTTON_COLOR);
-		logoutButton.addActionListener(e -> {});
+		logoutButton.addActionListener(e -> {
+			if (JOptionPane.showConfirmDialog(null, "Do you want to Logout?", "Logout Confirm", JOptionPane.YES_NO_OPTION) == 0){
+				JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+				frame.dispose();
+				new HomePanel();
+			}
+		});
 		menuPanel.add(logoutButton);
 	}
 
@@ -470,12 +489,18 @@ public class CounterStaffPanel extends JPanel {
 		profilePasswordLabel1.setVisible(true);
 		profilePasswordPanel.add(profilePasswordLabel1);
 		
-		profileTbPassword1 = new JTextField();
-		profileTbPassword1.setSize(740, 30);
+		profileTbPassword1 = new JPasswordField();
+		profileTbPassword1.setSize(700, 30);
 		profileTbPassword1.setLocation(20, 110);
 		profileTbPassword1.setFont(DEFAULT_FONT);
 		profileTbPassword1.setVisible(true);
 		profilePasswordPanel.add(profileTbPassword1);
+		
+		profileShowPasswordButton1 = new JButton();
+		profileShowPasswordButton1.setSize(30, 30);
+		profileShowPasswordButton1.setLocation(730, 110);
+		FileManager.addPasswordToggle(profileTbPassword1, profileShowPasswordButton1, BUTTON_COLOR);
+		profilePasswordPanel.add(profileShowPasswordButton1);
 		
 		profilePasswordLabel2 = new JLabel("Confirm New Password:");
 		profilePasswordLabel2.setLocation(20, 150);
@@ -484,27 +509,37 @@ public class CounterStaffPanel extends JPanel {
 		profilePasswordLabel2.setVisible(true);
 		profilePasswordPanel.add(profilePasswordLabel2);
 		
-		profileTbPassword2 = new JTextField();
-		profileTbPassword2.setSize(740, 30);
+		profileTbPassword2 = new JPasswordField();
+		profileTbPassword2.setSize(700, 30);
 		profileTbPassword2.setLocation(20, 190);
 		profileTbPassword2.setFont(DEFAULT_FONT);
 		profileTbPassword2.setVisible(true);
 		profilePasswordPanel.add(profileTbPassword2);
+		
+		profileShowPasswordButton2 = new JButton();
+		profileShowPasswordButton2.setSize(30, 30);
+		profileShowPasswordButton2.setLocation(730, 190);
+		FileManager.addPasswordToggle(profileTbPassword2, profileShowPasswordButton2, BUTTON_COLOR);
+		profilePasswordPanel.add(profileShowPasswordButton2);
+		
 		//html is used as a method to wrap text to show longer messages
 		profileChangePasswordSaveButton = new JButton("<html><center>Save Password</center></html>");
 		profileChangePasswordSaveButton.setSize(120, 50);
 		profileChangePasswordSaveButton.setLocation(500, 350);
 		profileChangePasswordSaveButton.setFont(DEFAULT_FONT);
 		profileChangePasswordSaveButton.setVisible(true);
+		for(int i = 0; i < profileChangePasswordSaveButton.getActionListeners().length; i++) {
+			profileChangePasswordSaveButton.removeActionListener(profileChangePasswordSaveButton.getActionListeners()[i]);
+		}
 		FileManager.addHoverEffect(profileChangePasswordSaveButton, BUTTON_COLOR);
 		profileChangePasswordSaveButton.addActionListener(e ->{
-			if (!FileManager.checkSamePassword(profileTbPassword1.getText(), profileTbPassword2.getText())){return;}
+			if (!FileManager.checkSamePassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()))){return;}
 			else {
 				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", JOptionPane.YES_NO_OPTION) == 0) {
-					user.SetPassword(profileTbPassword1.getText());
+					user.editPassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()));
 					FileManager.editUser(user);//update
 					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", JOptionPane.INFORMATION_MESSAGE);
-					changePanel(0);;
+					changePanel(0);
 					profileTbPassword1.setText(null);//resets
 					profileTbPassword2.setText(null);
 				}
@@ -526,6 +561,131 @@ public class CounterStaffPanel extends JPanel {
 			profileTbPassword2.setText(null);
 		});
 		profilePasswordPanel.add(profileChangePasswordCancelButton);
+	}
+	
+	private void loadNotification() {
+		List<Appointment> appointments = FileManager.readAppointments();
+		List<String> notificationHeader = new ArrayList<String>(); //header
+		List<String> notificationDetail = new ArrayList<String>(); //details
+		List<String> notificationImagePath = new ArrayList<String>(); //icon for notification type
+		List<Appointment> notificationAppointments = new ArrayList<>();
+		
+		for (Appointment a : appointments) { //generating notification contents
+			if (a.getCounterStaffId() == user.GetId()) {
+				Comment comment = FileManager.readCommentByAppointmentId(a.getAppointmentId());
+				Payment payment = FileManager.getPaymentByAppointmentId(a.getAppointmentId());
+				if (comment.getRating() > 0 && comment.hasChecked() == false) {
+					notificationHeader.add("New Comment Created");
+					notificationDetail.add("A new comment has been created for you!");
+					notificationImagePath.add("src/Images/comment.png");
+					notificationAppointments.add(a);
+					comment.setChecked(true);
+					FileManager.editComment(comment);
+				}
+				if (payment.getStatus() == true && payment.hasChecked() == false) {
+					notificationHeader.add("Payment Paid");
+					notificationDetail.add("A payment has been paid!");
+					notificationImagePath.add("src/Images/payment.png");
+					notificationAppointments.add(a);
+					payment.setChecked(true);
+					FileManager.editPayment(payment);
+				}
+			}
+		}
+		
+		//for storing each notification panel
+		notificationContainer = new JPanel();
+		notificationContainer.setLayout(null);
+		notificationContainer.setBackground(BACKGROUND_COLOR);
+		
+		//display the container
+		notificationScroll = new JScrollPane(notificationContainer);
+		notificationScroll.setBounds(20, 50, 740, 520);
+		notificationScroll.setVisible(true);
+		notificationScroll.getViewport().setBackground(BACKGROUND_COLOR);
+		
+		if (!notificationHeader.isEmpty()) {
+			int y = 20;
+			// Create a panel for each notification
+			for (int i = 0; i < notificationHeader.size(); i++) {
+				final int currentIndex = i;  //because i is constantly changing, this can store it
+				JPanel notifyPanel = new JPanel();
+				notifyPanel.setLayout(null);
+				notifyPanel.setBounds(20, y, 700, 75);
+				FileManager.addPanelEffect(notifyPanel, PANEL_COLOR);
+				
+				notificationHeaderLabel = new JLabel(notificationHeader.get(i));
+				notificationHeaderLabel.setBounds(60, 5, 620, 25);
+				notificationHeaderLabel.setFont(DEFAULT_BOLD);
+				notificationHeaderLabel.setVisible(true);
+				notifyPanel.add(notificationHeaderLabel);
+				
+				notificationDetailsLabel = new JLabel(notificationDetail.get(i));
+				notificationDetailsLabel.setBounds(60, 25, 620, 25);
+				notificationDetailsLabel.setFont(DEFAULT_FONT);
+				notificationDetailsLabel.setVisible(true);
+				notifyPanel.add(notificationDetailsLabel);
+				
+				notificationTypeImage = new ImageIcon();
+				notificationTypeLabel = new JLabel();
+				notificationTypeLabel.setBounds(10, 17, 40, 40);
+				notifyPanel.addMouseListener(new MouseAdapter() {
+			        @Override
+			        public void mouseClicked(MouseEvent e) {
+			        	if(notificationHeader.get(currentIndex).equals("New Comment Created")) {
+			        		changePanel(10);
+			        		viewCustomerCommentPanel.loadComment(notificationAppointments.get(currentIndex).getAppointmentId());
+			        	} else {
+							changePanel(5);
+							selectedCustomerID = notificationAppointments.get(currentIndex).getCustomerId();
+							loadPaymentPanel();
+			        	}
+			        }
+				});
+				notifyPanel.add(notificationTypeLabel);
+				FileManager.loadLabelImages(notificationImagePath.get(i), notificationTypeImage, notificationTypeLabel);            
+	            y +=85;
+	            notificationContainer.add(notifyPanel);	
+	        }
+			//added so container is able to scroll
+			notificationContainer.setPreferredSize(new Dimension(720, y + 20));
+			notificationPanelButton.setText("Notifications (" + notificationHeader.size()+ ")");
+		}
+		else { //no notifications
+			notificationDetailsLabel = new JLabel("No new notifications.");
+			notificationDetailsLabel.setLocation(300,230);
+			notificationDetailsLabel.setSize(500,50);
+			notificationDetailsLabel.setFont(DEFAULT_BOLD);
+			notificationDetailsLabel.setVisible(true);
+			notificationContainer.add(notificationDetailsLabel);
+			notificationPanelButton.setText("Notification (0)");
+		}
+		notificationPanel.add(notificationScroll);
+	}
+	
+	private void initializeNotification() {
+		notificationTitleLabel = new JLabel("Notification");
+		notificationTitleLabel.setLocation(20,0);
+		notificationTitleLabel.setSize(200,50);
+		notificationTitleLabel.setFont(TITLE_FONT);
+		notificationTitleLabel.setVisible(true);
+		notificationPanel.add(notificationTitleLabel);
+		
+		notificationRefreshImage = new ImageIcon();
+		notificationRefreshButton = new JButton();
+		notificationRefreshButton.setLocation(725, 10);
+		notificationRefreshButton.setSize(30, 30);
+		FileManager.addHoverEffect(notificationRefreshButton, BACKGROUND_COLOR);
+		FileManager.loadButtonImages("src/Images/refresh.png", notificationRefreshImage, notificationRefreshButton);
+		notificationRefreshButton.addActionListener(e -> {
+	        notificationPanel.remove(notificationScroll);
+			loadNotification();
+			notificationPanel.revalidate();
+	        notificationPanel.repaint();
+		});
+		notificationPanel.add(notificationRefreshButton);
+		
+		loadNotification();
 	}
 	
 	public void loadCustomerTable(ActionEvent e) { 
@@ -661,10 +821,12 @@ public class CounterStaffPanel extends JPanel {
 		customerPaymentsButton.addActionListener(e -> {
 			int rowIndex = customerTable.getSelectedRow();
 			if(rowIndex != -1) {
-				changePanel(5);
 				selectedCustomerID = -1;
 				selectedCustomerID = Integer.parseInt(customerTable.getValueAt(rowIndex, 0).toString());
-				if(selectedCustomerID != -1)loadPaymentPanel();
+				if(selectedCustomerID != -1) {
+					changePanel(5);
+					loadPaymentPanel();
+				}
 			}
 		});
 		customerPanel.add(customerPaymentsButton);
