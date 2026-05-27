@@ -528,22 +528,14 @@ public class CounterStaffPanel extends JPanel {
 		profileChangePasswordSaveButton.setLocation(500, 350);
 		profileChangePasswordSaveButton.setFont(DEFAULT_FONT);
 		profileChangePasswordSaveButton.setVisible(true);
-		for(int i = 0; i < profileChangePasswordSaveButton.getActionListeners().length; i++) {
-			profileChangePasswordSaveButton.removeActionListener(profileChangePasswordSaveButton.getActionListeners()[i]);
-		}
 		FileManager.addHoverEffect(profileChangePasswordSaveButton, BUTTON_COLOR);
 		profileChangePasswordSaveButton.addActionListener(e ->{
 			if (!FileManager.checkSamePassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()))){return;}
 			else {
-				if (JOptionPane.showConfirmDialog(null, "Are you sure you want to change password?", "Change Password?", JOptionPane.YES_NO_OPTION) == 0) {
-					user.editPassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()));
-					FileManager.editUser(user);//update
-					JOptionPane.showMessageDialog(null, "Passwords Changed Successfully!", "Success!", JOptionPane.INFORMATION_MESSAGE);
-					changePanel(0);
-					profileTbPassword1.setText(null);//resets
-					profileTbPassword2.setText(null);
-				}
-				//nothing happens if clicked no in message box
+				user.editPassword(new String(profileTbPassword1.getPassword()), new String(profileTbPassword2.getPassword()));
+				changePanel(0);
+				profileTbPassword1.setText(null);
+				profileTbPassword2.setText(null);
 			}
 		});
 		profilePasswordPanel.add(profileChangePasswordSaveButton);
