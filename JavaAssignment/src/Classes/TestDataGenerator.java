@@ -12,7 +12,6 @@ public class TestDataGenerator  implements Serializable{
 		FileManager.initFeedbacksData();
 		FileManager.initCommentsData();
 		FileManager.initServicesData();
-		FileManager.initPricesData(); // add with the other inits
 		
 		// Create Users
 		Manager m1 = new Manager(FileManager.getUserNextID(), "samy", "110", "s@.","123");
@@ -99,26 +98,26 @@ public class TestDataGenerator  implements Serializable{
 		
 		List<Payment> payment = FileManager.readPayments();
 		
-		for(Payment u : payment) {
-			System.out.println(u.ToString());
+		for(Payment p : payment) {
+			System.out.println(p.ToString());
 		}
 		
 		List<Appointment> appointments = FileManager.readAppointments();
 		
-		for(Appointment u : appointments) {
-			System.out.println(u.ToString());
+		for(Appointment a : appointments) {
+			System.out.println(a.ToString());
 		}
 		
 		List<Feedback> feedbacks = FileManager.readFeedbacks();
 
-		for(Feedback u : feedbacks) {
-			System.out.println(u.ToString());
+		for(Feedback f : feedbacks) {
+			System.out.println(f.ToString());
 		}
 		
 		List<Comment> comments = FileManager.readComments();
 		
-		for(Comment u : comments) {
-			System.out.println(u.ToString());
+		for(Comment c : comments) {
+			System.out.println(c.ToString());
 		}
 	}
 

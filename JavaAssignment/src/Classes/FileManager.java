@@ -16,15 +16,14 @@ public abstract class FileManager {
 	private static final String feedbacksPath = "datas/feedbacks.dat";
 	private static final String commentsPath = "datas/comments.dat";
 	private static final String servicesPath = "datas/services.dat";
-	private static final String pricesPath = "datas/prices.dat";
 	
 // ----------------------- Form Function ----------------------- //
 	
-	public static Color changeColor(Color color, double factor) {
-	    int r = Math.min(255, Math.max(0, (int) (color.getRed()   * factor)));
-	    int g = Math.min(255, Math.max(0, (int) (color.getGreen() * factor)));
-	    int b = Math.min(255, Math.max(0, (int) (color.getBlue()  * factor)));
-	    return new Color(r, g, b);
+	public static Color changeColor(Color color, double factor) { //0.## for darker, 1.## for brighter
+	    int r = (int) (color.getRed()   * factor);
+	    int g = (int) (color.getGreen() * factor);
+	    int b = (int) (color.getBlue()  * factor);
+		return new Color(r, g, b);
 	}
 
 	public static String formatPrice(double price) {
@@ -782,36 +781,5 @@ public abstract class FileManager {
 		}
 		
 		return services == null ? null : services.getLast();
-	}
-	
-// ------------------------------------------ Manager ----------------------------------------------
-	
-	private static void writePricesInFile(Map<String, Double> prices) {
-	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
-	        oos.writeObject(prices);
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-	}
-
-	public static void initPricesData() {
-	    writePricesInFile(new HashMap<>());
-	}
-
-	public static Map<String, Double> readPrices() {
-	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
-	        return (Map<String, Double>) ois.readObject();
-	    } catch (FileNotFoundException e) {
-	        return new HashMap<>();  // file doesn't exist yet
-	    } catch (ClassNotFoundException | IOException e) {
-	        e.printStackTrace();
-	        return new HashMap<>();
-	    }
-	}
-
-	public static void writePrices(Map<String, Double> prices) {
-	    writePricesInFile(prices);
 	}
 }
