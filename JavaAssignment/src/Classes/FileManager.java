@@ -783,35 +783,4 @@ public abstract class FileManager {
 		
 		return services == null ? null : services.getLast();
 	}
-	
-// ------------------------------------------ Manager ----------------------------------------------
-	
-	private static void writePricesInFile(Map<String, Double> prices) {
-	    try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(pricesPath))){
-	        oos.writeObject(prices);
-	    } catch (FileNotFoundException e) {
-	        e.printStackTrace();
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-	}
-
-	public static void initPricesData() {
-	    writePricesInFile(new HashMap<>());
-	}
-
-	public static Map<String, Double> readPrices() {
-	    try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(pricesPath))){
-	        return (Map<String, Double>) ois.readObject();
-	    } catch (FileNotFoundException e) {
-	        return new HashMap<>();  // file doesn't exist yet
-	    } catch (ClassNotFoundException | IOException e) {
-	        e.printStackTrace();
-	        return new HashMap<>();
-	    }
-	}
-
-	public static void writePrices(Map<String, Double> prices) {
-	    writePricesInFile(prices);
-	}
 }
