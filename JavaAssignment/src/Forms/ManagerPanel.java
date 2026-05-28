@@ -128,7 +128,7 @@ public class ManagerPanel extends JPanel{
 		
 		
 		btnViewStaff = new JButton("View Staff");
-		btnViewStaff.setLocation(20, 20);
+		btnViewStaff.setLocation(20, 350);
 		btnViewStaff.setSize(110, 50);
 		btnViewStaff.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnViewStaff);
@@ -157,11 +157,12 @@ public class ManagerPanel extends JPanel{
 		btnLogout = new JButton("Logout");
 		btnLogout.setLocation(20, 420);
 		btnLogout.setSize(110, 50);
-		btnLogout.setBackground(Color.red);
+		btnLogout.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnLogout);
 		
 		btnProfile = new JButton("Profile");
-		btnProfile.setBounds(20,350,110,50);
+		btnProfile.setBounds(20, 30,110,50);
+		btnProfile.setBackground(BUTTON_COLOR);
 		
 		menuPanel.add(btnProfile);
 		
@@ -847,24 +848,20 @@ public class ManagerPanel extends JPanel{
 	        String contact = tfContact.getText().trim();
 	        int roleIdx    = cbRole.getSelectedIndex();
 
-	        
-	       
 	        // Basic validation
-	        if (name.isEmpty() || email.isEmpty() || pass.isEmpty() || contact.isEmpty()) {
-	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
-	            return;
-	        }
 
+	    	if (!FileManager.checkValidName(name)) {return;}
+			else if (!FileManager.checkValidEmail(email)) {return;}
+			else if (!FileManager.checkValidContact(contact)) {return;}
+			else if (!FileManager.checkRepeatingEmail(email)) {return;}
+	        
+			
 	        int newId = FileManager.getUserNextID();
 	        User newUser = switch (roleIdx) {
 	            case 0  -> new Manager(newId, name, contact, email, pass);
 	            case 1  -> new CounterStaff(newId, name, contact, email, pass);
 	            default -> new Technician(newId, name, contact, email, pass);
 	        };
-	        
-	        
-	        
-	        
 	        
 	        FileManager.writeUser(newUser);                   // ⬅ FileManager
 	        JOptionPane.showMessageDialog(dlg, "Staff added!", "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -936,11 +933,12 @@ public class ManagerPanel extends JPanel{
 	        String contact = tfContact.getText().trim();
 	        String pass    = new String(tfPass.getPassword()).trim();
 
-	        if (name.isEmpty() || email.isEmpty() || contact.isEmpty()) {
-	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
-	            return;
-	        }
-
+	    	if (!FileManager.checkValidName(name)) {return;}
+			else if (!FileManager.checkValidEmail(email)) {return;}
+			else if (!FileManager.checkValidContact(contact)) {return;}
+			else if (!FileManager.checkRepeatingEmailOtherThanUser(u,email)) {return;}
+	        
+			else {
 	        u.SetName(name);
 	        u.SetEmail(email);
 	        u.SetContact(contact);
@@ -950,6 +948,7 @@ public class ManagerPanel extends JPanel{
 	        JOptionPane.showMessageDialog(dlg, "Updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
 	        refreshTable.run();
 	        dlg.dispose();
+			}
 	    });
 
 	    btnCancel.addActionListener(ev -> dlg.dispose());
