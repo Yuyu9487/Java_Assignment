@@ -4,8 +4,6 @@ import java.time.ZonedDateTime;
 import java.util.*;
 
 public class Appointment implements Serializable {
-	private static final long serialVersionUID = 1L;
-	
 	protected int appointment_id;
 	protected int customer_id;
 	protected int counterStaff_id;

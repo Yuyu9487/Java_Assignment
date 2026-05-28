@@ -7,7 +7,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 public class DateTime implements Serializable {
-	 private static final long serialVersionUID = 1L;
 	private ZonedDateTime Time;
 	
 	public DateTime() { //default will get currentTime
