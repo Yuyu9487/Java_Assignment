@@ -764,6 +764,8 @@ public class CounterStaffPanel extends JPanel {
 					editCustomerPanel.loadEditCustomer(selectedCustomerID);
 					changePanel(7);
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a customer");
 			}
 		});
 		customerPanel.add(customerEditButton);
@@ -782,6 +784,8 @@ public class CounterStaffPanel extends JPanel {
 					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete \'" + customerTable.getValueAt(rowIndex, 1).toString() + "\'", "Delete Customer", JOptionPane.YES_NO_OPTION);
 					if(confirm == JOptionPane.YES_OPTION) user.deleteCustomer(selectedCustomerID);
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a customer");
 			}
 			customerSearchButton.doClick();
 		});
@@ -801,6 +805,8 @@ public class CounterStaffPanel extends JPanel {
 		        cmbFilterAppointmentStatus.setSelectedIndex(0);
 		        cmbFilterPaymentStatus.setSelectedIndex(0);
 				loadAppointmentTable(e);
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a customer");
 			}
 		});
 		customerPanel.add(customerAppointmentsButton);
@@ -819,6 +825,8 @@ public class CounterStaffPanel extends JPanel {
 					changePanel(5);
 					loadPaymentPanel();
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a customer");
 			}
 		});
 		customerPanel.add(customerPaymentsButton);
@@ -950,6 +958,8 @@ public class CounterStaffPanel extends JPanel {
 					changePanel(9);
 					editAppointmentPanel.loadAppointment(selectedAppointmentID);
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a appointment");
 			}
 		});
 		appointmentPanel.add(appointmentEditButton);
@@ -972,6 +982,8 @@ public class CounterStaffPanel extends JPanel {
 							"\nTechnician" + appointmentTable.getValueAt(rowIndex, 9).toString(), "Delete Customer", JOptionPane.YES_NO_OPTION);
 					if(confirm == JOptionPane.YES_OPTION) user.deleteAppointmnet(selectedAppointmentID);
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a appointment");
 			}
 			appointmentSearchButton.doClick();
 		});
@@ -991,6 +1003,8 @@ public class CounterStaffPanel extends JPanel {
 					changePanel(10);
 					viewCustomerCommentPanel.loadComment(selectedAppointmentID);
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a appointment");
 			}
 		});
 		appointmentPanel.add(viewCommentButton);
@@ -1078,6 +1092,8 @@ public class CounterStaffPanel extends JPanel {
 					changePanel(11);
 					receiptPanel.loadReceipt(selectedPaymentID);
 				}
+			} else {
+				JOptionPane.showMessageDialog(null, "Please select a payment");
 			}
 		});
 		paymentPanel.add(generateReceiptButton);

@@ -190,7 +190,7 @@ public class CounterStaff extends User{
 	}
 	
 	public DefaultTableModel getPaymentTable(int customerId, String paymentStatus){
-		String[] column = {"payment ID", "Appointment ID","Date","Status","Price","Payment Method"};
+		String[] column = {"Payment ID", "Appointment ID","Date","Status","Price","Payment Method"};
 		List<Payment> payments = FileManager.readPayments();
 		DefaultTableModel model = new DefaultTableModel(column,0){ //prevent editing, enabled can't be used cause it cause it be cannot select
 			@Override

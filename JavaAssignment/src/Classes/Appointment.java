@@ -111,22 +111,22 @@ public class Appointment implements Serializable {
 	public boolean checkCollision() {
 		List<Appointment> appointments = FileManager.readAppointments();
 		for(Appointment a : appointments) {
-			if(getAppointmentId() == a.getAppointmentId() ||
-					!getNumberPlate().equals(a.getNumberPlate()) ||
-					getTechnicianId() != a.getTechnicianId()) continue;
-			
-			ZonedDateTime myEndTime = getDate().getZonedDateTime();
-			if(getAppointmentType().equals("Normal")) myEndTime = myEndTime.plusHours(Service.normalServiceHours);
-			else myEndTime = myEndTime.plusHours(Service.majorServiceHours);
+			if(getAppointmentId() == a.getAppointmentId()) continue;
+			if(getTechnicianId() == a.getTechnicianId() ||
+					getNumberPlate().equals(a.getNumberPlate())) {
+				ZonedDateTime myEndTime = getDate().getZonedDateTime();
+				if(getAppointmentType().equals("Normal")) myEndTime = myEndTime.plusHours(Service.normalServiceHours);
+				else myEndTime = myEndTime.plusHours(Service.majorServiceHours);
 
-			ZonedDateTime anotherEndTime = a.getDate().getZonedDateTime();
-			if(a.getAppointmentType().equals("Normal")) anotherEndTime = anotherEndTime.plusHours(Service.normalServiceHours);
-			else anotherEndTime = anotherEndTime.plusHours(Service.majorServiceHours);
-			
-			if((!getDate().getZonedDateTime().isBefore(a.getDate().getZonedDateTime()) &&
-					getDate().getZonedDateTime().isBefore(anotherEndTime)) ||
-					(!myEndTime.isBefore(a.getDate().getZonedDateTime()) &&
-							myEndTime.isBefore(anotherEndTime))) return true;
+				ZonedDateTime anotherEndTime = a.getDate().getZonedDateTime();
+				if(a.getAppointmentType().equals("Normal")) anotherEndTime = anotherEndTime.plusHours(Service.normalServiceHours);
+				else anotherEndTime = anotherEndTime.plusHours(Service.majorServiceHours);
+				
+				if((!getDate().getZonedDateTime().isBefore(a.getDate().getZonedDateTime()) &&
+						getDate().getZonedDateTime().isBefore(anotherEndTime)) ||
+						(!myEndTime.isBefore(a.getDate().getZonedDateTime()) &&
+								myEndTime.isBefore(anotherEndTime))) return true;
+			}
 		}
 		return false;
 	}

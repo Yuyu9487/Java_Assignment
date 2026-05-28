@@ -394,11 +394,15 @@ public abstract class FileManager {
 	        if (appointments.get(i).getAppointmentId() == id) {
 	        	for(int j = 0; j < payments.size(); j++) {
 	        		if (payments.get(j).getAppointmentId() == id) {
-	        			if(payments.get(j).getStatus() == false) payments.remove(j);
+	        			if(payments.get(j).getStatus() == false) {
+	        	            appointments.remove(i);
+	        				payments.remove(j);
+	        				removeFeedbackByAppointmentId(appointments.get(i).getAppointmentId());
+	        				removeCommentByAppointmentId(appointments.get(i).getAppointmentId());
+	        			}
 		        		break;
 	        		}
 	        	}
-	            appointments.remove(i);
 	            break;
 	        }
 	    }
@@ -605,6 +609,21 @@ public abstract class FileManager {
 		writeFeedbacksInFile(feedbacks);
 	}
 	
+	public static void removeFeedbackByAppointmentId(int id) {
+		List<Feedback> feedbacks = null;
+		feedbacks = readFeedbacks();
+		if(feedbacks == null) return;
+		
+		for(int i = 0; i < feedbacks.size(); i++) {
+			if(feedbacks.get(i).getAppointmentId() == id) {
+				feedbacks.remove(i);
+				break;
+			}
+		}
+
+		writeFeedbacksInFile(feedbacks);
+	}
+	
 //comment
 	// type 0 = counterStaff, type 1 = technician
 	public static Comment getCommentByAppointmentId(int appointmentId, int type) {
@@ -704,6 +723,21 @@ public abstract class FileManager {
 		
 		for(int i = 0; i < comments.size(); i++) {
 			if(comments.get(i).getCommentId() == commentID) {
+				comments.remove(i);
+				break;
+			}
+		}
+		
+		writeCommentsInFile(comments);
+	}
+	
+	public static void removeCommentByAppointmentId(int id) {
+		List<Comment> comments = null;
+		comments = readComments();
+		if(comments == null) return;
+		
+		for(int i = 0; i < comments.size(); i++) {
+			if(comments.get(i).getAppointmentId() == id) {
 				comments.remove(i);
 				break;
 			}

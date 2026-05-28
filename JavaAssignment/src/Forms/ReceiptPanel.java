@@ -178,10 +178,10 @@ public class ReceiptPanel extends JPanel {
 
         // Appointment
         User customer = FileManager.readUserById(appointment.getCustomerId());
-        customerLabel.setText("Customer : " + customer == null ? "-" : customer.GetName());
+        customerLabel.setText("Customer : " + (customer == null ? "-" : customer.GetName()));
 
         User technician = FileManager.readUserById(appointment.getTechnicianId());
-        technicianLabel.setText("Technician : " + technician == null ? "-" : technician.GetName());
+        technicianLabel.setText("Technician : " + (technician == null ? "-" : technician.GetName()));
 
         numberPlateLabel.setText("Number Plate : " + appointment.getNumberPlate());
         serviceTypeLabel.setText("Service Type : " + appointment.getAppointmentType());
