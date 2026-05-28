@@ -399,6 +399,11 @@ public abstract class FileManager {
 	        				payments.remove(j);
 	        				removeFeedbackByAppointmentId(appointments.get(i).getAppointmentId());
 	        				removeCommentByAppointmentId(appointments.get(i).getAppointmentId());
+	        				writePaymentsInFile(payments);
+	        		        writeAppointmentsInFile(appointments);
+	        		        return;
+	        			} else {
+	        		        JOptionPane.showMessageDialog(null, "The payment of appointment has been pay, can't delete!", "Payment Paid!", JOptionPane.WARNING_MESSAGE);
 	        			}
 		        		break;
 	        		}
@@ -406,9 +411,6 @@ public abstract class FileManager {
 	            break;
 	        }
 	    }
-	    
-		writePaymentsInFile(payments);
-        writeAppointmentsInFile(appointments);
 	}
 
 	public static int getPaymentNextID() {

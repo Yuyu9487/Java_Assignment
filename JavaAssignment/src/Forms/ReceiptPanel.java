@@ -22,8 +22,8 @@ public class ReceiptPanel extends JPanel {
 	final Font TITLE_FONT = new Font("Verdana", Font.BOLD, 30);
 	final Font SMALL_FONT = new Font("Verdana", Font.PLAIN, 12);
 
-    private static final int RECEIPT_W = 480;
-    private static final int RECEIPT_H = 500;
+    private static final int RECEIPT_W = 420;
+    private static final int RECEIPT_H = 430;
     private static final int LABEL_H = 40;
 
     private JPanel receiptPenal;
@@ -77,7 +77,7 @@ public class ReceiptPanel extends JPanel {
         // Header
         
         receiptPenal = new JPanel();
-        receiptPenal.setLocation(150, 70);
+        receiptPenal.setLocation(200, 70);
         receiptPenal.setSize(RECEIPT_W, RECEIPT_H);
         receiptPenal.setBackground(RECEIPT_COLOR);
         receiptPenal.setLayout(new BoxLayout(receiptPenal, BoxLayout.Y_AXIS));
@@ -86,7 +86,7 @@ public class ReceiptPanel extends JPanel {
         titleLabel = centeredLabel("Receipt", TITLE_FONT);
         receiptPenal.add(titleLabel);
 
-        shopNameLabel = centeredLabel("AutoCare Service Centre", TITLE_FONT);
+        shopNameLabel = centeredLabel("Four Eyes Auto Shop", TITLE_FONT);
         receiptPenal.add(shopNameLabel);
 
         thanklabel = centeredLabel("Thank you for choosing us!", SMALL_FONT);

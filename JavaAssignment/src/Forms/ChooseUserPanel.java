@@ -119,6 +119,8 @@ public class ChooseUserPanel extends JPanel {
 				selectedUserID = Integer.parseInt(userTable.getValueAt(rowIndex, 0).toString());
 				parent.setSelectedUser(selectedUserID);
 				parent.changePanel(0);
+			} else {
+				JOptionPane.showMessageDialog(null, "Please choose a user.", "Choose User", JOptionPane.WARNING_MESSAGE);
 			}
 		});
 		this.add(confirmButton);

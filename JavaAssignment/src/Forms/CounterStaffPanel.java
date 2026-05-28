@@ -187,6 +187,8 @@ public class CounterStaffPanel extends JPanel {
 		window.setLayout(null);
 		window.add(this);
 		this.setVisible(true);
+		
+		changePanel(2);
 	}
 	
 	public static void main(String[] args) {
@@ -558,7 +560,7 @@ public class CounterStaffPanel extends JPanel {
 				Payment payment = FileManager.getPaymentByAppointmentId(a.getAppointmentId());
 				if (comment.getRating() > 0 && comment.hasChecked() == false) {
 					notificationHeader.add("New Comment Created");
-					notificationDetail.add("A new comment has been created for you!");
+					notificationDetail.add("A new comment from " + FileManager.readUserById(a.getCustomerId()).GetName() + " !");
 					notificationImagePath.add("src/Images/comment.png");
 					notificationAppointments.add(a);
 					comment.setChecked(true);
@@ -566,7 +568,7 @@ public class CounterStaffPanel extends JPanel {
 				}
 				if (payment.getStatus() == true && payment.hasChecked() == false) {
 					notificationHeader.add("Payment Paid");
-					notificationDetail.add("A payment has been paid!");
+					notificationDetail.add("A payment paid by " + FileManager.readUserById(payment.getCustomerId()).GetName() + " !");
 					notificationImagePath.add("src/Images/payment.png");
 					notificationAppointments.add(a);
 					payment.setChecked(true);
@@ -967,9 +969,9 @@ public class CounterStaffPanel extends JPanel {
 				if(selectedAppointmentID != -1) {
 					int confirm = JOptionPane.showConfirmDialog(null, "Do you want to delete appointment:" +
 							"\nDate: " + appointmentTable.getValueAt(rowIndex, 1).toString() +
-							"\nTime" + appointmentTable.getValueAt(rowIndex, 2).toString() +
+							"\nTime: " + appointmentTable.getValueAt(rowIndex, 2).toString() +
 							"\nCustomer: " + appointmentTable.getValueAt(rowIndex, 8).toString() +
-							"\nTechnician" + appointmentTable.getValueAt(rowIndex, 9).toString(), "Delete Customer", JOptionPane.YES_NO_OPTION);
+							"\nTechnician: " + appointmentTable.getValueAt(rowIndex, 9).toString(), "Delete Customer", JOptionPane.YES_NO_OPTION);
 					if(confirm == JOptionPane.YES_OPTION) user.deleteAppointmnet(selectedAppointmentID);
 				}
 			} else {
