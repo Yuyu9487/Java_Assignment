@@ -107,6 +107,7 @@ public class EditAppointmentPanel extends CreateAppointmentPanel {
 		
 		parent.getCounterStaff().editAppointmnet(newAppointment, price);
 		parent.changePanel(4);
+		parent.loadAppointmentTable(null);
 	}
 	
 	public void reset() {

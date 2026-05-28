@@ -47,6 +47,7 @@ public class EditCustomerPanel extends CreateCustomerPanel {
 			editingCustomer.SetPassword(password);
 			parent.getCounterStaff().editCustomer(editingCustomer);
 			parent.changePanel(3);
+			parent.loadCustomerTable(null);
 		}
 	}
 	

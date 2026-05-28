@@ -135,6 +135,7 @@ public class CreateCustomerPanel extends JPanel {
 			parent.getCounterStaff().createCustomer(newCustomer);
 			resetText();
 			parent.changePanel(3);
+			parent.loadCustomerTable(null);
 		}
 	}
 	

@@ -424,18 +424,8 @@ public class CounterStaffPanel extends JPanel {
 		FileManager.addHoverEffect(profileSaveButton, BUTTON_COLOR);
 		profileSaveButton.setVisible(false);
 		profileSaveButton.addActionListener(e ->{//check format
-			if (!FileManager.checkValidName(profileTbName.getText())) {return;}
-			else if (!FileManager.checkValidEmail(profileTbEmail.getText())) {return;}
-			else if (!FileManager.checkValidContact(profileTbContact.getText())) {return;}
-			else if (!FileManager.checkRepeatingEmailOtherThanUser(user,profileTbEmail.getText())) {return;}
-			else {
-				user.SetName(profileTbName.getText());
-				user.SetContact(profileTbContact.getText());
-				user.SetEmail(profileTbEmail.getText());
-				FileManager.editUser(user); //update
-				JOptionPane.showMessageDialog(null, "Profile Changed Successfully!", "Success!", JOptionPane.INFORMATION_MESSAGE);
-				changeVisibilityForProfile();
-			}
+			user.editUser(profileTbName.getText(), profileTbContact.getText(), profileTbEmail.getText());
+			changeVisibilityForProfile();
 		});
 		profilePanel.add(profileSaveButton);
 		

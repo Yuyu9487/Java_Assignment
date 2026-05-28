@@ -293,6 +293,7 @@ public class CreateAppointmentPanel extends JPanel {
 		
 		parent.getCounterStaff().createAppointmnet(newAppointment, price);
 		parent.changePanel(4);
+		parent.loadAppointmentTable(null);
 	}
 	
 	public void reset() {
