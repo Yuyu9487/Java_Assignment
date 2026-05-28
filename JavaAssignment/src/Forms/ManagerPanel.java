@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 
 public class ManagerPanel extends JPanel{
-	private static final int WIDTH = 2000;     //static = to avoid multiple copies, private = avoid other accidentally use  
+	private static final int WIDTH = 1500;     //static = to avoid multiple copies, private = avoid other accidentally use  
 	private static final int HEIGHT = 750;
 	private static final Font Tittle_Font = new Font("Serif", Font.PLAIN, 24);
 	private static final Color colour = Color.lightGray;
@@ -24,6 +24,13 @@ public class ManagerPanel extends JPanel{
 	private static final Color SKY_BLUE = new Color(135, 206, 235);         // buttons
 	private static final Color BUTTON_COLOR = new Color(220, 255, 255);     // general buttons
 	
+	
+	// ===================== COLOR PALETTE =====================
+	private static final Color PRIMARY   = new Color(70, 130, 180);  // Steel Blue
+	private static final Color LIGHT     = new Color(173, 216, 230); // Light Blue
+	private static final Color BG        = new Color(240, 248, 255); // Alice Blue
+	private static final Color STRIPE    = new Color(224, 240, 255); // Soft Blue
+	private static final Color BORDER    = new Color(176, 196, 222); // Light Steel Blue
 	
 	//Instances Variable 
 	private Map<String, Double> pricesMap; //<like python dictionary>
@@ -37,6 +44,7 @@ public class ManagerPanel extends JPanel{
 	private JPanel reportsPanel;
 	private JPanel feedbackPanel;
 	private JPanel contentPanel;
+	private JPanel Profile;
 	
 	//backButton (for each panel)
 	private JButton btnBackStaff;
@@ -50,9 +58,11 @@ public class ManagerPanel extends JPanel{
 	private JButton btnReports;
 	private JButton btnFeedback;
 	private JButton btnLogout;
+	private JButton btnProfile;
 	
 	private ImageIcon menuImage;
 	private JLabel menuImageLabel;
+	
 	
 	
 	
@@ -118,35 +128,44 @@ public class ManagerPanel extends JPanel{
 		
 		
 		btnViewStaff = new JButton("View Staff");
-		btnViewStaff.setLocation(20, 20);
+		btnViewStaff.setLocation(20, 350);
 		btnViewStaff.setSize(110, 50);
-		btnViewStaff.setBackground(Color.cyan);
+		btnViewStaff.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnViewStaff);
 		
 		btnPrice = new JButton("Set Prices");
 		btnPrice.setLocation(20, 90);
 		btnPrice.setSize(110, 50);
-		btnPrice.setBackground(Color.cyan);
+		btnPrice.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnPrice);
 
-		
-		btnReports = new JButton("Analyzes Reports");
+		btnReports = new JButton("<html><center>Analyzes<br>Reports</center></html>");
 		btnReports.setLocation(20, 160);
-		btnReports.setSize(110, 50);
-		btnReports.setBackground(Color.cyan);
+		btnReports.setSize(110, 60);  // ⬅ just increase height for 2 lines
+		btnReports.setFont(new Font("Serif", Font.BOLD, 12));
+		btnReports.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnReports);
 		
-		btnFeedback = new JButton("Feedback & comments");
+		
+		btnFeedback = new JButton("<html><center>Feedback<br>&<br>comments</center><html>");
 		btnFeedback.setLocation(20, 230);
 		btnFeedback.setSize(110, 110);
-		btnFeedback.setBackground(Color.cyan);
+		btnFeedback.setFont(new Font("Serif", Font.BOLD, 14));
+		btnFeedback.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnFeedback);
 		
 		btnLogout = new JButton("Logout");
 		btnLogout.setLocation(20, 420);
 		btnLogout.setSize(110, 50);
-		btnLogout.setBackground(Color.red);
+		btnLogout.setBackground(BUTTON_COLOR);
 		menuPanel.add(btnLogout);
+		
+		btnProfile = new JButton("Profile");
+		btnProfile.setBounds(20, 30,110,50);
+		btnProfile.setBackground(BUTTON_COLOR);
+		
+		menuPanel.add(btnProfile);
+		
 		
 		// ----------------------------------------- Logout --------------------------------------------------------------------
 		btnLogout.addActionListener(e -> {
@@ -164,214 +183,506 @@ public class ManagerPanel extends JPanel{
 		    }
 		});
 		
+		// ----------------------------------------- Profile  --------------------------------------------------------------------
+	
+		// ----------------------------------------- Profile Panel --------------------------------------------------------------------
+		Profile = new JPanel();
+		Profile.setLayout(null);
+		Profile.setBackground(BG);
+
+		// === Gradient Header Banner ===
+		JPanel profileHeader = new JPanel() {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        super.paintComponent(g);
+		        Graphics2D g2 = (Graphics2D) g;
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        GradientPaint gp = new GradientPaint(0, 0, PRIMARY, getWidth(), 0, LIGHT);
+		        g2.setPaint(gp);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+		    }
+		};
+		profileHeader.setLayout(null);
+		profileHeader.setBounds(20, 20, 560, 80);
+		profileHeader.setOpaque(false);
+		Profile.add(profileHeader);
+
+		JLabel profileIcon = new JLabel("👤");
+		profileIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 32));
+		profileIcon.setBounds(16, 12, 50, 50);
+		profileHeader.add(profileIcon);
+
+		JLabel profileHeaderTitle = new JLabel("Manager Profile");
+		profileHeaderTitle.setFont(new Font("Georgia", Font.BOLD, 22));
+		profileHeaderTitle.setForeground(Color.WHITE);
+		profileHeaderTitle.setBounds(65, 10, 300, 32);
+		profileHeader.add(profileHeaderTitle);
+
+		JLabel profileHeaderSub = new JLabel("Your account information");
+		profileHeaderSub.setFont(new Font("Georgia", Font.ITALIC, 13));
+		profileHeaderSub.setForeground(LIGHT);
+		profileHeaderSub.setBounds(65, 44, 300, 22);
+		profileHeader.add(profileHeaderSub);
+
+		// === Profile Card ===
+		JPanel profileCard = new JPanel(null) {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        Graphics2D g2 = (Graphics2D) g.create();
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        g2.setColor(Color.WHITE);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+		        g2.setColor(BORDER);
+		        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+		        g2.dispose();
+		    }
+		};
+		profileCard.setOpaque(false);
+		profileCard.setBounds(20, 120, 560, 530);
+		Profile.add(profileCard);
+
+		// === Load Images ===
+		ImageIcon img1 = new ImageIcon("src/Images/cute.jpg");
+		ImageIcon img2 = new ImageIcon("src/Images/just incase u need it.jpg");
+		Image scaled1 = img1.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
+		Image scaled2 = img2.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
+
+		// === Circular-looking picture label ===
+		JLabel picLabel = new JLabel(new ImageIcon(scaled1));
+		picLabel.setBounds(200, 30, 150, 150);
+		picLabel.setBorder(BorderFactory.createLineBorder(PRIMARY, 3));
+		profileCard.add(picLabel);
+
+		// === Manager Name under picture ===
+		JLabel lblManagerName = new JLabel(Manager.GetName(), SwingConstants.CENTER);
+		lblManagerName.setFont(new Font("Georgia", Font.BOLD, 20));
+		lblManagerName.setForeground(PRIMARY);
+		lblManagerName.setBounds(100, 190, 360, 30);
+		profileCard.add(lblManagerName);
+
+		JLabel lblManagerRole = new JLabel(Manager.GetRole(), SwingConstants.CENTER);
+		lblManagerRole.setFont(new Font("Georgia", Font.ITALIC, 14));
+		lblManagerRole.setForeground(Color.GRAY);
+		lblManagerRole.setBounds(100, 220, 360, 24);
+		profileCard.add(lblManagerRole);
+
+		// === Divider ===
+		JSeparator profileDivider = new JSeparator();
+		profileDivider.setBounds(30, 258, 500, 2);
+		profileDivider.setForeground(BORDER);
+		profileCard.add(profileDivider);
+
+		// === Info Rows ===
+		String[] infoIcons  = {"🪪", "📧", "📞"};
+		String[] infoLabels = {"ID", "Email", "Contact"};
+		String[] infoValues = {
+		    String.valueOf(Manager.GetId()),
+		    Manager.GetEmail(),
+		    Manager.GetContact()
+		};
+
+		for (int i = 0; i < 3; i++) {
+		    int y = 275 + i * 60;
+
+		    JPanel rowStripe = new JPanel() {
+		        @Override protected void paintComponent(Graphics g) {
+		            g.setColor(STRIPE);
+		            ((Graphics2D)g).setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		            ((Graphics2D)g).fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+		        }
+		    };
+		    rowStripe.setLayout(null);
+		    rowStripe.setOpaque(false);
+		    rowStripe.setBounds(20, y, 520, 44);
+		    profileCard.add(rowStripe);
+
+		    JLabel iconLbl = new JLabel(infoIcons[i]);
+		    iconLbl.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+		    iconLbl.setBounds(10, 10, 30, 24);
+		    rowStripe.add(iconLbl);
+
+		    JLabel keyLbl = new JLabel(infoLabels[i] + ":");
+		    keyLbl.setFont(new Font("Georgia", Font.BOLD, 14));
+		    keyLbl.setForeground(PRIMARY);
+		    keyLbl.setBounds(45, 10, 100, 24);
+		    rowStripe.add(keyLbl);
+
+		    JLabel valLbl = new JLabel(infoValues[i]);
+		    valLbl.setFont(new Font("Georgia", Font.PLAIN, 14));
+		    valLbl.setForeground(Color.DARK_GRAY);
+		    valLbl.setBounds(160, 10, 340, 24);
+		    rowStripe.add(valLbl);
+		}
+
+		// === Switch Picture Button ===
+		boolean[] showingFirst = {true};
+
+		JButton btnSwitch = new JButton("🔄  Switch Picture") {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        Graphics2D g2 = (Graphics2D) g.create();
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        GradientPaint gp = new GradientPaint(0, 0, PRIMARY, getWidth(), 0, LIGHT);
+		        g2.setPaint(gp);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+		        g2.dispose();
+		        super.paintComponent(g);
+		    }
+		};
+		btnSwitch.setBounds(175, 460, 200, 44);
+		btnSwitch.setFont(new Font("Georgia", Font.BOLD, 14));
+		btnSwitch.setForeground(Color.WHITE);
+		btnSwitch.setContentAreaFilled(false);
+		btnSwitch.setBorderPainted(false);
+		btnSwitch.setFocusPainted(false);
+		btnSwitch.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		profileCard.add(btnSwitch);
+
+		// === Switch Logic ===
+		btnSwitch.addActionListener(e -> {
+		    if (showingFirst[0]) {
+		        picLabel.setIcon(new ImageIcon(scaled2));
+		    } else {
+		        picLabel.setIcon(new ImageIcon(scaled1));
+		    }
+		    showingFirst[0] = !showingFirst[0];
+		});
+		
+		
+		
+		
+		
+		
+		
 		
 		
 		// -----------------------------------------Set Prices Panel--------------------------------------------------------------------
-		setPrices_panel = new JPanel();               //Panel
+		
+		setPrices_panel = new JPanel();
 		setPrices_panel.setLayout(null);
-		setPrices_panel.setLocation(400, 190);
-		setPrices_panel.setSize(400, 1000 );
 		setPrices_panel.setName("Set Price Panel");
-		setPrices_panel.setBackground(BACKGROUND_COLOR);
-		
-		JPanel normalContent = new JPanel();
-		normalContent.setLayout(null);
-		normalContent.setBounds(20, 170, 600, 400);  // below the tabs
-		normalContent.setBackground(BACKGROUND_COLOR);
-		setPrices_panel.add(normalContent);
-
-		JPanel majorContent = new JPanel();
-		majorContent.setLayout(null);
-		majorContent.setBounds(20, 170, 600, 400);  // same position
-		majorContent.setBackground(BACKGROUND_COLOR);
-		majorContent.setVisible(false);  // hidden by default
-		setPrices_panel.add(majorContent);
-		
-		
-		
-		//label
-		JLabel PricesTittle = new JLabel("Set Services Prices");
-		PricesTittle.setFont(Tittle_Font);
-		PricesTittle.setBounds(10,20,250,30);
-		setPrices_panel.add(PricesTittle);
-		                        
-		                                                       // Normal & Major tab
-		
-		JLabel tabNormal = new JLabel("Normal Service",SwingConstants.CENTER);
-		tabNormal.setBounds(20, 130, 150, 35);
+		setPrices_panel.setBackground(BG);
+		 
+		// === Gradient Header Banner ===
+		JPanel headerBanner = new JPanel() {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        super.paintComponent(g);
+		        Graphics2D g2 = (Graphics2D) g;
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        GradientPaint gp = new GradientPaint(0, 0, PRIMARY, getWidth(), 0, LIGHT);
+		        g2.setPaint(gp);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+		    }
+		};
+		headerBanner.setLayout(null);
+		headerBanner.setBounds(20, 20, 560, 80);
+		headerBanner.setOpaque(false);
+		setPrices_panel.add(headerBanner);
+		 
+		JLabel iconLabel = new JLabel("💰");
+		iconLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 32));
+		iconLabel.setBounds(16, 12, 50, 50);
+		headerBanner.add(iconLabel);
+		 
+		JLabel PricesTittle = new JLabel("Service Price Management");
+		PricesTittle.setFont(new Font("Georgia", Font.BOLD, 22));
+		PricesTittle.setForeground(Color.WHITE);
+		PricesTittle.setBounds(65, 10, 400, 32);
+		headerBanner.add(PricesTittle);
+		 
+		JLabel subTitle = new JLabel("Configure pricing for all service categories");
+		subTitle.setFont(new Font("Georgia", Font.ITALIC, 13));
+		subTitle.setForeground(LIGHT);
+		subTitle.setBounds(65, 44, 400, 22);
+		headerBanner.add(subTitle);
+		 
+		// === Tab Bar ===
+		JPanel tabBar = new JPanel(null);
+		tabBar.setBounds(20, 115, 560, 44);
+		tabBar.setBackground(STRIPE);
+		tabBar.setBorder(BorderFactory.createLineBorder(BORDER, 1));
+		setPrices_panel.add(tabBar);
+		 
+		JLabel tabNormal = new JLabel("💎 Normal Service", SwingConstants.CENTER);
+		tabNormal.setBounds(0, 0, 280, 44);
+		tabNormal.setFont(new Font("Georgia", Font.BOLD, 14));
 		tabNormal.setOpaque(true);
-		tabNormal.setBackground(colour);
+		tabNormal.setBackground(PRIMARY);
+		tabNormal.setForeground(Color.WHITE);
 		tabNormal.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		setPrices_panel.add(tabNormal);
-		
-		JLabel tabMajor = new JLabel("Major Service", SwingConstants.CENTER);
-		tabMajor.setBounds(175, 130, 150, 35);
+		tabBar.add(tabNormal);
+		 
+		JLabel tabMajor = new JLabel(" 🏎️ Major Service", SwingConstants.CENTER);
+		tabMajor.setBounds(280, 0, 280, 44);
+		tabMajor.setFont(new Font("Georgia", Font.BOLD, 14));
 		tabMajor.setOpaque(true);
-		tabMajor.setBackground(Color.LIGHT_GRAY);  // inactive color
+		tabMajor.setBackground(STRIPE);
+		tabMajor.setForeground(PRIMARY);
 		tabMajor.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		setPrices_panel.add(tabMajor);
-		
+		tabBar.add(tabMajor);
+		 
+		// Normal Card
+		JPanel normalContent = new JPanel(null) {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        Graphics2D g2 = (Graphics2D) g.create();
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        g2.setColor(Color.WHITE);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+		        g2.setColor(BORDER);
+		        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+		        g2.dispose();
+		    }
+		};
+		normalContent.setOpaque(false);
+		normalContent.setBounds(20, 170, 560, 200);
+		setPrices_panel.add(normalContent);
+		 
+		// Major Card
+		JPanel majorContent = new JPanel(null) {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        Graphics2D g2 = (Graphics2D) g.create();
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        g2.setColor(Color.WHITE);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+		        g2.setColor(BORDER);
+		        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+		        g2.dispose();
+		    }
+		};
+		majorContent.setOpaque(false);
+		majorContent.setBounds(20, 170, 560, 200);
+		majorContent.setVisible(false);
+		setPrices_panel.add(majorContent);
+		 
+		// === Row helper styling ===
+		Color labelColor = PRIMARY;
+		Color rmColor    = PRIMARY;
+		Font  labelFont  = new Font("Georgia", Font.BOLD, 14);
+		Font  fieldFont  = new Font("Consolas", Font.PLAIN, 14);
+		 
+		// Normal Services rows
+		String[] normalLabels = {"Oil Change", "Wheel Alignment", "Brake Service"};
+		JTextField tfOilChange       = new JTextField();
+		JTextField tfWheelAlignment  = new JTextField();
+		JTextField tfBrakeService    = new JTextField();
+		JTextField[] normalFields    = {tfOilChange, tfWheelAlignment, tfBrakeService};
+		String[] normalIcons         = {"🛢", "🔄", "🛑"};
+		 
+		for (int i = 0; i < 3; i++) {
+		    int y = 22 + i * 55;
+		 
+		    JPanel rowStripe = new JPanel() {
+		        @Override protected void paintComponent(Graphics g) {
+		            g.setColor(STRIPE);
+		            g.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+		        }
+		    };
+		    rowStripe.setLayout(null);
+		    rowStripe.setOpaque(false);
+		    rowStripe.setBounds(12, y, 534, 44);
+		    normalContent.add(rowStripe);
+		 
+		    JLabel icon = new JLabel(normalIcons[i]);
+		    icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+		    icon.setBounds(8, 10, 30, 24);
+		    rowStripe.add(icon);
+		 
+		    JLabel lbl = new JLabel(normalLabels[i]);
+		    lbl.setFont(labelFont);
+		    lbl.setForeground(labelColor);
+		    lbl.setBounds(42, 10, 180, 24);
+		    rowStripe.add(lbl);
+		 
+		    JLabel rm = new JLabel("RM");
+		    rm.setFont(new Font("Georgia", Font.BOLD, 13));
+		    rm.setForeground(rmColor);
+		    rm.setBounds(318, 10, 30, 24);
+		    rowStripe.add(rm);
+		 
+		    normalFields[i].setFont(fieldFont);
+		    normalFields[i].setBounds(350, 8, 160, 28);
+		    normalFields[i].setBorder(BorderFactory.createCompoundBorder(
+		        BorderFactory.createLineBorder(BORDER, 1),
+		        BorderFactory.createEmptyBorder(2, 8, 2, 8)));
+		    normalFields[i].setBackground(Color.WHITE);
+		    rowStripe.add(normalFields[i]);
+		}
+		 
+		// Major Services rows
+		String[] majorLabels  = {"Engine Repair", "Suspension Adjustment", "Air Conditioning"};
+		JTextField tfEngine          = new JTextField();
+		JTextField tfSuspension      = new JTextField();
+		JTextField tfAirConditioning = new JTextField();
+		JTextField[] majorFields     = {tfEngine, tfSuspension, tfAirConditioning};
+		String[] majorIcons          = {"🔩", "🚗", "❄️"};
+		 
+		for (int i = 0; i < 3; i++) {
+		    int y = 22 + i * 55;
+		 
+		    JPanel rowStripe = new JPanel() {
+		        @Override protected void paintComponent(Graphics g) {
+		            g.setColor(STRIPE);
+		            g.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+		        }
+		    };
+		    rowStripe.setLayout(null);
+		    rowStripe.setOpaque(false);
+		    rowStripe.setBounds(12, y, 534, 44);
+		    majorContent.add(rowStripe);
+		 
+		    JLabel icon = new JLabel(majorIcons[i]);
+		    icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+		    icon.setBounds(8, 10, 30, 24);
+		    rowStripe.add(icon);
+		 
+		    JLabel lbl = new JLabel(majorLabels[i]);
+		    lbl.setFont(labelFont);
+		    lbl.setForeground(labelColor);
+		    lbl.setBounds(42, 10, 200, 24);
+		    rowStripe.add(lbl);
+		 
+		    JLabel rm = new JLabel("RM");
+		    rm.setFont(new Font("Georgia", Font.BOLD, 13));
+		    rm.setForeground(rmColor);
+		    rm.setBounds(318, 10, 30, 24);
+		    rowStripe.add(rm);
+		 
+		    majorFields[i].setFont(fieldFont);
+		    majorFields[i].setBounds(350, 8, 160, 28);
+		    majorFields[i].setBorder(BorderFactory.createCompoundBorder(
+		        BorderFactory.createLineBorder(BORDER, 1),
+		        BorderFactory.createEmptyBorder(2, 8, 2, 8)));
+		    majorFields[i].setBackground(Color.WHITE);
+		    rowStripe.add(majorFields[i]);
+		}
+		 
+		// === Tab Switch Logic ===
 		tabNormal.addMouseListener(new java.awt.event.MouseAdapter() {
 		    public void mouseClicked(java.awt.event.MouseEvent e) {
 		        normalContent.setVisible(true);
 		        majorContent.setVisible(false);
-		        tabNormal.setBackground(Color.CYAN);    // active
-		        tabMajor.setBackground(Color.LIGHT_GRAY); // inactive
+		        tabNormal.setBackground(PRIMARY);
+		        tabNormal.setForeground(Color.WHITE);
+		        tabMajor.setBackground(STRIPE);
+		        tabMajor.setForeground(PRIMARY);
 		    }
 		});
-		
 		tabMajor.addMouseListener(new java.awt.event.MouseAdapter() {
 		    public void mouseClicked(java.awt.event.MouseEvent e) {
 		        majorContent.setVisible(true);
 		        normalContent.setVisible(false);
-		        tabMajor.setBackground(Color.CYAN);     // active
-		        tabNormal.setBackground(Color.LIGHT_GRAY); // inactive
+		        tabMajor.setBackground(PRIMARY);
+		        tabMajor.setForeground(Color.WHITE);
+		        tabNormal.setBackground(STRIPE);
+		        tabNormal.setForeground(PRIMARY);
 		    }
 		});
-		
-		
-		                                          //(Normal Services) 
-		
-		JLabel lblOilChange = new JLabel("Oil Change");   
-		JLabel lblWheelAlignment = new JLabel("Wheel Alignment");
-		JLabel lblBrakeService = new JLabel("Brake Service");
-		
-		lblOilChange.setBounds(20,20,150,30);
-		lblWheelAlignment.setBounds(20,60,150,30);
-		lblBrakeService.setBounds(20,100,150,30);
-		
-		normalContent.add(lblOilChange);
-		normalContent.add(lblWheelAlignment);
-		normalContent.add(lblBrakeService);
-		
-		JTextField tfOilChange = new JTextField();
-		JTextField tfWheelAlignment = new JTextField();
-		JTextField tfBrakeService = new JTextField();
-		
-		tfOilChange.setBounds(220, 20, 120, 30);
-		tfWheelAlignment.setBounds(220, 60, 120, 30);
-		tfBrakeService.setBounds(220, 100, 120, 30);
-		
-		normalContent.add(tfOilChange);
-		normalContent.add(tfWheelAlignment);
-		normalContent.add(tfBrakeService);
-		
+		 
+		// === Divider ===
+		JSeparator divider = new JSeparator();
+		divider.setBounds(20, 385, 560, 2);
+		divider.setForeground(BORDER);
+		setPrices_panel.add(divider);
+		 
+		// === Load Prices Runnable ===
+		Runnable loadPrices = () -> {
+		    try {
+		        Service service = FileManager.readLastService();
+		        if (service == null) return;
+		        tfOilChange.setText(String.valueOf(service.getOilChange()));
+		        tfWheelAlignment.setText(String.valueOf(service.getWheelAlignment()));
+		        tfBrakeService.setText(String.valueOf(service.getBrakeService()));
+		        tfEngine.setText(String.valueOf(service.getengineRepair()));
+		        tfSuspension.setText(String.valueOf(service.getSuspensionAdjustment()));
+		        tfAirConditioning.setText(String.valueOf(service.getAirConditioning()));
+		    } catch (Exception ex) {
+		        JOptionPane.showMessageDialog(null, "Failed to reload prices.", "Error", JOptionPane.ERROR_MESSAGE);
+		    }
+		};
+		 
+		// === Save Button (styled) ===
+		JButton btnSaveNormal = new JButton("💾  Save Prices") {
+		    @Override protected void paintComponent(Graphics g) {
+		        Graphics2D g2 = (Graphics2D) g.create();
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        GradientPaint gp = new GradientPaint(0, 0, PRIMARY, getWidth(), 0, LIGHT);
+		        g2.setPaint(gp);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+		        g2.dispose();
+		        super.paintComponent(g);
+		    }
+		};
+		btnSaveNormal.setBounds(20, 400, 160, 44);
+		btnSaveNormal.setFont(new Font("Georgia", Font.BOLD, 14));
+		btnSaveNormal.setForeground(Color.WHITE);
+		btnSaveNormal.setContentAreaFilled(false);
+		btnSaveNormal.setBorderPainted(false);
+		btnSaveNormal.setFocusPainted(false);
+		btnSaveNormal.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		btnSaveNormal.addActionListener(e -> {
+		    try {
+		        Service service = FileManager.readLastService();
+		        service.setOilChange(Double.parseDouble(tfOilChange.getText()));
+		        service.setWheelAlignment(Double.parseDouble(tfWheelAlignment.getText()));
+		        service.setBrakeService(Double.parseDouble(tfBrakeService.getText()));
+		        service.setengineRepair(Double.parseDouble(tfEngine.getText()));
+		        service.setSuspensionAdjustment(Double.parseDouble(tfSuspension.getText()));
+		        service.setAirConditioning(Double.parseDouble(tfAirConditioning.getText()));
+		        FileManager.writeSerives(service);
+		        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
+		        loadPrices.run();
+		    } catch (Exception ex) {
+		        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
+		    }
+		});
+		setPrices_panel.add(btnSaveNormal);
+		 
+		// === Load Button (styled) ===
+		JButton btnLoadNormal = new JButton("📂  Load Prices") {
+		    @Override protected void paintComponent(Graphics g) {
+		        Graphics2D g2 = (Graphics2D) g.create();
+		        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		        g2.setColor(Color.WHITE);
+		        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+		        g2.setColor(PRIMARY);
+		        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+		        g2.dispose();
+		        super.paintComponent(g);
+		    }
+		};
+		btnLoadNormal.setBounds(200, 400, 160, 44);
+		btnLoadNormal.setFont(new Font("Georgia", Font.BOLD, 14));
+		btnLoadNormal.setForeground(PRIMARY);
+		btnLoadNormal.setContentAreaFilled(false);
+		btnLoadNormal.setBorderPainted(false);
+		btnLoadNormal.setFocusPainted(false);
+		btnLoadNormal.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		btnLoadNormal.addActionListener(e -> {
+		    try {
+		        Service service = FileManager.readLastService();
+		        if (service == null) JOptionPane.showMessageDialog(null, "No data found");
+		        tfOilChange.setText(String.valueOf(service.getOilChange()));
+		        tfWheelAlignment.setText(String.valueOf(service.getWheelAlignment()));
+		        tfBrakeService.setText(String.valueOf(service.getBrakeService()));
+		        tfEngine.setText(String.valueOf(service.getengineRepair()));
+		        tfSuspension.setText(String.valueOf(service.getSuspensionAdjustment()));
+		        tfAirConditioning.setText(String.valueOf(service.getAirConditioning()));
+		        JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
+		    } catch (Exception ex) {
+		        JOptionPane.showMessageDialog(null, "Failed to load prices.", "Error", JOptionPane.ERROR_MESSAGE);
+		    }
+		});
+		setPrices_panel.add(btnLoadNormal);
 
 		
-		                                             // (Major Services)
-		
-		JLabel lblEngine = new JLabel("Engine Repair");    
-		JLabel lblSuspension = new JLabel("Suspension Adjustment");
-		JLabel lblAirConditioning = new JLabel("Air Conditioning");
-		
-		
-		lblEngine.setBounds(20, 20, 150, 30);         
-		lblSuspension.setBounds(20, 60, 180, 30);     
-		lblAirConditioning.setBounds(20, 100, 150, 30); 
+	
+	
+		contentPanel.add(Profile, "Profile");
 
-		majorContent.add(lblEngine);
-		majorContent.add(lblSuspension);
-		majorContent.add(lblAirConditioning);
-		
-		JTextField tfEngine = new JTextField();
-		JTextField tfSuspension = new JTextField();
-		JTextField tfAirConditioning = new JTextField();
-
-		tfEngine.setBounds(220, 20, 120, 30);         
-		tfSuspension.setBounds(220, 60, 120, 30);   
-		tfAirConditioning.setBounds(220, 100, 120, 30); 
-		
-		majorContent.add(tfEngine);
-		majorContent.add(tfSuspension);
-		majorContent.add(tfAirConditioning);
-		
-	                                             //Save and Load Button
-	//Save		
-	JButton btnSaveNormal = new JButton("Save Prices");   
-	btnSaveNormal.addActionListener(e -> {
-	    try {
-	        Map<String, Double> existing = FileManager.readPrices();
-	        if (existing == null) existing = new HashMap<>();
-	        existing.put("Oil Change", Double.parseDouble(tfOilChange.getText()));
-	        existing.put("Wheel Alignment", Double.parseDouble(tfWheelAlignment.getText()));
-	        existing.put("Brake Service", Double.parseDouble(tfBrakeService.getText()));
-	        FileManager.writePrices(existing);
-	        pricesMap = existing;
-	        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
-	    }
-	    catch (Exception ex) {
-	        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	    }
-	});
-	
-	JButton btnSaveMajor = new JButton("Save Prices");   
-	btnSaveMajor.addActionListener(e -> {
-	    try {
-	        Map<String, Double> existing = FileManager.readPrices();
-	        if (existing == null) existing = new HashMap<>();
-	        existing.put("Engine Repair", Double.parseDouble(tfEngine.getText()));
-	        existing.put("Suspension Adjustment", Double.parseDouble(tfSuspension.getText()));
-	        existing.put("Air Conditioning", Double.parseDouble(tfAirConditioning.getText()));
-	        FileManager.writePrices(existing);
-	        pricesMap = existing;
-	        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
-	    }
-	    catch (Exception ex) {
-	        JOptionPane.showMessageDialog(null, "Please enter valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	    }
-	});
-	
-	
-	//Load 
-	JButton btnLoadNormal = new JButton("Load Prices");
-	btnLoadNormal.addActionListener(e -> {
-	pricesMap = FileManager.readPrices(); //loads from file
-	if (pricesMap == null) pricesMap = new HashMap<>(); 
-	try {
-	tfOilChange.setText(String.valueOf(pricesMap.getOrDefault("Oil Change", 0.0)));
-	tfWheelAlignment.setText(String.valueOf(pricesMap.getOrDefault("Wheel Alignment", 0.0)));
-	tfBrakeService.setText(String.valueOf(pricesMap.getOrDefault("Brake Service", 0.0)));
-	JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
-	}
-	catch (Exception ex) 
-	{
-	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	}
-	});
-	
-	JButton btnLoadMajor = new JButton("Load Prices");
-	btnLoadMajor.addActionListener(e -> {
-	pricesMap = FileManager.readPrices(); //loads from file
-	if (pricesMap == null) pricesMap = new HashMap<>(); 
-	try {
-	tfEngine.setText(String.valueOf(pricesMap.getOrDefault("Engine Repair", 0.0)));
-	tfSuspension.setText(String.valueOf(pricesMap.getOrDefault("Suspension Adjustment", 0.0)));
-	tfAirConditioning.setText(String.valueOf(pricesMap.getOrDefault("Air Conditioning", 0.0)));
-	JOptionPane.showMessageDialog(null, "Prices Loaded!", "Success", 1);
-	}
-	catch (Exception ex) 
-	{
-	JOptionPane.showMessageDialog(null,"Please enter a valid numbers only.", "Error", JOptionPane.ERROR_MESSAGE);
-	}
-	});
-	
-	
-	
-	btnSaveNormal.setBounds(20, 220, 130, 40);
-	btnLoadNormal.setBounds(170, 220, 130, 40);
-	
-	btnSaveMajor.setBounds(20, 220, 130, 40);
-	btnLoadMajor.setBounds(170, 220, 130, 40);
-	
-	normalContent.add(btnSaveNormal);
-	normalContent.add(btnLoadNormal);
-
-	majorContent.add(btnSaveMajor);
-	majorContent.add(btnLoadMajor);
-		
-	
-	
-		
+		btnProfile.addActionListener(e -> contentLayout.show(contentPanel, "Profile"));
 		
 		
 		
@@ -537,24 +848,20 @@ public class ManagerPanel extends JPanel{
 	        String contact = tfContact.getText().trim();
 	        int roleIdx    = cbRole.getSelectedIndex();
 
-	        
-	       
 	        // Basic validation
-	        if (name.isEmpty() || email.isEmpty() || pass.isEmpty() || contact.isEmpty()) {
-	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
-	            return;
-	        }
 
+	    	if (!FileManager.checkValidName(name)) {return;}
+			else if (!FileManager.checkValidEmail(email)) {return;}
+			else if (!FileManager.checkValidContact(contact)) {return;}
+			else if (!FileManager.checkRepeatingEmail(email)) {return;}
+	        
+			
 	        int newId = FileManager.getUserNextID();
 	        User newUser = switch (roleIdx) {
-	            case 0  -> new Manager(newId, name, contact, User.Manager, email, pass);
-	            case 1  -> new CounterStaff(newId, name, contact, User.CounterStaff, email, pass);
-	            default -> new Technician(newId, name, contact, User.Technician, email, pass);
+	            case 0  -> new Manager(newId, name, contact, email, pass);
+	            case 1  -> new CounterStaff(newId, name, contact, email, pass);
+	            default -> new Technician(newId, name, contact, email, pass);
 	        };
-	        
-	        
-	        
-	        
 	        
 	        FileManager.writeUser(newUser);                   // ⬅ FileManager
 	        JOptionPane.showMessageDialog(dlg, "Staff added!", "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -626,11 +933,12 @@ public class ManagerPanel extends JPanel{
 	        String contact = tfContact.getText().trim();
 	        String pass    = new String(tfPass.getPassword()).trim();
 
-	        if (name.isEmpty() || email.isEmpty() || contact.isEmpty()) {
-	            JOptionPane.showMessageDialog(dlg, "Please fill in all fields.", "Error", JOptionPane.ERROR_MESSAGE);
-	            return;
-	        }
-
+	    	if (!FileManager.checkValidName(name)) {return;}
+			else if (!FileManager.checkValidEmail(email)) {return;}
+			else if (!FileManager.checkValidContact(contact)) {return;}
+			else if (!FileManager.checkRepeatingEmailOtherThanUser(u,email)) {return;}
+	        
+			else {
 	        u.SetName(name);
 	        u.SetEmail(email);
 	        u.SetContact(contact);
@@ -640,6 +948,7 @@ public class ManagerPanel extends JPanel{
 	        JOptionPane.showMessageDialog(dlg, "Updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
 	        refreshTable.run();
 	        dlg.dispose();
+			}
 	    });
 
 	    btnCancel.addActionListener(ev -> dlg.dispose());
@@ -867,12 +1176,20 @@ public class ManagerPanel extends JPanel{
 	    List<User> users               = FileManager.readUsers();              // ⬅ FileManager
 	    List<Appointment> appointments = FileManager.readAppointments();       // ⬅ FileManager
 	    List<Payment> payments         = FileManager.readPayments();           // ⬅ FileManager
-	    Map<String, Double> prices     = FileManager.readPrices();             // ⬅ FileManager
+	    Service prices  = FileManager.readLastService();             // ⬅ FileManager
 
 	    if (users == null) users = new ArrayList<>();                    //
 	    if (appointments == null) appointments = new ArrayList<>();
 	    if (payments == null) payments = new ArrayList<>();
-	    if (prices == null) prices = new HashMap<>();
+	 // REPLACE with this ✅
+	    if (prices != null) {
+	        priceModel.addRow(new Object[]{"Oil Change",            FileManager.formatPrice(prices.getOilChange())});
+	        priceModel.addRow(new Object[]{"Wheel Alignment",       FileManager.formatPrice(prices.getWheelAlignment())});
+	        priceModel.addRow(new Object[]{"Brake Service",         FileManager.formatPrice(prices.getBrakeService())});
+	        priceModel.addRow(new Object[]{"Engine Repair",         FileManager.formatPrice(prices.getengineRepair())});
+	        priceModel.addRow(new Object[]{"Suspension Adjustment", FileManager.formatPrice(prices.getSuspensionAdjustment())});
+	        priceModel.addRow(new Object[]{"Air Conditioning",      FileManager.formatPrice(prices.getAirConditioning())});
+	    };
 
 	    // ── Summary Cards ──
 	    long totalStaff = users.stream().filter(u -> u.GetRoleIndex() != User.Customer).count();
@@ -926,16 +1243,22 @@ public class ManagerPanel extends JPanel{
 
 	    // ── Prices Breakdown ──
 	    priceModel.setRowCount(0);
-	    for (Map.Entry<String, Double> entry : prices.entrySet()) {
-	        priceModel.addRow(new Object[]{
-	            entry.getKey(), FileManager.formatPrice(entry.getValue())      // ⬅ FileManager
-	        });
-	    }
+	    if (prices != null) {
+	        priceModel.addRow(new Object[]{"Oil Change",            FileManager.formatPrice(prices.getOilChange())});
+	        priceModel.addRow(new Object[]{"Wheel Alignment",       FileManager.formatPrice(prices.getWheelAlignment())});
+	        priceModel.addRow(new Object[]{"Brake Service",         FileManager.formatPrice(prices.getBrakeService())});
+	        priceModel.addRow(new Object[]{"Engine Repair",         FileManager.formatPrice(prices.getengineRepair())});
+	        priceModel.addRow(new Object[]{"Suspension Adjustment", FileManager.formatPrice(prices.getSuspensionAdjustment())});
+	        priceModel.addRow(new Object[]{"Air Conditioning",      FileManager.formatPrice(prices.getAirConditioning())});
+	    
+	    };
 	};
 
 	refreshReports.run(); // load on start
-	btnRefresh.addActionListener(e -> refreshReports.run());
-	
+	btnRefresh.addActionListener(e -> {
+		refreshReports.run();
+		JOptionPane.showMessageDialog(null, "Refresh Successfully!", "SUCCESS",  JOptionPane.INFORMATION_MESSAGE);	
+	}); 
 	
 	
 	
@@ -1107,7 +1430,12 @@ public class ManagerPanel extends JPanel{
 
 	refreshFeedback.run();
 	feedbackRoleFilter.addActionListener(e -> refreshFeedback.run());
-	btnFeedbackRefresh.addActionListener(e -> refreshFeedback.run());
+	btnFeedbackRefresh.addActionListener(e -> {
+		refreshFeedback.run();
+		JOptionPane.showMessageDialog(null, "Refresh Successfully!", "SUCCESS", JOptionPane.INFORMATION_MESSAGE);
+	
+		
+	});
 	
 	
 		
@@ -1118,10 +1446,15 @@ public class ManagerPanel extends JPanel{
 		contentPanel.add(staffPanel,      "Staff");
 		contentPanel.add(reportsPanel,    "Reports");
 		contentPanel.add(feedbackPanel,   "Feedback");
-		contentLayout.show(contentPanel, "Staff");
+		contentPanel.add(Profile, "Profile");
+		contentLayout.show(contentPanel, "Profile");
 	
 		btnViewStaff.addActionListener(e -> contentLayout.show(contentPanel, "Staff"));
-		btnPrice.addActionListener(e -> contentLayout.show(contentPanel, "Prices"));
+		btnPrice.addActionListener(e -> {
+			contentLayout.show(contentPanel, "Prices");
+			loadPrices.run();
+		
+		});
 		btnReports.addActionListener(e -> contentLayout.show(contentPanel, "Reports"));
 		btnFeedback.addActionListener(e -> contentLayout.show(contentPanel, "Feedback"));
 		// etc.
