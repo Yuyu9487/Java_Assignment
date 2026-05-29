@@ -15,10 +15,7 @@ public class Manager extends User{
 				", role: " + GetRole() + ", email: " + email;
 	}
 	
-	public void editCounterStaff(CounterStaff c ) {
-		FileManager.editUser(c);
-	}
-	
+
 	// ── Manage Staff ──
     public void createStaff(User staff) {
         FileManager.writeUser(staff);        // ⬅ FileManager
