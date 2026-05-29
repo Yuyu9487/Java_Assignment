@@ -1264,10 +1264,34 @@ public class ManagerPanel extends JPanel{
 	
 
 	// ----------------------------------------- Feedback Panel -----------------------------------------
-	feedbackPanel = new JPanel();
+	feedbackPanel = new JPanel() {
+	    @Override
+	    protected void paintComponent(Graphics g) {   // -- import java.awt covers every library of animation
+	        super.paintComponent(g);
+	        Graphics2D g2 = (Graphics2D) g;
+	        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+	        // ── gradient background ──
+	        GradientPaint gp = new GradientPaint(
+	            0, 0,          new Color(240, 248, 255),   // top = alice blue
+	            0, getHeight(), new Color(210, 228, 245)   // bottom = soft blue
+	        );
+	        g2.setPaint(gp);
+	        g2.fillRect(0, 0, getWidth(), getHeight());
+
+	        // ── decorative circles ──
+	        g2.setColor(new Color(173, 216, 230, 60)); // light blue transparent
+	        g2.fillOval(-50, -50, 300, 300);           // top left circle
+
+	        g2.setColor(new Color(70, 130, 180, 40));  // steel blue transparent
+	        g2.fillOval(getWidth() - 200, getHeight() - 200, 350, 350); // bottom right circle
+
+	        g2.setColor(new Color(173, 216, 230, 30));
+	        g2.fillOval(getWidth() / 2, 50, 200, 200); // middle top circle
+	    }
+	};
 	feedbackPanel.setLayout(null);
-	feedbackPanel.setSize(WIDTH,HEIGHT);
-	feedbackPanel.setBackground(BACKGROUND_COLOR);
+	feedbackPanel.setSize(WIDTH, HEIGHT);
 	
 	JLabel feedbackTitle = new JLabel("Feedback & Comments");
 	feedbackTitle.setFont(Tittle_Font);
@@ -1292,28 +1316,127 @@ public class ManagerPanel extends JPanel{
 	lblAllComments.setBounds(20, 108, 200, 26);
 	feedbackPanel.add(lblAllComments);
 
-	String[] feedbackCols = {"Staff Name", "Role", "Customer", "Rating", "Comment"};
-	DefaultTableModel feedbackTableModel = new DefaultTableModel(feedbackCols, 0) {
+	String[] commentsCols = {"Staff Name", "Role", "Customer", "Rating", "Comment"};
+	DefaultTableModel CommentTableModel = new DefaultTableModel(commentsCols, 0) {
 	    public boolean isCellEditable(int r, int c) { return false; }
 	};
+	
+//---------------------------------------------  Feedback Scroll -------------------------------------------------------
+	
+	
+	//-------------------- Design ------------------------------------
+	JPanel feedbackHeader = new JPanel() {
+	    @Override
+	    protected void paintComponent(Graphics g) {
+	        super.paintComponent(g);
+	        Graphics2D g2 = (Graphics2D) g;
+	        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+	        GradientPaint gp = new GradientPaint(0, 0, PRIMARY, getWidth(), 0, LIGHT);
+	        g2.setPaint(gp);
+	        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+	    }
+	};
+	
+	feedbackHeader.setLayout(null);
+	feedbackHeader.setBounds(750, 40, 500, 80);
+	feedbackHeader.setOpaque(true);  //Opaque
+	feedbackPanel.add(feedbackHeader);
+	
+	JLabel feedbackHeaderIcon = new JLabel("🔧");
+	feedbackHeaderIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 32));
+	feedbackHeaderIcon.setBounds(16, 12, 50, 50);
+	feedbackHeader.add(feedbackHeaderIcon);
 
-	JTable feedbackTable = new JTable(feedbackTableModel);
-	feedbackTable.setFont(new Font("Serif", Font.PLAIN, 14));
-	feedbackTable.setRowHeight(28);
-	feedbackTable.getTableHeader().setFont(new Font("Trebuchet MS", Font.BOLD, 14));
-	feedbackTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-	feedbackTable.setBackground(Color.WHITE);
-	feedbackTable.setGridColor(new Color(200, 220, 240));
-	feedbackTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-	feedbackTable.getColumnModel().getColumn(0).setPreferredWidth(130);
-	feedbackTable.getColumnModel().getColumn(1).setPreferredWidth(110);
-	feedbackTable.getColumnModel().getColumn(2).setPreferredWidth(110);
-	feedbackTable.getColumnModel().getColumn(3).setPreferredWidth(70);
-	feedbackTable.getColumnModel().getColumn(4).setPreferredWidth(390);
+	JLabel feedbackHeaderTitle = new JLabel("Technician Feedbacks");
+	feedbackHeaderTitle.setFont(new Font("Georgia", Font.BOLD, 20));
+	feedbackHeaderTitle.setForeground(Color.WHITE);
+	feedbackHeaderTitle.setBounds(65, 10, 350, 32);
+	feedbackHeader.add(feedbackHeaderTitle);
 
-	JScrollPane feedbackScroll = new JScrollPane(feedbackTable);
-	feedbackScroll.setBounds(20, 138, 950, 220);
-	feedbackPanel.add(feedbackScroll);
+	JLabel feedbackHeaderSub = new JLabel("Feedback submitted by technicians");
+	feedbackHeaderSub.setFont(new Font("Georgia", Font.ITALIC, 13));
+	feedbackHeaderSub.setForeground(LIGHT);
+	feedbackHeaderSub.setBounds(65, 44, 350, 22);
+	feedbackHeader.add(feedbackHeaderSub);
+	
+	// --------------------------- Real Code (Table Setup) --------------------------
+	String[] FeedbackCols = {"Staff Name", "Role", "Appointment_ID" , "technician", "feedback"};
+	DefaultTableModel FeedbackTableModel = new DefaultTableModel(FeedbackCols,0) {
+		public boolean isCellEditable(int r, int c) { return false;}
+	};
+	
+	JTable FeedbackTable = new JTable(FeedbackTableModel);
+	FeedbackTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	FeedbackTable.setRowHeight(28);
+	FeedbackTable.getTableHeader().setFont(new Font("Trebuchet MS", Font.BOLD, 14));
+	FeedbackTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+	FeedbackTable.setBackground(Color.WHITE);
+	FeedbackTable.setGridColor(new Color(200, 220, 240));
+	FeedbackTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+	FeedbackTable.getColumnModel().getColumn(0).setPreferredWidth(130);
+	FeedbackTable.getColumnModel().getColumn(1).setPreferredWidth(110);
+	FeedbackTable.getColumnModel().getColumn(2).setPreferredWidth(110);
+	FeedbackTable.getColumnModel().getColumn(3).setPreferredWidth(70);
+	FeedbackTable.getColumnModel().getColumn(4).setPreferredWidth(390);
+	
+	JScrollPane FeedbackScroll = new JScrollPane(FeedbackTable);
+	FeedbackScroll.setBounds(750,138, 500,464);
+	feedbackPanel.add(FeedbackScroll);
+
+	
+	Runnable refreshFeedback = () ->{
+		FeedbackTableModel.setRowCount(0);
+		
+		List<Feedback> feedbacks = FileManager.readFeedbacks();  // get all feedbacks
+		List<User> users = FileManager.readUsers();            // get all users
+		
+		if (feedbacks == null) feedbacks = new ArrayList<>();   // give empty ArrayList to avoid crash on For loop
+		if (users == null)     users     = new ArrayList<>();
+		
+		for (Feedback f : feedbacks) {
+			
+			// ⬅ skip if technician hasn't given feedback yet
+		    if (f.getFeedback() == null) continue;
+		    if (f.getFeedback().equals("Technician haven't given a feedback yet.")) continue;
+		    
+			// ── get technician name using technician ID ──
+	        User tech = FileManager.readUserById(f.getTechnician());
+	        String techName = tech != null ? tech.GetName() : "Unknown";
+
+	        // ── get staff role ──
+	        String role = tech != null ? tech.GetRole() : "Unknown";
+
+	        // ── add row to table ──
+	        FeedbackTableModel.addRow(new Object[]{
+	            techName,               // ⬅ col 0 "Staff Name"
+	            role,                   // ⬅ col 1 "Role"
+	            f.getAppointmentId(),   // ⬅ col 2 "Appointment_ID"
+	            f.getTechnician(),      // ⬅ col 3 "technician"
+	            f.getFeedback()         // ⬅ col 4 "feedback"
+	        });
+		}	
+	};
+	
+	refreshFeedback.run();
+	
+	
+	JTable CommentTable = new JTable(CommentTableModel);
+	CommentTable.setFont(new Font("Serif", Font.PLAIN, 14));
+	CommentTable.setRowHeight(28);
+	CommentTable.getTableHeader().setFont(new Font("Trebuchet MS", Font.BOLD, 14));
+	CommentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+	CommentTable.setBackground(Color.WHITE);
+	CommentTable.setGridColor(new Color(200, 220, 240));
+	CommentTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+	CommentTable.getColumnModel().getColumn(0).setPreferredWidth(130);
+	CommentTable.getColumnModel().getColumn(1).setPreferredWidth(110);
+	CommentTable.getColumnModel().getColumn(2).setPreferredWidth(110);
+	CommentTable.getColumnModel().getColumn(3).setPreferredWidth(70);
+	CommentTable.getColumnModel().getColumn(4).setPreferredWidth(390);
+
+	JScrollPane CommentScroll = new JScrollPane(CommentTable);
+	CommentScroll.setBounds(20, 138, 700, 220);
+	feedbackPanel.add(CommentScroll);
 
 	// ── PER-STAFF SUMMARY TABLE (bottom) ──
 	JLabel lblStaffSummary = new JLabel("Per-Staff Rating Summary");
@@ -1342,7 +1465,7 @@ public class ManagerPanel extends JPanel{
 	summaryTable.getColumnModel().getColumn(5).setPreferredWidth(80);
 
 	JScrollPane summaryScroll = new JScrollPane(summaryTable);
-	summaryScroll.setBounds(20, 400, 950, 200);
+	summaryScroll.setBounds(20, 400, 700, 200);
 	feedbackPanel.add(summaryScroll);
 
 	// ── Refresh Button ──
@@ -1353,8 +1476,8 @@ public class ManagerPanel extends JPanel{
 	feedbackPanel.add(btnFeedbackRefresh);
 
 	// ── Load Data Helper ──
-	Runnable refreshFeedback = () -> {
-	    feedbackTableModel.setRowCount(0);
+	Runnable refreshComments = () -> {
+	    CommentTableModel.setRowCount(0);
 	    summaryTableModel.setRowCount(0);
 
 	    List<Appointment> appointments = FileManager.readAppointments();
@@ -1375,7 +1498,7 @@ public class ManagerPanel extends JPanel{
 	        // index 0 = Counter Staff, index 1 = Technician
 	        int[] roleIndices   = {0, 1};
 	        String[] roleLabels = {"Counter Staff", "Technician"};
-	        int[] staffIds      = {a.getCounterStaffId(), a.getTechnicianId()};
+	        int[] staffIds      = {a.getCounterStaffId(), a.getTechnicianId()};      //through Appointment.java both of it 
 
 	        for (int ri = 0; ri < 2; ri++) {
 	            // apply role filter
@@ -1391,7 +1514,7 @@ public class ManagerPanel extends JPanel{
 	            String custName  = cust  != null ? cust.GetName()  : "Unknown";
 
 	            // ── All Comments table row ──
-	            feedbackTableModel.addRow(new Object[]{
+	            CommentTableModel.addRow(new Object[]{
 	                staffName,
 	                roleLabels[ri],
 	                custName,
@@ -1428,10 +1551,10 @@ public class ManagerPanel extends JPanel{
 	    }
 	};
 
-	refreshFeedback.run();
-	feedbackRoleFilter.addActionListener(e -> refreshFeedback.run());
+	refreshComments.run();
+	feedbackRoleFilter.addActionListener(e -> refreshComments.run());
 	btnFeedbackRefresh.addActionListener(e -> {
-		refreshFeedback.run();
+		refreshComments.run();
 		JOptionPane.showMessageDialog(null, "Refresh Successfully!", "SUCCESS", JOptionPane.INFORMATION_MESSAGE);
 	
 		
