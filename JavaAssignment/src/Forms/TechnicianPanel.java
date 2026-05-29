@@ -305,6 +305,7 @@ public class TechnicianPanel extends JPanel {
 					notificationImagePath.add("src/Images/message.png");
 					notificationAppointment.add(a);
 					technicianComment.setChecked(true);
+					FileManager.editComment(technicianComment);
 					FileManager.editAppointment(a);
 				}
 		    }
