@@ -13,7 +13,6 @@ import java.awt.*;
 import java.util.List;
 import java.util.ArrayList;
 
-
 public class ManagerPanel extends JPanel{
 	private static final int WIDTH = 1500;     //static = to avoid multiple copies, private = avoid other accidentally use  
 	private static final int HEIGHT = 750;
@@ -63,10 +62,7 @@ public class ManagerPanel extends JPanel{
 	private ImageIcon menuImage;
 	private JLabel menuImageLabel;
 	
-	
-	
-	
-	
+	private Manager manager;
 	
 	public ManagerPanel(User manager) {     //mainPanel
 		JFrame window = new JFrame();
@@ -78,22 +74,21 @@ public class ManagerPanel extends JPanel{
 
 	    this.setLayout(null);
 	    this.setBounds(0, 0, WIDTH, HEIGHT);
-		initializeComponents(manager);
+		initializeComponents();
 		
-		 window.add(this);
-		 window.setVisible(true);
+		window.add(this);
+		window.setVisible(true);
+		this.manager = (Manager) manager;
 	}
 	
-	private void initializeComponents(User Manager) {
+	private void initializeComponents() {
 		pricesMap = new HashMap<>();
 		
 		CardLayout contentLayout = new CardLayout(); 
 		contentPanel = new JPanel(contentLayout);
 		contentPanel.setBounds(190, 0, WIDTH - 190, HEIGHT);
 		this.add(contentPanel);
-				
 		
-				
 		menuImage = new ImageIcon();
 		menuImageLabel = new JLabel();
 		menuImageLabel.setBounds(20, 20, 150, 150);
@@ -254,13 +249,13 @@ public class ManagerPanel extends JPanel{
 		profileCard.add(picLabel);
 
 		// === Manager Name under picture ===
-		JLabel lblManagerName = new JLabel(Manager.GetName(), SwingConstants.CENTER);
+		JLabel lblManagerName = new JLabel(manager.GetName(), SwingConstants.CENTER);
 		lblManagerName.setFont(new Font("Georgia", Font.BOLD, 20));
 		lblManagerName.setForeground(PRIMARY);
 		lblManagerName.setBounds(100, 190, 360, 30);
 		profileCard.add(lblManagerName);
 
-		JLabel lblManagerRole = new JLabel(Manager.GetRole(), SwingConstants.CENTER);
+		JLabel lblManagerRole = new JLabel(manager.GetRole(), SwingConstants.CENTER);
 		lblManagerRole.setFont(new Font("Georgia", Font.ITALIC, 14));
 		lblManagerRole.setForeground(Color.GRAY);
 		lblManagerRole.setBounds(100, 220, 360, 24);
@@ -276,9 +271,9 @@ public class ManagerPanel extends JPanel{
 		String[] infoIcons  = {"🪪", "📧", "📞"};
 		String[] infoLabels = {"ID", "Email", "Contact"};
 		String[] infoValues = {
-		    String.valueOf(Manager.GetId()),
-		    Manager.GetEmail(),
-		    Manager.GetContact()
+		    String.valueOf(manager.GetId()),
+		    manager.GetEmail(),
+		    manager.GetContact()
 		};
 
 		for (int i = 0; i < 3; i++) {
@@ -590,7 +585,7 @@ public class ManagerPanel extends JPanel{
 		// === Load Prices Runnable ===
 		Runnable loadPrices = () -> {
 		    try {
-		        Service service = FileManager.readLastService();
+		        Service service = manager.loadService();
 		        if (service == null) return;
 		        tfOilChange.setText(String.valueOf(service.getOilChange()));
 		        tfWheelAlignment.setText(String.valueOf(service.getWheelAlignment()));
@@ -624,14 +619,14 @@ public class ManagerPanel extends JPanel{
 		btnSaveNormal.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnSaveNormal.addActionListener(e -> {
 		    try {
-		        Service service = FileManager.readLastService();
+		        Service service = manager.loadService();
 		        service.setOilChange(Double.parseDouble(tfOilChange.getText()));
 		        service.setWheelAlignment(Double.parseDouble(tfWheelAlignment.getText()));
 		        service.setBrakeService(Double.parseDouble(tfBrakeService.getText()));
 		        service.setengineRepair(Double.parseDouble(tfEngine.getText()));
 		        service.setSuspensionAdjustment(Double.parseDouble(tfSuspension.getText()));
 		        service.setAirConditioning(Double.parseDouble(tfAirConditioning.getText()));
-		        FileManager.writeSerives(service);
+		        manager.saveService(service);
 		        JOptionPane.showMessageDialog(null, "Prices Saved!", "Success", 1);
 		        loadPrices.run();
 		    } catch (Exception ex) {
@@ -662,7 +657,7 @@ public class ManagerPanel extends JPanel{
 		btnLoadNormal.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnLoadNormal.addActionListener(e -> {
 		    try {
-		        Service service = FileManager.readLastService();
+		        Service service = manager.loadService();
 		        if (service == null) JOptionPane.showMessageDialog(null, "No data found");
 		        tfOilChange.setText(String.valueOf(service.getOilChange()));
 		        tfWheelAlignment.setText(String.valueOf(service.getWheelAlignment()));
@@ -863,7 +858,7 @@ public class ManagerPanel extends JPanel{
 	            default -> new Technician(newId, name, contact, email, pass);
 	        };
 	        
-	        FileManager.writeUser(newUser);                   // ⬅ FileManager
+	        manager.createStaff(newUser);
 	        JOptionPane.showMessageDialog(dlg, "Staff added!", "Success", JOptionPane.INFORMATION_MESSAGE);
 	        refreshTable.run();
 	        dlg.dispose();
@@ -944,7 +939,7 @@ public class ManagerPanel extends JPanel{
 	        u.SetContact(contact);
 	        if (!pass.isEmpty()) u.SetPassword(pass);
 
-	        FileManager.editUser(u);                          // ⬅ FileManager
+	        manager.editStaff(u);
 	        JOptionPane.showMessageDialog(dlg, "Updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
 	        refreshTable.run();
 	        dlg.dispose();
@@ -966,7 +961,7 @@ public class ManagerPanel extends JPanel{
 	    int confirm = JOptionPane.showConfirmDialog(null,
 	        "Are you sure you want to delete this staff?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
 	    if (confirm == JOptionPane.YES_OPTION) {
-	        FileManager.removeUser(id);                       // ⬅ FileManager
+	        manager.deleteStaff(id);
 	        refreshTable.run();
 	        JOptionPane.showMessageDialog(null, "Staff deleted.", "Deleted", JOptionPane.INFORMATION_MESSAGE);
 	    }
@@ -1176,7 +1171,7 @@ public class ManagerPanel extends JPanel{
 	    List<User> users               = FileManager.readUsers();              // ⬅ FileManager
 	    List<Appointment> appointments = FileManager.readAppointments();       // ⬅ FileManager
 	    List<Payment> payments         = FileManager.readPayments();           // ⬅ FileManager
-	    Service prices  = FileManager.readLastService();             // ⬅ FileManager
+	    Service prices  = manager.loadService();            // ⬅ FileManager
 
 	    if (users == null) users = new ArrayList<>();                    //
 	    if (appointments == null) appointments = new ArrayList<>();
