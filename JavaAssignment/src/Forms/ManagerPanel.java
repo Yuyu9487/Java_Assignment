@@ -1360,7 +1360,7 @@ public class ManagerPanel extends JPanel{
 	feedbackHeader.add(feedbackHeaderSub);
 	
 	// --------------------------- Real Code (Table Setup) --------------------------
-	String[] FeedbackCols = {"Staff Name", "Role", "Appointment_ID" , "technician", "feedback"};
+	String[] FeedbackCols = {"Appointment_ID" , "Technician Name", "technician_ID", "feedback"};
 	DefaultTableModel FeedbackTableModel = new DefaultTableModel(FeedbackCols,0) {
 		public boolean isCellEditable(int r, int c) { return false;}
 	};
@@ -1376,8 +1376,8 @@ public class ManagerPanel extends JPanel{
 	FeedbackTable.getColumnModel().getColumn(0).setPreferredWidth(130);
 	FeedbackTable.getColumnModel().getColumn(1).setPreferredWidth(110);
 	FeedbackTable.getColumnModel().getColumn(2).setPreferredWidth(110);
-	FeedbackTable.getColumnModel().getColumn(3).setPreferredWidth(70);
-	FeedbackTable.getColumnModel().getColumn(4).setPreferredWidth(390);
+	FeedbackTable.getColumnModel().getColumn(3).setPreferredWidth(390);
+//	FeedbackTable.getColumnModel().getColumn(4).setPreferredWidth(390);
 	
 	JScrollPane FeedbackScroll = new JScrollPane(FeedbackTable);
 	FeedbackScroll.setBounds(750,138, 500,464);
@@ -1408,11 +1408,10 @@ public class ManagerPanel extends JPanel{
 
 	        // ── add row to table ──
 	        FeedbackTableModel.addRow(new Object[]{
-	            techName,               // ⬅ col 0 "Staff Name"
-	            role,                   // ⬅ col 1 "Role"
-	            f.getAppointmentId(),   // ⬅ col 2 "Appointment_ID"
-	            f.getTechnician(),      // ⬅ col 3 "technician"
-	            f.getFeedback()         // ⬅ col 4 "feedback"
+        		f.getAppointmentId(),
+	            techName,     
+	            f.getTechnician(),    
+	            f.getFeedback()         
 	        });
 		}	
 	};
