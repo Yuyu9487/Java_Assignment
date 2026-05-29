@@ -65,6 +65,8 @@ public class ManagerPanel extends JPanel{
 	private Manager manager;
 	
 	public ManagerPanel(User manager) {     //mainPanel
+		this.manager = (Manager) manager;
+		
 		JFrame window = new JFrame();
 	    window.setTitle("Manager");
 	    window.setSize(WIDTH, HEIGHT);
@@ -78,7 +80,6 @@ public class ManagerPanel extends JPanel{
 		
 		window.add(this);
 		window.setVisible(true);
-		this.manager = (Manager) manager;
 	}
 	
 	private void initializeComponents() {
